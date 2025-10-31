@@ -1,0 +1,157 @@
+{
+  "project_info": {
+    "project_number": "1004583863426",
+    "firebase_url": "https://milkmantra.firebaseio.com",
+    "project_id": "milkmantra",
+    "storage_bucket": "milkmantra.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1004583863426:android:5e8b623e77cfdb49e2609b",
+        "android_client_info": {
+          "package_name": "com.dailymoo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1004583863426-254monhprvf432h2g436ptjhbmgj03vq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dailymoo",
+            "certificate_hash": "f8f44a5d58ec97c665491711f19af9a624042aa2"
+          }
+        },
+        {
+          "client_id": "1004583863426-4jddg0obh1798g7e8i9qp85msdsllnbe.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dailymoo",
+            "certificate_hash": "49a83aa5a2673bf7292b629d3a4edfda7bc559a8"
+          }
+        },
+        {
+          "client_id": "1004583863426-7i8slo3q8flq6215abfjgqol57dilno6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dailymoo",
+            "certificate_hash": "c51e13971285d8bf881594ec2eff27d9d9753a11"
+          }
+        },
+        {
+          "client_id": "1004583863426-cd9l4pjb60gh1sq8idouacb0hoaj60oe.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dailymoo",
+            "certificate_hash": "7f48239f5755028a61c7941536a89b48c04e82eb"
+          }
+        },
+        {
+          "client_id": "1004583863426-cjp5jjrhjgnnfu9975jn0qtautustnta.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dailymoo",
+            "certificate_hash": "500aed7e5aca770088cc3831f321c2d0d3a20705"
+          }
+        },
+        {
+          "client_id": "1004583863426-ecaji8oshis3gtms8t97nlnhv0m1d13p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dailymoo",
+            "certificate_hash": "c50a45bacd7c28d14ba475d9165b2fdab0f2c0c7"
+          }
+        },
+        {
+          "client_id": "1004583863426-kqap6uhvso751hfah4otgimhh30eiq1i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dailymoo",
+            "certificate_hash": "2ad6fc3fa06a33521ea0ed6a88b306a313b1ee32"
+          }
+        },
+        {
+          "client_id": "1004583863426-o9b3h92cftmh45rrnc5k7kv05l7irk4p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dailymoo",
+            "certificate_hash": "d157f27acc55b0f3b238011172d9d91816e928c6"
+          }
+        },
+        {
+          "client_id": "1004583863426-q6464pr2e26u57b3vmgnokh8ke1p62qj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dailymoo",
+            "certificate_hash": "1c05184e1aa121f75727b9cf75ade1a5556e7c08"
+          }
+        },
+        {
+          "client_id": "1004583863426-mctnsogut6lbmhor0tn6ejv107t5if6q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZ-JBJWrOJj5qxXzM4mL69sqYLVsp9lyg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1004583863426-mctnsogut6lbmhor0tn6ejv107t5if6q.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1004583863426-80lhmtn64a81b1fn4arfgrov54rnnan2.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.dailymoo",
+                "app_store_id": "1441966280"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1004583863426:android:f8867448e288087be2609b",
+        "android_client_info": {
+          "package_name": "com.example.dailymoo_consumer_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1004583863426-mctnsogut6lbmhor0tn6ejv107t5if6q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZ-JBJWrOJj5qxXzM4mL69sqYLVsp9lyg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1004583863426-mctnsogut6lbmhor0tn6ejv107t5if6q.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1004583863426-80lhmtn64a81b1fn4arfgrov54rnnan2.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.dailymoo",
+                "app_store_id": "1441966280"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
