@@ -6,6 +6,9 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
 import 'package:dailymoo/src/presentation/features/address/controller/address.dart';
+
+import 'package:dailymoo/src/presentation/features/profile-tab/addresses/address_controller.dart' as NewAddr;
+
 import 'package:dailymoo/src/presentation/features/auth/controller/auth_router.dart';
 import 'package:dailymoo/src/presentation/features/currentSubscription/controller/currentsubscription.dart';
 import 'package:dailymoo/src/presentation/features/googlepick/controller/googlepick.dart';
@@ -46,6 +49,7 @@ List<SingleChildWidget> providers = [
   ChangeNotifierProvider(create: (_) => SelectCityController()),
   ChangeNotifierProvider(create: (_) => AuthRouterController()),
   ChangeNotifierProvider(create: (_) => AddressController()),
+  ChangeNotifierProvider(create: (_) => NewAddr.AddressController()),
   ChangeNotifierProvider(create: (_) => RecentSubscriptionController()),
   ChangeNotifierProvider(create: (_) => TransactionListController()),
   ChangeNotifierProvider(create: (_) => ProductRecommendController()),

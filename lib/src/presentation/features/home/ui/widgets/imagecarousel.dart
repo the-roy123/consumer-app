@@ -5,7 +5,7 @@ import 'package:dailymoo/src/core/services/shared_preferences_service.dart';
 import 'package:dailymoo/src/infrastructure/models/product/localproduct.dart';
 import 'package:dailymoo/core/di/injection.dart';
 import 'package:dailymoo/src/presentation/features/addmoney/ui/add_money_screen.dart';
-import 'package:dailymoo/src/presentation/features/address/ui/address_screen.dart';
+import 'package:dailymoo/src/presentation/features/profile-tab/addresses/views/address_page.dart';
 import 'package:dailymoo/src/presentation/features/help/ui/widegts/help_screen.dart';
 import 'package:dailymoo/src/presentation/features/home/controller/home.dart';
 import 'package:dailymoo/src/presentation/features/newcheckout/controller/newcheckout.dart';
@@ -120,7 +120,7 @@ class ImageCarousel extends StatelessWidget {
               // IF TOKEN PRESENT
               if (_accessToken.toString().isNotEmpty) {
                 if (target == "/address") {
-                  Get.to(() => AddressScreen())!
+                  Get.to(() => AddressPage())!
                       .then((value) => GlobalNavBar(index: 0));
                 } else if (target == "/product") {
                   String? productId = data[1];

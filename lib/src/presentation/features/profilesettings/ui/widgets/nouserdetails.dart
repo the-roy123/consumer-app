@@ -3,7 +3,7 @@ import 'package:dailymoo/src/core/app_constants.dart';
 import 'package:dailymoo/src/presentation/features/profilesettings/controller/profilesetting.dart';
 import 'package:dailymoo/src/presentation/shared/page_header.dart';
 import 'package:flutter/material.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 
 import 'cardtile.dart';
 import 'names.dart';
@@ -13,12 +13,12 @@ import 'settingbutton.dart';
 class NoUserDetails extends StatelessWidget {
   final ProfileSettingController controller;
   final Function() loginNav;
-  // final RoundedLoadingButtonController buttonController;
+  final RoundedLoadingButtonController buttonController;
   final Function()? logout;
   const NoUserDetails({
     required this.controller,
     required this.loginNav,
-    // required this.buttonController,
+    required this.buttonController,
     required this.logout,
   });
   @override
@@ -55,7 +55,7 @@ class NoUserDetails extends StatelessWidget {
                 controller.accessToken.isEmpty)
             ? SettingButtons(
                 controller: controller,
-                // buttonController: buttonController,
+                buttonController: buttonController,
                 logout: logout,
               )
             : SizedBox(),

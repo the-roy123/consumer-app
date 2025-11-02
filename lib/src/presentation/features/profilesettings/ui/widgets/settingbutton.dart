@@ -2,18 +2,18 @@ import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/presentation/features/profilesettings/controller/profilesetting.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 class SettingButtons extends StatelessWidget {
   final ProfileSettingController controller;
-  // final RoundedLoadingButtonController buttonController;
+  final RoundedLoadingButtonController buttonController;
   final Function()? logout;
   final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
 
   SettingButtons({
     required this.controller,
-    // required this.buttonController,
+    required this.buttonController,
     required this.logout,
   });
 
@@ -82,9 +82,9 @@ class SettingButtons extends StatelessWidget {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColor.primaryColor,
-                  // shape: RoundedRectangleBorder(
-                  //   borderRadius: BorderRadius.circular(80),
-                  // ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(80),
+                  ),
                   disabledBackgroundColor: AppColor.primaryColor,
                   disabledForegroundColor: Colors.white,
                 ),

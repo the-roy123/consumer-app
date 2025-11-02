@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:provider/provider.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 
 import 'package:dailymoo/src/presentation/features/otp/controller/otp.dart';
@@ -31,8 +31,8 @@ class OtpScreen extends StatefulWidget {
 
 class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  // RoundedLoadingButtonController _btnControllerOTP =
-  //     new RoundedLoadingButtonController();
+  RoundedLoadingButtonController _btnControllerOTP =
+      new RoundedLoadingButtonController();
   TextEditingController textEditingController = TextEditingController();
   // ignore: close_sinks
   StreamController<ErrorAnimationType> errorController =
@@ -53,7 +53,7 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
     setState(() {
       otpCode = code!;
       textEditingController.text = code!;
-      // _btnControllerOTP.start();
+      _btnControllerOTP.start();
     });
   }
 
@@ -101,7 +101,7 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
           child: Consumer<OtpController>(
             builder: (context, controller, child) => Body(
               isKeyboardVisible: isKeyboardVisible,
-              // btnControllerOTP: _btnControllerOTP,
+              btnControllerOTP: _btnControllerOTP,
               phoneNo: widget.number,
               isError: isError,
               controller: controller,

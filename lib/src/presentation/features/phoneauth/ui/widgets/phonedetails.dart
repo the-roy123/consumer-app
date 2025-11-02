@@ -8,14 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import 'helpmodal.dart';
 
 class PhoneDetails extends StatefulWidget {
   final bool isAutoFill;
-  // final RoundedLoadingButtonController btnControllerNumber;
+  final RoundedLoadingButtonController btnControllerNumber;
   final GlobalKey<ScaffoldState> scaffoldKey;
   final PhoneAuthController controller;
   final String appSignature;
@@ -26,7 +26,7 @@ class PhoneDetails extends StatefulWidget {
   const PhoneDetails({
     required this.isAutoFill,
     required this.controller,
-    // required this.btnControllerNumber,
+    required this.btnControllerNumber,
     required this.scaffoldKey,
     required this.appSignature,
     required this.textEditingControllerNumber,
@@ -139,7 +139,7 @@ class _PhoneDetailsState extends State<PhoneDetails> {
                 onFieldSubmitted: (value) => widget.phoneEntry.unfocus(),
                 onEditingComplete: () => widget.phoneEntry.unfocus(),
                 onChanged: (val) {
-                  // widget.btnControllerNumber.reset();
+                  widget.btnControllerNumber.reset();
                   // if (val.length == 10) {
                   //   FocusScope.of(context).requestFocus(FocusNode());
                   // }

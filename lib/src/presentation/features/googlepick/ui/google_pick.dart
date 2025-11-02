@@ -3,7 +3,7 @@ import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/core/app_constants.dart';
 import 'package:dailymoo/src/presentation/features/addressform/ui/addaddress_modal.dart';
 import 'package:dailymoo/src/presentation/features/googlepick/controller/googlepick.dart';
-import 'package:dailymoo/src/presentation/shared/loader.dart';
+// import 'package:dailymoo/src/presentation/shared/loader.dart';
 import 'package:flutter/material.dart';
 import 'package:location/location.dart';
 import 'package:provider/provider.dart';
@@ -383,7 +383,7 @@ class _GooglePickState extends State<GooglePick> {
                       int len = result.addressComponents!.length;
                       return AddressFormScreen(
                         len: len,
-                        result: result,
+                        // result: result,
                         area: area,
                         sub: sub,
                       );

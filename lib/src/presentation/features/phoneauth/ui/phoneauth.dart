@@ -1,10 +1,11 @@
 import 'dart:async';
+
+import 'package:dailymoo/src/presentation/features/phoneauth/controller/phoneauth.dart';
 import 'package:dailymoo/src/presentation/shared/routeaware.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:dailymoo/src/presentation/features/phoneauth/controller/phoneauth.dart';
-
 import 'package:keyboard_actions/keyboard_actions.dart';
+import 'package:provider/provider.dart';
+
 import 'widgets/phonedetails.dart';
 
 class PhoneAuthScreen extends StatefulWidget {
@@ -133,7 +134,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen>
                     child: KeyboardActions(
                       config: _buildConfig(context),
                       child: PhoneDetails(
-                        // btnControllerNumber: controller.btnctrl,
+                        btnControllerNumber: controller.btnctrl,
                         isAutoFill: controller.isAutoFill,
                         scaffoldKey: _scaffoldKey,
                         appSignature: controller.appSignature,

@@ -4,12 +4,11 @@ import 'package:dailymoo/src/presentation/features/address/controller/address.da
 import 'package:flutter/material.dart';
 // import 'package:google_maps_place_picker_mb/google_maps_place_picker.dart';
 import 'package:provider/provider.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 class AddressFormScreen extends StatefulWidget {
   final int len;
-  final  result;
   // final PickResult result;
   final String? area;
   final String? sub;
@@ -17,7 +16,7 @@ class AddressFormScreen extends StatefulWidget {
   const AddressFormScreen({
     Key? key,
     required this.len,
-    required this.result,
+    // required this.result,
     this.area,
     this.sub,
   }) : super(key: key);
@@ -33,8 +32,8 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
   TextEditingController landmarkTextEditingController = TextEditingController();
   TextEditingController cnoTextEditingController = TextEditingController();
   TextEditingController cnameTextEditingController = TextEditingController();
-  // RoundedLoadingButtonController _buttonController =
-  //     RoundedLoadingButtonController();
+  RoundedLoadingButtonController _buttonController =
+      RoundedLoadingButtonController();
   bool someOneElse = false;
 
   String _selectedRegion = 'Select Region';
@@ -44,16 +43,16 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
     Future.delayed(Duration.zero, () {
       context.read<AddressController>().updateLen(widget.len);
       context.read<AddressController>().initRegion();
-      context.read<AddressController>().updatePickResult(widget.result);
+      // context.read<AddressController>().updatePickResult(widget.result);
       context.read<AddressController>().fetchRegions();
     });
 
-    var pin = widget.result.addressComponents!.last.longName;
-    if (Utils.isInteger(pin.toString())) {
-      pinCodeTextController.text = pin.toString();
-    } else {
-      pinCodeTextController.text = '';
-    }
+    // var pin = widget.result.addressComponents!.last.longName;
+    // if (Utils.isInteger(pin.toString())) {
+    //   pinCodeTextController.text = pin.toString();
+    // } else {
+    //   pinCodeTextController.text = '';
+    // }
     super.initState();
   }
 
@@ -211,18 +210,18 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                         Row(
                           mainAxisSize: MainAxisSize.max,
                           children: [
-                            Expanded(
-                              child: _picker(
-                                  0, LABEL.HOME, Icons.home, controller),
-                            ),
-                            Expanded(
-                              child: _picker(
-                                  1, LABEL.WORK, Icons.apartment, controller),
-                            ),
-                            Expanded(
-                              child: _picker(2, LABEL.OTHERS, Icons.location_on,
-                                  controller),
-                            )
+                            // Expanded(
+                            //   child: _picker(
+                            //       0, LABEL.HOME, Icons.home, controller),
+                            // ),
+                            // Expanded(
+                            //   child: _picker(
+                            //       1, LABEL.WORK, Icons.apartment, controller),
+                            // ),
+                            // Expanded(
+                            //   child: _picker(2, LABEL.OTHERS, Icons.location_on,
+                            //       controller),
+                            // )
                           ],
                         ),
                         10.heightBox,
@@ -265,7 +264,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                               )
                             : SizedBox(),
                         20.heightBox,
-                        _button(controller, controller),
+                        // _button(controller.pickResult!, controller),
                       ],
                     ),
                   ),
@@ -279,195 +278,195 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
   }
 
   final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
-  Widget _button(result, AddressController controller) {
-    return Column(
-      children: [
-        // RoundedLoadingButton(
-        //   height: 60,
-        //   width: 300,
-        //   color: AppColor.primaryColor,
-        //   onPressed: () async {
-        //     if (formKey.currentState!.validate()) {
-        //       List<String> list = result.formattedAddress!.split(", ");
-        //       await controller
-        //           .saveAddress(
-        //         address: addressTextEditingController.text,
-        //         landmark: landmarkTextEditingController.text,
-        //         label: controller.label,
-        //         latitude: result.geometry!.location.lat.toString(),
-        //         longitude: result.geometry!.location.lng.toString(),
-        //         google: result.formattedAddress == null
-        //             ? ""
-        //             : result.formattedAddress!,
-        //         pincode: pinCodeTextController.text,
-        //         deliverCno: cnoTextEditingController.text,
-        //         deliverTo: cnameTextEditingController.text,
-        //         region: _selectedRegion,
-        //         area: (controller.len >= 4)
-        //             ? list[controller.len - 4]
-        //             : (controller.len >= 3)
-        //                 ? list[controller.len - 3]
-        //                 : (controller.len >= 2)
-        //                     ? list[controller.len - 2]
-        //                     : list[controller.len - 1],
-        //         subarea: (controller.len >= 5)
-        //             ? list[controller.len - 5]
-        //             : (controller.len >= 4)
-        //                 ? list[controller.len - 4]
-        //                 : (controller.len >= 3)
-        //                     ? list[controller.len - 3]
-        //                     : (controller.len >= 2)
-        //                         ? list[controller.len - 2]
-        //                         : list[controller.len - 1],
-        //         len: controller.len,
-        //       )
-        //           .then((value) {
-        //         if (value) {
-        //           _buttonController.success();
-        //           Navigator.of(context).pop("Added");
-        //         } else {
-        //           Navigator.pop(context);
-        //         }
-        //       });
-        //     } else {
-        //       _buttonController.reset();
-        //     }
-        //   },
-        //   controller: _buttonController,
-        //   child: Center(
-        //     child: Text(
-        //       "Add Address",
-        //       style: TextStyle(
-        //         color: Colors.white,
-        //         fontSize: 18,
-        //       ),
-        //     ),
-        //   ),
-        // ),
-        Center(
-          child: ValueListenableBuilder<bool>(
-            valueListenable: _isLoading,
-            builder: (context, isLoading, _) {
-              return SizedBox(
-                height: 60,
-                width: 300,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColor.primaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    disabledBackgroundColor: AppColor.primaryColor,
-                    disabledForegroundColor: Colors.white,
-                  ),
-                  onPressed: isLoading
-                      ? null
-                      : () async {
-                          if (formKey.currentState!.validate()) {
-                            _isLoading.value = true;
-                            List<String> list =
-                                result.formattedAddress!.split(", ");
-                            try {
-                              bool value = await controller.saveAddress(
-                                address: addressTextEditingController.text,
-                                landmark: landmarkTextEditingController.text,
-                                label: controller.label,
-                                latitude:
-                                    result.geometry!.location.lat.toString(),
-                                longitude:
-                                    result.geometry!.location.lng.toString(),
-                                google: result.formattedAddress == null
-                                    ? ""
-                                    : result.formattedAddress!,
-                                pincode: pinCodeTextController.text,
-                                deliverCno: cnoTextEditingController.text,
-                                deliverTo: cnameTextEditingController.text,
-                                region: _selectedRegion,
-                                area: (controller.len >= 4)
-                                    ? list[controller.len - 4]
-                                    : (controller.len >= 3)
-                                        ? list[controller.len - 3]
-                                        : (controller.len >= 2)
-                                            ? list[controller.len - 2]
-                                            : list[controller.len - 1],
-                                subarea: (controller.len >= 5)
-                                    ? list[controller.len - 5]
-                                    : (controller.len >= 4)
-                                        ? list[controller.len - 4]
-                                        : (controller.len >= 3)
-                                            ? list[controller.len - 3]
-                                            : (controller.len >= 2)
-                                                ? list[controller.len - 2]
-                                                : list[controller.len - 1],
-                                len: controller.len,
-                              );
+  // Widget _button(PickResult result, AddressController controller) {
+  //   return Column(
+  //     children: [
+  //       // RoundedLoadingButton(
+  //       //   height: 60,
+  //       //   width: 300,
+  //       //   color: AppColor.primaryColor,
+  //       //   onPressed: () async {
+  //       //     if (formKey.currentState!.validate()) {
+  //       //       List<String> list = result.formattedAddress!.split(", ");
+  //       //       await controller
+  //       //           .saveAddress(
+  //       //         address: addressTextEditingController.text,
+  //       //         landmark: landmarkTextEditingController.text,
+  //       //         label: controller.label,
+  //       //         latitude: result.geometry!.location.lat.toString(),
+  //       //         longitude: result.geometry!.location.lng.toString(),
+  //       //         google: result.formattedAddress == null
+  //       //             ? ""
+  //       //             : result.formattedAddress!,
+  //       //         pincode: pinCodeTextController.text,
+  //       //         deliverCno: cnoTextEditingController.text,
+  //       //         deliverTo: cnameTextEditingController.text,
+  //       //         region: _selectedRegion,
+  //       //         area: (controller.len >= 4)
+  //       //             ? list[controller.len - 4]
+  //       //             : (controller.len >= 3)
+  //       //                 ? list[controller.len - 3]
+  //       //                 : (controller.len >= 2)
+  //       //                     ? list[controller.len - 2]
+  //       //                     : list[controller.len - 1],
+  //       //         subarea: (controller.len >= 5)
+  //       //             ? list[controller.len - 5]
+  //       //             : (controller.len >= 4)
+  //       //                 ? list[controller.len - 4]
+  //       //                 : (controller.len >= 3)
+  //       //                     ? list[controller.len - 3]
+  //       //                     : (controller.len >= 2)
+  //       //                         ? list[controller.len - 2]
+  //       //                         : list[controller.len - 1],
+  //       //         len: controller.len,
+  //       //       )
+  //       //           .then((value) {
+  //       //         if (value) {
+  //       //           _buttonController.success();
+  //       //           Navigator.of(context).pop("Added");
+  //       //         } else {
+  //       //           Navigator.pop(context);
+  //       //         }
+  //       //       });
+  //       //     } else {
+  //       //       _buttonController.reset();
+  //       //     }
+  //       //   },
+  //       //   controller: _buttonController,
+  //       //   child: Center(
+  //       //     child: Text(
+  //       //       "Add Address",
+  //       //       style: TextStyle(
+  //       //         color: Colors.white,
+  //       //         fontSize: 18,
+  //       //       ),
+  //       //     ),
+  //       //   ),
+  //       // ),
+  //       Center(
+  //         child: ValueListenableBuilder<bool>(
+  //           valueListenable: _isLoading,
+  //           builder: (context, isLoading, _) {
+  //             return SizedBox(
+  //               height: 60,
+  //               width: 300,
+  //               child: ElevatedButton(
+  //                 style: ElevatedButton.styleFrom(
+  //                   backgroundColor: AppColor.primaryColor,
+  //                   shape: RoundedRectangleBorder(
+  //                     borderRadius: BorderRadius.circular(30),
+  //                   ),
+  //                   disabledBackgroundColor: AppColor.primaryColor,
+  //                   disabledForegroundColor: Colors.white,
+  //                 ),
+  //                 onPressed: isLoading
+  //                     ? null
+  //                     : () async {
+  //                         if (formKey.currentState!.validate()) {
+  //                           _isLoading.value = true;
+  //                           List<String> list =
+  //                               result.formattedAddress!.split(", ");
+  //                           try {
+  //                             bool value = await controller.saveAddress(
+  //                               address: addressTextEditingController.text,
+  //                               landmark: landmarkTextEditingController.text,
+  //                               label: controller.label,
+  //                               latitude:
+  //                                   result.geometry!.location.lat.toString(),
+  //                               longitude:
+  //                                   result.geometry!.location.lng.toString(),
+  //                               google: result.formattedAddress == null
+  //                                   ? ""
+  //                                   : result.formattedAddress!,
+  //                               pincode: pinCodeTextController.text,
+  //                               deliverCno: cnoTextEditingController.text,
+  //                               deliverTo: cnameTextEditingController.text,
+  //                               region: _selectedRegion,
+  //                               area: (controller.len >= 4)
+  //                                   ? list[controller.len - 4]
+  //                                   : (controller.len >= 3)
+  //                                       ? list[controller.len - 3]
+  //                                       : (controller.len >= 2)
+  //                                           ? list[controller.len - 2]
+  //                                           : list[controller.len - 1],
+  //                               subarea: (controller.len >= 5)
+  //                                   ? list[controller.len - 5]
+  //                                   : (controller.len >= 4)
+  //                                       ? list[controller.len - 4]
+  //                                       : (controller.len >= 3)
+  //                                           ? list[controller.len - 3]
+  //                                           : (controller.len >= 2)
+  //                                               ? list[controller.len - 2]
+  //                                               : list[controller.len - 1],
+  //                               len: controller.len,
+  //                             );
           
-                              if (value) {
-                                Navigator.of(context).pop("Added");
-                              } else {
-                                Navigator.pop(context);
-                              }
-                            } finally {
-                              _isLoading.value = false;
-                            }
-                          }
-                        },
-                  child: Center(
-                    child: isLoading
-                        ? SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
-                            ),
-                          )
-                        : Text(
-                            "Add Address",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                            ),
-                          ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        10.heightBox,
-      ],
-    );
-  }
+  //                             if (value) {
+  //                               Navigator.of(context).pop("Added");
+  //                             } else {
+  //                               Navigator.pop(context);
+  //                             }
+  //                           } finally {
+  //                             _isLoading.value = false;
+  //                           }
+  //                         }
+  //                       },
+  //                 child: Center(
+  //                   child: isLoading
+  //                       ? SizedBox(
+  //                           width: 24,
+  //                           height: 24,
+  //                           child: CircularProgressIndicator(
+  //                             strokeWidth: 2,
+  //                             valueColor:
+  //                                 AlwaysStoppedAnimation<Color>(Colors.white),
+  //                           ),
+  //                         )
+  //                       : Text(
+  //                           "Add Address",
+  //                           style: TextStyle(
+  //                             color: Colors.white,
+  //                             fontSize: 18,
+  //                           ),
+  //                         ),
+  //                 ),
+  //               ),
+  //             );
+  //           },
+  //         ),
+  //       ),
+  //       10.heightBox,
+  //     ],
+  //   );
+  // }
 
-  Widget _picker(
-      int index, LABEL label, IconData icons, AddressController controller) {
-    return GestureDetector(
-      onTap: () {
-        controller.updateEnLabel(label);
-        controller.changeValue(index);
-      },
-      child: ListTile(
-        leading: Icon(
-          icons,
-          color: (controller.enlabel == label)
-              ? AppColor.primaryColor
-              : Colors.grey.shade400,
-        ),
-        title: Text(
-          controller.labelList[index],
-          style: TextStyle(
-            color: (controller.enlabel == label)
-                ? AppColor.primaryColor
-                : Colors.grey.shade400,
-            fontSize: 12,
-          ),
-        ),
-        contentPadding: EdgeInsets.zero,
-      ),
-    );
-  }
+  // Widget _picker(
+  //     int index, LABEL label, IconData icons, AddressController controller) {
+  //   return GestureDetector(
+  //     onTap: () {
+  //       controller.updateEnLabel(label);
+  //       controller.changeValue(index);
+  //     },
+  //     child: ListTile(
+  //       leading: Icon(
+  //         icons,
+  //         color: (controller.enlabel == label)
+  //             ? AppColor.primaryColor
+  //             : Colors.grey.shade400,
+  //       ),
+  //       title: Text(
+  //         controller.labelList[index],
+  //         style: TextStyle(
+  //           color: (controller.enlabel == label)
+  //               ? AppColor.primaryColor
+  //               : Colors.grey.shade400,
+  //           fontSize: 12,
+  //         ),
+  //       ),
+  //       contentPadding: EdgeInsets.zero,
+  //     ),
+  //   );
+  // }
 
   Widget _entryField({
     String? title,

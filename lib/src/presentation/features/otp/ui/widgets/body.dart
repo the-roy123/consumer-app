@@ -8,7 +8,7 @@ import 'package:dailymoo/src/presentation/features/otp/controller/otp.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 class Body extends StatefulWidget {
@@ -19,13 +19,13 @@ class Body extends StatefulWidget {
   final dynamic args;
   final String countryCode;
 
-  // final RoundedLoadingButtonController btnControllerOTP;
+  final RoundedLoadingButtonController btnControllerOTP;
   final OtpController controller;
   Body({
     required this.isKeyboardVisible,
     required this.phoneNo,
     required this.isError,
-    // required this.btnControllerOTP,
+    required this.btnControllerOTP,
     required this.controller,
     required this.path,
     required this.args,
@@ -57,7 +57,7 @@ class _BodyState extends State<Body> {
   }
 
   onPressed(String phone, String otp) async {
-    // widget.btnControllerOTP.start();
+    widget.btnControllerOTP.start();
     // var result = await widget.controller.verifyOTP(phone: phone, otp: otp);
     var result;
     if (AppConstants.ENV == 'PROD') {
@@ -74,7 +74,7 @@ class _BodyState extends State<Body> {
         path: widget.path,
       );
     } else {
-      // widget.btnControllerOTP.reset();
+      widget.btnControllerOTP.reset();
       setState(() {
         errorMsg = result;
       });

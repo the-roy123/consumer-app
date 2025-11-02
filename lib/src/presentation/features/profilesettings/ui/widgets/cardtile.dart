@@ -3,6 +3,7 @@ import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/infrastructure/models/customer_profile.dart';
 import 'package:dailymoo/src/presentation/features/address/ui/address_screen.dart';
 import 'package:dailymoo/src/presentation/features/help/ui/widegts/help_screen.dart';
+import 'package:dailymoo/src/presentation/features/profile-tab/addresses/views/address_page.dart';
 import 'package:dailymoo/src/presentation/features/profileoffer/ui/offers_screen.dart';
 import 'package:dailymoo/src/presentation/features/profilesettings/controller/profilesetting.dart';
 import 'package:dailymoo/src/presentation/features/recentsubscription/ui/recent_subscription.dart';
@@ -67,7 +68,7 @@ class CardTile extends StatelessWidget {
           }
         });
       } else if (index == 1) {
-        Get.to(() => AddressScreen());
+        Get.to(() => AddressPage());
       } else if (index == 5) {
         Get.to(() => SettingScreen());
       } else if (index == 7) {

@@ -15,9 +15,9 @@ class PhoneAuthController extends BaseController {
   final SharedPreferencesService _preferencesService =
       getIt<SharedPreferencesService>();
 
-  // RoundedLoadingButtonController _btnControllerNumber =
-  //     new RoundedLoadingButtonController();
-  // RoundedLoadingButtonController get btnctrl => _btnControllerNumber;
+  RoundedLoadingButtonController _btnControllerNumber =
+      new RoundedLoadingButtonController();
+  RoundedLoadingButtonController get btnctrl => _btnControllerNumber;
 
   bool _isAutoFill = false;
   bool get isAutoFill => _isAutoFill;
@@ -167,7 +167,7 @@ AddressConfigModel? _addressConfig;
       setAppState(AppState.Busy);
       //showLoading();
       if (_hintText.isNotEmpty) {
-        // _btnControllerNumber.start();
+        _btnControllerNumber.start();
         // FirebaseAnalytics().logEvent(name: "Autofill_Phone");
         // FacebookAppEvents().logEvent(name: "Autofill_Phone");
         String number;
@@ -183,7 +183,7 @@ AddressConfigModel? _addressConfig;
           signature: generatedSignature,
           attempt: attempt,
         );
-        // _btnControllerNumber.reset();
+        _btnControllerNumber.reset();
       }
       setAppState(AppState.Idle);
       //closeLoading();

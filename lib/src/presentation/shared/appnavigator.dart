@@ -4,6 +4,7 @@ import 'package:dailymoo/src/infrastructure/repositories/product.dart';
 import 'package:dailymoo/src/presentation/features/address/ui/address_screen.dart';
 import 'package:dailymoo/src/presentation/features/help/ui/widegts/help_screen.dart';
 import 'package:dailymoo/src/presentation/features/product/ui/product_screen.dart';
+import 'package:dailymoo/src/presentation/features/profile-tab/addresses/views/address_page.dart';
 import 'package:dailymoo/src/presentation/features/profileoffer/ui/offers_screen.dart';
 import 'package:dailymoo/src/presentation/features/recentsubscription/ui/recent_subscription.dart';
 import 'package:dailymoo/src/presentation/features/referral/ui/referral_screen.dart';
@@ -85,7 +86,7 @@ class _AppNavigatorState extends State<AppNavigator>
           }
           break;
         case "/address":
-          return Get.to(() => AddressScreen());
+          return Get.to(() => AddressPage());
         case "/referral":
           return Get.to(
             () => ReferralScreen(

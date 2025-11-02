@@ -7,14 +7,13 @@ import 'package:dailymoo/src/presentation/features/profilesettings/controller/pr
 import 'package:dailymoo/src/presentation/features/register/ui/register_screen.dart';
 import 'package:dailymoo/src/presentation/features/selectcity/ui/select_city.dart';
 import 'package:dailymoo/src/presentation/shared/globalnav/controller/globalnav.dart';
-
 import 'package:dailymoo/src/presentation/shared/routeaware.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 
 import 'widgets/nouserdetails.dart';
 import 'widgets/profiledetails.dart';
@@ -26,8 +25,8 @@ class ProfileSettings extends StatefulWidget {
 
 class _ProfileSettingsState extends State<ProfileSettings>
     with RouteAwareAnalytics {
-    // RoundedLoadingButtonController _buttonController =
-    //     new RoundedLoadingButtonController();
+  RoundedLoadingButtonController _buttonController =
+      new RoundedLoadingButtonController();
 
   @override
   void initState() {
@@ -77,7 +76,7 @@ class _ProfileSettingsState extends State<ProfileSettings>
   late Razorpay _razorpay;
   logout() async {
     var controller = context.read<ProfileSettingController>();
-    // _buttonController.start();
+    _buttonController.start();
     if (controller.accessToken.isNotEmpty ||
         controller.tempAccessToken.isNotEmpty) {
       var result = await controller.signOut();
@@ -93,7 +92,7 @@ class _ProfileSettingsState extends State<ProfileSettings>
       }
     } else {
       await controller.resetValues();
-      // _buttonController.reset();
+      _buttonController.reset();
     }
   }
 
@@ -113,13 +112,13 @@ class _ProfileSettingsState extends State<ProfileSettings>
                         ? NoUserDetails(
                             controller: controller,
                             loginNav: () => _loginModal(context),
-                            // buttonController: _buttonController,
+                            buttonController: _buttonController,
                             logout: logout,
                           )
                         : ProfileDetails(
                             controller: controller,
                             loginNav: () => _loginModal(context),
-                            // buttonController: _buttonController,
+                            buttonController: _buttonController,
                             logout: logout,
                           );
               },

@@ -48,6 +48,7 @@ void main() async {
             releaseConfig: releaseOptions,
         );
     } catch(e, stackTrace) {
+        print('%%%%%%%%%%%%%%error=${e}');
         FirebaseCrashlytics.instance.recordError(e, stackTrace);
         Catcher2.reportCheckedError(e, stackTrace);
     }

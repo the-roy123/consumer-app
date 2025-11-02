@@ -4,6 +4,7 @@ import 'package:dailymoo/src/presentation/features/profilesettings/controller/pr
 import 'package:dailymoo/src/presentation/shared/fade_animation.dart';
 import 'package:flutter/material.dart';
 import 'package:velocity_x/velocity_x.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 
 import 'cardtile.dart';
 import 'names.dart';
@@ -15,11 +16,11 @@ class ProfileDetails extends StatelessWidget {
   final ProfileSettingController controller;
   final Function() loginNav;
   final Function()? logout;
-  // final RoundedLoadingButtonController buttonController;
+  final RoundedLoadingButtonController buttonController;
   const ProfileDetails({
     required this.controller,
     required this.loginNav,
-    // required this.buttonController,
+    required this.buttonController,
     required this.logout,
   });
   @override
@@ -54,7 +55,7 @@ class ProfileDetails extends StatelessWidget {
                 delay: 0.4,
                 child: SettingButtons(
                   controller: controller,
-                  // buttonController: buttonController,
+                  buttonController: buttonController,
                   logout: logout,
                 ),
               ),
