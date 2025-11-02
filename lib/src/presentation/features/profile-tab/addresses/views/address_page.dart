@@ -1,8 +1,11 @@
+import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/core/app_constants.dart';
 import 'package:dailymoo/src/presentation/features/profile-tab/addresses/address_controller.dart';
+import 'package:dailymoo/src/presentation/features/profile-tab/addresses/views/address_form_page.dart';
 import 'package:dailymoo/src/presentation/shared/loader.dart';
 import 'package:dailymoo/src/presentation/shared/page_header.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart';
 import 'package:provider/provider.dart';
 
 class AddressPage extends StatefulWidget {
@@ -38,6 +41,39 @@ class _AddressPageState extends State<AddressPage> {
                                             subHeader: 'my',
                                             header: 'Addresses',
                                         ),
+                                        Positioned(
+                                            bottom: 20,
+                                            left: 0,
+                                            right: 0,
+                                            child: Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                    horizontal: 40,
+                                                    vertical: 10,
+                                                ),
+                                                child: ElevatedButton(
+                                                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (Context) => AddressFormPage(formAction:AddressFormAction.add))),
+                                                    style: ElevatedButton.styleFrom(
+                                                        minimumSize: Size(360, 60),
+                                                        backgroundColor: AppColor.primaryColor,
+                                                        shape: RoundedRectangleBorder(
+                                                            borderRadius: BorderRadius.circular(30),
+                                                        ),
+                                                    ),
+                                                    child: Padding(
+                                                        padding: EdgeInsets.all(6),
+                                                        child: Text(
+                                                            '+ Add Address',
+                                                            style: TextStyle(
+                                                                color: Colors.white,
+                                                                fontWeight: FontWeight.bold,
+                                                                fontSize: 14,
+                                                            ),
+                                                            textAlign: TextAlign.center,
+                                                        ),
+                                                    ),
+                                                )
+                                            ),
+                                        ),
                                     ]
                                 )
                             ],);
@@ -47,5 +83,4 @@ class _AddressPageState extends State<AddressPage> {
             ),
         );
     }
-
 }

@@ -36,7 +36,8 @@ class ApiService {
   static const String PROFILE_URI = BASE_URL + "profile";
   static const String SUB_UPDATE = BASE_URL + "update-subscription";
   static const String TRANSACTION_URI = BASE_URL + "transactions";
-  static const String ADDRESS_URI = BASE_URL + "address-list-with-pid";
+  static const String ADDRESS_URI      = BASE_URL + "address-list-with-pid";
+  static const String ADDRESS_LIST_URI = BASE_URL + "/v2/address-list";
   static const String ADDRESS_CHECK = BASE_URL + "config";
   static const String PLACE_SUB = BASE_URL + "place-subscription";
   static const String PLACE_BASKET = BASE_URL + "place-basket";

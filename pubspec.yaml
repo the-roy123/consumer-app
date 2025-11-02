@@ -90,6 +90,10 @@ dependencies:
   ntp: ^2.0.0
   device_info_plus: ^12.2.0
   flutter_native_splash: ^2.4.7
+  google_maps_flutter: ^2.13.1
+  geocoding: ^4.0.0
+  google_places_flutter: ^2.1.0
+  flutter_google_places_sdk: ^0.4.2+1
 
 dev_dependencies:
   flutter_test:

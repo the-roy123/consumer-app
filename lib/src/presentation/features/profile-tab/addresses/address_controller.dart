@@ -12,6 +12,14 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+
+enum AddressFormAction {
+    add('ADD'),
+    edit('EDIT');
+    final String name;
+    const AddressFormAction(this.name);
+}
+
 enum AddressTypes {
     home("Home", Icons.home),
     office("Office",  Icons.work),
@@ -125,20 +133,19 @@ class AddressController extends BaseController {
     return _result;
   }
 
-  Future<void> getAddress({required String pid}) async {
-    try {
-      // await checkData();
-      setAppState(AppState.Busy);
-      //showLoading();
-      Either<ApiError, AddressModel> _response =
-          await ProfileImplementation().getAddress(pid: productId.toString());
-      _response.fold(
-        (error) => debugPrint(error.message),
-        (addresses) {
-          _addressList = addresses.address!;
-        },
-      );
-      setAppState(AppState.Idle);
+    Future<void> getAddress() async {
+        try {
+            _addressList = [];
+            setAppState(AppState.Busy);
+            // Either<ApiError, AddressModel> _response =
+      //     await ProfileImplementation().getAddress();
+      // _response.fold(
+      //   (error) => debugPrint(error.message),
+      //   (addresses) {
+      //     _addressList = addresses.address!;
+      //   },
+      // );
+      // setAppState(AppState.Idle);
       //closeLoading();
     } catch (e, stacktrace) {
       sendBugReport(error: e, stacktrace: stacktrace);
@@ -215,7 +222,7 @@ class AddressController extends BaseController {
         (res) {
           AppEventHandler.sendEvent(eventName: AppEvents.ADDADDRESS_SUCCESS);
           if (res.status) {
-            getAddress(pid: "1");
+            getAddress();
           }
           showToast(res.message);
           _result = res.status;
