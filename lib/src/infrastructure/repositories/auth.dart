@@ -298,107 +298,110 @@ class AuthImplementation implements AuthRepository {
   }
 
   @override
-  Future<Either<ApiError, bool>> prefCheck(
-      {String? phone,
-      String? path,
-      dynamic args,
-      required BuildContext context}) async {
-    try {
-      FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
-      Map _body;
-      await _sharedPreferencesService.setBool(SpConstants.OLD_USER, true);
-      await _sharedPreferencesService.setString(
-          SpConstants.CONTACT_NUMBER, phone!);
-      String? fcmToken = await _firebaseMessaging.getToken();
-      Map<String, dynamic> device = await _deviceInfo();
-      String imei = (Platform.isAndroid)
-          ? device['androidId']
-          : device['identifierForVendor'];
-      PackageInfo packageInfo = await PackageInfo.fromPlatform();
-      Map deviceInfoParam = {
-        "uuid": (Platform.isAndroid)
-            ? device['androidId']
-            : device['identifierForVendor'],
-        "model": (Platform.isAndroid) ? device["model"] : device["model"],
-        "bitsrate": (Platform.isAndroid)
-            ? device["supported32BitAbis"].isNotEmpty
-                ? "x86"
-                : "x64"
-            : device["utsname.machine"],
-        "osver": (Platform.isAndroid)
-            ? device["version.release"].toString()
-            : device["systemVersion"].toString(),
-        "brand": (Platform.isAndroid) ? device["brand"] ?? "" : "Apple",
-        "manufacture": (Platform.isAndroid) ? device["manufacturer"] : "Apple",
-      };
-      _body = {
-        'accessToken': "$phone",
-        'imei': "$imei",
-        'device': jsonEncode(deviceInfoParam),
-        'deviceInfo': jsonEncode(deviceData),
-        'fcmToken': "$fcmToken",
-        'appver': "${packageInfo.version}",
-        'platform': "${Platform.operatingSystem}",
-      };
-      http.Response response = await http.post(
-        Uri.parse(ApiService.AUTH_URI),
-        body: _body,
-      );
-      Map<String, dynamic> responseBody = jsonDecode(response.body);
-      LoginSuccess loginSuccess;
-      if (responseBody['ResponseMsg'] == "Create Account") {
-        debugPrint("create account");
-        await _sharedPreferencesService.setString(SpConstants.TEMP_ACCESS_TOKEN,
-            responseBody['response']['access_token']);
-        return const Right(false);
-      } else if (responseBody['ResponseMsg'] == "Login Success") {
-        loginSuccess = loginSuccessFromJson(
-            json.encode(responseBody["response"]).toString());
-        Map<String, dynamic> profile = {
-          "Name": "${loginSuccess.name}",
-          "Identity": "${loginSuccess.id}",
-          "Phone": "${loginSuccess.cno}",
-          "Email": "${loginSuccess.email}",
-          "Location": "${loginSuccess.region}",
-          "CustomerType": "${loginSuccess.customer_type}"
-        };
-        if (loginSuccess.dob != null || loginSuccess.dob!.isNotEmpty) {
-          profile["DOB"] = "${DateTime.parse(loginSuccess.dob!)}";
-        }
-        CleverTapPlugin.onUserLogin(profile);
-        double lat = (loginSuccess.latitude != null)
-            ? double.parse(loginSuccess.latitude!)
-            : 0;
-        double lng = (loginSuccess.longitude != null)
-            ? double.parse(loginSuccess.longitude!)
-            : 0;
-        CleverTapPlugin.setLocation(lat, lng);
-        CleverTapPlugin.enablePersonalization();
-        await _sharedPreferencesService.setString(
-            SpConstants.TEMP_ACCESS_TOKEN, loginSuccess.accessToken!);
-        await _sharedPreferencesService.setString(
-            SpConstants.ACCESS_TOKEN, loginSuccess.accessToken!);
-        await _sharedPreferencesService.setString(
-            SpConstants.NAME, loginSuccess.name!);
+Future<Either<ApiError, bool>> prefCheck({
+  String? phone,
+  String? path,
+  dynamic args,
+  required BuildContext context,
+}) async {
+  try {
+    FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+    await _sharedPreferencesService.setBool(SpConstants.OLD_USER, true);
+    await _sharedPreferencesService.setString(SpConstants.CONTACT_NUMBER, phone!);
 
-        await _sharedPreferencesService.setString(
-            SpConstants.CUSTOMER_TYPE, loginSuccess.customer_type!);
+    // Request permission (important for iOS)
+    await _firebaseMessaging.requestPermission();
 
-        if (loginSuccess.region != null) {
-          await _sharedPreferencesService.setString(
-              SpConstants.ADDRESS, loginSuccess.region!);
-        }
-        await _sharedPreferencesService.setBool(SpConstants.IS_VERIFIED, true);
-        BotToast.showText(text: "Login Successful");
-      } else {
-        BotToast.showText(text: responseBody['ResponseMsg']);
-      }
-      return const Right(true);
-    } catch (e, stacktrace) {
-      _apiService.sendErrorReport(error: e, stackTrace: stacktrace);
-      return Left(ApiError(message: "Something Went wrong"));
+    // Try to get FCM token, with safe fallback
+    String? fcmToken = await _firebaseMessaging.getToken();
+    if (fcmToken == null && Platform.isIOS) {
+      await Future.delayed(const Duration(seconds: 2));
+      fcmToken = await _firebaseMessaging.getToken();
     }
+    fcmToken ??= "no-token"; // fallback to prevent null API param
+
+    Map<String, dynamic> device = await _deviceInfo();
+    String imei = (Platform.isAndroid)
+        ? device['androidId']
+        : device['identifierForVendor'];
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+
+    Map deviceInfoParam = {
+      "uuid": imei,
+      "model": device["model"],
+      "bitsrate": (Platform.isAndroid)
+          ? device["supported32BitAbis"].isNotEmpty ? "x86" : "x64"
+          : device["utsname.machine"],
+      "osver": (Platform.isAndroid)
+          ? device["version.release"].toString()
+          : device["systemVersion"].toString(),
+      "brand": Platform.isAndroid ? device["brand"] ?? "" : "Apple",
+      "manufacture": Platform.isAndroid ? device["manufacturer"] : "Apple",
+    };
+
+    final _body = {
+      'accessToken': "$phone",
+      'imei': imei,
+      'device': jsonEncode(deviceInfoParam),
+      'deviceInfo': jsonEncode(deviceData),
+      'fcmToken': fcmToken,
+      'appver': packageInfo.version,
+      'platform': Platform.operatingSystem,
+    };
+
+    final response = await http.post(Uri.parse(ApiService.AUTH_URI), body: _body);
+    final responseBody = jsonDecode(response.body);
+
+    if (responseBody['ResponseMsg'] == "Create Account") {
+      await _sharedPreferencesService.setString(
+          SpConstants.TEMP_ACCESS_TOKEN, responseBody['response']['access_token']);
+      return const Right(false);
+    }
+
+    if (responseBody['ResponseMsg'] == "Login Success") {
+      final loginSuccess = loginSuccessFromJson(json.encode(responseBody["response"]).toString());
+      final profile = {
+        "Name": loginSuccess.name ?? "",
+        "Identity": loginSuccess.id ?? "",
+        "Phone": loginSuccess.cno ?? "",
+        "Email": loginSuccess.email ?? "",
+        "Location": loginSuccess.region ?? "",
+        "CustomerType": loginSuccess.customer_type ?? "",
+      };
+      if (loginSuccess.dob != null && loginSuccess.dob!.isNotEmpty) {
+        profile["DOB"] = DateTime.parse(loginSuccess.dob!).toString();
+      }
+
+      CleverTapPlugin.onUserLogin(profile);
+      final lat = double.tryParse(loginSuccess.latitude ?? "0") ?? 0;
+      final lng = double.tryParse(loginSuccess.longitude ?? "0") ?? 0;
+      CleverTapPlugin.setLocation(lat, lng);
+      CleverTapPlugin.enablePersonalization();
+
+      await _sharedPreferencesService.setString(
+          SpConstants.TEMP_ACCESS_TOKEN, loginSuccess.accessToken ?? "");
+      await _sharedPreferencesService.setString(
+          SpConstants.ACCESS_TOKEN, loginSuccess.accessToken ?? "");
+      await _sharedPreferencesService.setString(SpConstants.NAME, loginSuccess.name ?? "");
+      await _sharedPreferencesService.setString(
+          SpConstants.CUSTOMER_TYPE, loginSuccess.customer_type ?? "");
+      if (loginSuccess.region != null) {
+        await _sharedPreferencesService.setString(SpConstants.ADDRESS, loginSuccess.region!);
+      }
+      await _sharedPreferencesService.setBool(SpConstants.IS_VERIFIED, true);
+      BotToast.showText(text: "Login Successful");
+    } else {
+      BotToast.showText(text: responseBody['ResponseMsg']);
+    }
+
+    return const Right(true);
+  } catch (e, stacktrace) {
+    _apiService.sendErrorReport(error: e, stackTrace: stacktrace);
+    print('%%%%%%%%%%%e=$e');
+    return Left(ApiError(message: "Something Went wrong"));
   }
+}
+
 
   Future<Either<ApiError, bool>> register(String dob, String referal,
       String name, String email, 

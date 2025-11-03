@@ -63,6 +63,7 @@ class _BodyState extends State<Body> {
     if (AppConstants.ENV == 'PROD') {
       result = await widget.controller.verifyOTP(phone: phone, otp: otp);
     } else {
+      print('%%%%%%%%Hi');
       result = "Correct OTP";
     }
 

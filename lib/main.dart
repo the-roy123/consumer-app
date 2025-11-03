@@ -29,6 +29,13 @@ void main() async {
         await initializeDateFormatting();
         await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
         FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+        FirebaseMessaging messaging = FirebaseMessaging.instance;
+        NotificationSettings settings = await messaging.requestPermission();
+
+        if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+            String? token = await messaging.getToken();
+            print('FCM token: $token');
+        }
         FirebaseMessaging.onBackgroundMessage(PushNotificationService.myBackgroundMessageHandler);
         PlatformDispatcher.instance.onError = (error, stack) {
             FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
