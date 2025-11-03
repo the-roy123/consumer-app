@@ -22,7 +22,7 @@ enum AddressFormAction {
 
 enum AddressTypes {
     home("Home", Icons.home),
-    office("Office",  Icons.work),
+    work("Work",  Icons.work),
     other("Other", Icons.location_on);
 
     final String label;

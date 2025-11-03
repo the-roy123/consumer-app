@@ -1,6 +1,8 @@
+import 'package:dailymoo/src/core/providers/app.provider.dart';
 import 'package:dailymoo/src/presentation/features/selectcity/controller/selectcity.dart';
 import 'package:dough/dough.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import 'buildcitycard.dart';
@@ -17,6 +19,8 @@ class BuildDetails extends StatelessWidget {
   }) : super(key: key);
   @override
   Widget build(BuildContext context) {
+    final appProvider = Provider.of<AppProvider>(context);
+    // print('#### ${appProvider.allRegions[1].name}');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -33,11 +37,12 @@ class BuildDetails extends StatelessWidget {
         ),
         //condition if city empty
         VxConditional(
-          condition: controller.cities.isEmpty,
+          condition: appProvider.allRegions.isEmpty,
           builder: (context) => Center(
             child: TextButton(
                 onPressed: () async {
-                  await controller.getLocation();
+                  // showLoading();
+                  await appProvider.setAllRegions();
                 },
                 child: "Refresh".text.makeCentered()),
           ),
@@ -47,28 +52,17 @@ class BuildDetails extends StatelessWidget {
             padding: EdgeInsets.symmetric(
               horizontal: 50,
             ),
-            itemCount: controller.cities.length,
+            itemCount: appProvider.allRegions.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               childAspectRatio: 0.9,
             ),
-            // itemBuilder: (context, index) {
-            //  return PressableDough(
-            //     child: BuildCityCard(
-            //       cityName: controller.cities[index],
-            //       index: index,
-            //       controller: controller,
-            //       isQuickLogin: isQuickLogin,
-            //       path: path,
-            //     ),
-            //   );
-            // },
             itemBuilder: (context, index) {
-              final city = controller.cities[index];
+              final city = appProvider.allRegions[index];
               return PressableDough(
                 child: BuildCityCard(
-                  cityName: city['region'],
-                  cityId: city['id'],
+                  cityName: city.name,
+                  cityId: city.id,
                   index: index,
                   controller: controller,
                   isQuickLogin: isQuickLogin,

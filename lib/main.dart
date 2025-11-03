@@ -7,8 +7,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/material.dart';
 import 'package:catcher_2/catcher_2.dart';
-
-
+import 'package:provider/provider.dart';
+import 'package:dailymoo/src/core/providers/app.provider.dart';
 import 'package:dailymoo/firebase_options.dart';
 import 'package:dailymoo/core/di/injection.dart';
 import 'package:dailymoo/src/infrastructure/repositories/localdb.dart';
@@ -43,7 +43,10 @@ void main() async {
             [ConsoleHandler()],
         );
         Catcher2(
-            rootWidget: MyApp(),
+            rootWidget: MultiProvider(
+                providers: [ChangeNotifierProvider(create: (_) => AppProvider()..initApp())],
+                child: MyApp(),
+            ),
             debugConfig: debugOptions,
             releaseConfig: releaseOptions,
         );

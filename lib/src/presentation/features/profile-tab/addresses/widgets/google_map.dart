@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-class AppGoogleMap extends StatelessWidget {
+class AppGoogleMap extends StatefulWidget {
   final LatLng currentPosition;
   final Function(GoogleMapController) onMapCreated;
   final Function(LatLng) onMarkerDragEnd;
@@ -14,24 +14,53 @@ class AppGoogleMap extends StatelessWidget {
   });
 
   @override
+  State<AppGoogleMap> createState() => _AppGoogleMapState();
+}
+
+class _AppGoogleMapState extends State<AppGoogleMap>
+    with AutomaticKeepAliveClientMixin {
+  
+  @override
+  bool get wantKeepAlive => true;
+    
+
+    BitmapDescriptor? markerIcon;
+
+    Future<void> _loadMarkerIcon() async {
+        markerIcon = await BitmapDescriptor.asset(
+        const ImageConfiguration(size: Size(32, 48)), // icon size
+          'assets/gps.png',
+        );
+        setState(() {});
+    }
+
+    @override
+    void initState() {
+        super.initState();
+        _loadMarkerIcon();
+    }
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+
     return GoogleMap(
       initialCameraPosition: CameraPosition(
-        target: currentPosition,
+        target: widget.currentPosition,
         zoom: 16,
       ),
       myLocationEnabled: true,
-      myLocationButtonEnabled: false, // we use custom button
+      myLocationButtonEnabled: false,
+      onMapCreated: widget.onMapCreated,
       markers: {
         Marker(
-          markerId: const MarkerId("marker"),
-          position: currentPosition,
+          markerId: const MarkerId("pin"),
+          position: widget.currentPosition,
           draggable: true,
-          onDragEnd: onMarkerDragEnd,
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+          onDragEnd: widget.onMarkerDragEnd,
+          icon: markerIcon ?? BitmapDescriptor.defaultMarker
         )
       },
-      onMapCreated: onMapCreated,
     );
   }
 }
