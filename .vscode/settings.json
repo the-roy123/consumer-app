@@ -7,5 +7,10 @@
         "**/.DS_Store": true,
         "**/Thumbs.db": true,
         ".mule": true
-    }
+    },
+      "dart.flutterSdkPath": ".fvm/versions/3.35.7",
+  "dart.sdkPath": ".fvm/versions/3.35.7/bin/cache/dart-sdk",
+  "terminal.integrated.env.osx": {
+    "PATH": "${workspaceFolder}/.fvm/versions/3.35.7/bin:${env:PATH}"
+  }
 }
