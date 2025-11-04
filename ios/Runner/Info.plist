@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleExecutable</key>
@@ -58,10 +60,6 @@
 	<string>1c1-302</string>
 	<key>CleverTapUseIFA</key>
 	<true/>
-	<!-- <key>FacebookAppID</key>
-	<string>338579770744663</string>
-	<key>FacebookDisplayName</key>
-	<string>DailyMoo</string> -->
 	<key>FirebaseAppDelegateProxyEnabled</key>
 	<false/>
 	<key>LSApplicationQueriesSchemes</key>
@@ -97,11 +95,11 @@
 	<string>Turning on Calender will ensure to manage your orders.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Turning on Contact ensure accurate and hassle free delivery to right person.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Turning on Location will ensure accurate and hassle free delivery.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>Turning on Location will ensure accurate and hassle free delivery.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Turning on Location will ensure accurate and hassle free delivery.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Turning on Location will ensure accurate and hassle free delivery.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>$(EXECUTABLE_NAME) would like to access Motion.</string>
@@ -109,10 +107,13 @@
 	<string>$(EXECUTABLE_NAME) would like to access Speech Recognition.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>App would like to access IDFA to deliver personalized offers.</string>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
 		<string>remote-notification</string>
+		<string>processing</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
@@ -151,10 +152,6 @@
 		<string>dailymoo.test-app.link</string>
 	</array>
 	<key>io.flutter.embedded_views_preview</key>
-	<true/>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 </dict>
 </plist>

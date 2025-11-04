@@ -45,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen>
     CleverTapPlugin.initializeInbox();
     CleverTapPlugin.registerForPush(); //only for iOS
 
-    FirebaseMessaging.onMessageOpenedApp.listen((event) {});
+    // FirebaseMessaging.onMessageOpenedApp.listen((event) {});
     Future.delayed(Duration.zero, () {
       context.read<HomeController>().initValue();
       context.read<HomeController>().callProducts();

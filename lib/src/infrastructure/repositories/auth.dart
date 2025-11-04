@@ -230,7 +230,7 @@ class AuthImplementation implements AuthRepository {
         ApiService.VERIFY_OTP,
         queryParameters: queryParams,
       );
-      Map<String, dynamic> _responseMap = json.decode(response.data);
+      Map<String, dynamic> _responseMap = response.data;
       if (_responseMap["ResponseCode"] == 200) {
         return Right(_responseMap["ResponseMsg"].toString());
       } else {
@@ -305,20 +305,32 @@ Future<Either<ApiError, bool>> prefCheck({
   required BuildContext context,
 }) async {
   try {
-    FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+    // FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
     await _sharedPreferencesService.setBool(SpConstants.OLD_USER, true);
     await _sharedPreferencesService.setString(SpConstants.CONTACT_NUMBER, phone!);
 
-    // Request permission (important for iOS)
-    await _firebaseMessaging.requestPermission();
+    // FirebaseMessaging messaging = FirebaseMessaging.instance;
 
-    // Try to get FCM token, with safe fallback
-    String? fcmToken = await _firebaseMessaging.getToken();
-    if (fcmToken == null && Platform.isIOS) {
-      await Future.delayed(const Duration(seconds: 2));
-      fcmToken = await _firebaseMessaging.getToken();
-    }
-    fcmToken ??= "no-token"; // fallback to prevent null API param
+    // // Request permission
+    // NotificationSettings settings = await messaging.requestPermission(
+    //     alert: true,
+    //     badge: true,
+    //     sound: true,
+    // );
+    // String? fcmToken;
+    // if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+    //     // Wait for APNs token
+    //     // String? apnsToken = await messaging.getAPNSToken();
+    //     // print('APNs token: $apnsToken');
+
+    //     // Get FCM token (this may depend on APNs being available)
+    //     fcmToken = await messaging.getToken();
+    //     print('FCM token: $fcmToken');
+    // } else {
+    //     print('User declined or has not accepted permission');
+    // }
+
+    String fcmToken = "no-token"; // fallback to prevent null API param
 
     Map<String, dynamic> device = await _deviceInfo();
     String imei = (Platform.isAndroid)
@@ -409,11 +421,12 @@ Future<Either<ApiError, bool>> prefCheck({
       {String? path, dynamic args}) async {
     try {
       bool _result = false;
-      FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
-      String? fcmToken =
-          //  (Platform.isAndroid)
-          // ?
-          await _firebaseMessaging.getToken();
+      // FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+      String fcmToken = "no-token"; 
+      // String? fcmToken =
+      //     //  (Platform.isAndroid)
+      //     // ?
+      //     await _firebaseMessaging.getToken();
       // ?? ""
       // : await _firebaseMessaging.getAPNSToken() ?? "";
       String? accessToken = await _sharedPreferencesService
