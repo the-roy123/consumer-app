@@ -61,21 +61,21 @@ class SelectCityController extends BaseController {
     }
   }
 
-  Future<void> setAddress(String cityName, String cityId) async {
-    try {
-      showLoading();
-      await _preferencesService.setString(SpConstants.ADDRESS, cityName);
-      await _preferencesService.setString(SpConstants.ADDRESS_ID, cityId);
-      await _preferencesService.setBool(SpConstants.NEW_INTRO_USER, false);
-      await getConfig();
-      await getProducts();
-      closeLoading();
-    } catch (e) {
-      print(e);
-      closeLoading();
-      // sendBugReport(error: e, stackTree: stacktrace);
-    }
-  }
+  // Future<void> setAddress(String cityName, String cityId) async {
+  //   try {
+  //     showLoading();
+  //     await _preferencesService.setString(SpConstants.ADDRESS, cityName);
+  //     await _preferencesService.setString(SpConstants.ADDRESS_ID, cityId);
+  //     await _preferencesService.setBool(SpConstants.NEW_INTRO_USER, false);
+  //     await getConfig();
+  //     await getProducts();
+  //     closeLoading();
+  //   } catch (e) {
+  //     print(e);
+  //     closeLoading();
+  //     // sendBugReport(error: e, stackTree: stacktrace);
+  //   }
+  // }
 
   Future<void> getProducts() async {
     try {
@@ -87,26 +87,26 @@ class SelectCityController extends BaseController {
     }
   }
 
-  Future<void> getLocation() async {
-    // String? _region =
-    // await _sharedPreferencesService.getString(SpConstants.ADDRESS);
-    setAppState(AppState.Busy);
-    _cities.clear();
-    showLoading();
-    try {
-      Either<ApiError, List<Map<String, dynamic>>> _citiesResponse =
-          await ProfileImplementation().getRegionsWithId();
-      _citiesResponse.fold((error) => showToast(error.message), (cities) {
-        _cities = cities;
-      });
-      setAppState(AppState.Idle);
-      closeLoading();
-    } catch (e, stacktrace) {
-      sendBugReport(error: e, stacktrace: stacktrace);
-      setAppState(AppState.Idle);
-      closeLoading();
-    }
-  }
+  // Future<void> getLocation() async {
+  //   // String? _region =
+  //   // await _sharedPreferencesService.getString(SpConstants.ADDRESS);
+  //   // setAppState(AppState.Busy);
+  //   // _cities.clear();
+  //   // showLoading();
+  //   // try {
+  //   //   Either<ApiError, List<Map<String, dynamic>>> _citiesResponse =
+  //   //       await ProfileImplementation().getRegionsWithId();
+  //   //   _citiesResponse.fold((error) => showToast(error.message), (cities) {
+  //   //     _cities = cities;
+  //   //   });
+  //   //   setAppState(AppState.Idle);
+  //   //   closeLoading();
+  //   // } catch (e, stacktrace) {
+  //   //   sendBugReport(error: e, stacktrace: stacktrace);
+  //   //   setAppState(AppState.Idle);
+  //   //   closeLoading();
+  //   // }
+  // }
 
   // Future<void> getProductData() async {
   //   try {

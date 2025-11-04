@@ -1,4 +1,9 @@
 import 'dart:async';
+import 'package:dailymoo/core/di/injection.dart';
+import 'package:dailymoo/src/core/models/region_check.model.dart';
+import 'package:dailymoo/src/core/providers/region.provider.dart';
+import 'package:dailymoo/src/core/services/Http.service.dart';
+import 'package:dailymoo/src/core/services/shared_preferences_service.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:provider/provider.dart';
@@ -29,18 +34,28 @@ class _AddressFormPageState extends State<AddressFormPage> {
     bool _deniedForever = false;
     bool _loadingAddress = false;
     String _formattedAddress = '';
-    GoogleMapController? _controller;
     LatLng? _currentPos;
     double mapHeightRatio = 0.45;
     Timer? _markerDebounce;
+
+    bool _regionMatched = false;
+    RegionCheckModel? _regionCheckData;
+    bool get _canSubmit => _currentPos != null &&
+                           houseCtrl.text.isNotEmpty &&
+                           postalCodeCtrl.text.isNotEmpty &&
+                           landmarkCtrl.text.isNotEmpty &&
+                           _regionCheckData?.status == RegionCheckStatus.ok;
 
     final houseCtrl = TextEditingController();
     AddressTypes _addressType = AddressTypes.home;
     final landmarkCtrl = TextEditingController();
     final postalCodeCtrl = TextEditingController();
+
     final TextEditingController nameCtrl = TextEditingController();
     final TextEditingController phoneCtrl = TextEditingController();
     bool _personExpanded = false;
+    GoogleMapController? mapController;
+    final TextEditingController _searchCtrl = TextEditingController();
 
     Widget? _suggestionsWidget;
 
@@ -48,7 +63,9 @@ class _AddressFormPageState extends State<AddressFormPage> {
     void initState() {
         super.initState();
         _initLocation();
+        _setDeliverTo();
     }
+    
 
     @override
     void dispose() {
@@ -57,18 +74,30 @@ class _AddressFormPageState extends State<AddressFormPage> {
     }
 
 
+    Future<void> _setDeliverTo() async {
+        final SharedPreferencesService sharedPref = getIt<SharedPreferencesService>();
+        nameCtrl.text = (await sharedPref.getString(SpConstants.NAME)) ?? '';
+        phoneCtrl.text = (await sharedPref.getString(SpConstants.CONTACT_NUMBER)) ?? '';
+    }
+
+    void _moveToNewLocation(LatLng pos) {
+        mapController?.animateCamera(
+            CameraUpdate.newLatLngZoom(pos, 18),
+        );
+  }
+
     //  Callback function when the marker position changes
     //  @param LatLng pos
     //  @returns Void
     Future<void> _onMarkerChange(LatLng pos) async {
         _currentPos = pos;
         _markerDebounce?.cancel();
-        setState(() {_loadingAddress = true;});
+        setState(() {_loadingAddress = true; _regionCheckData=null;});
         _markerDebounce = Timer(const Duration(milliseconds: 600), () async {
             List<Placemark> placemarks = await placemarkFromCoordinates(pos.latitude, pos.longitude);
             Placemark place = placemarks.first;
             postalCodeCtrl.text = place.postalCode!;
-            await _checkRegion();
+            await _checkRegion(pos);
             setState(() {
                 _loadingAddress = false;
                 _currentPos = LatLng(pos.latitude, pos.longitude);
@@ -77,15 +106,36 @@ class _AddressFormPageState extends State<AddressFormPage> {
         });
     }
 
-    Future<void> _checkRegion() async {
-        final appProvider = context.read<AppProvider>();
-        print('%%%%%%%%%%%%%%%%%%%%${appProvider.currentRegionName}');
+    Future<void> _checkRegion(LatLng pos) async {
+        try {
+            setState(() {_regionMatched=false;});
+            final regionProvider = context.read<RegionProvider>();
+            final http = HttpService();
+            final regionCheck = await http.checkRegionFromLatLng(pos.latitude, pos.longitude, regionProvider.currentRegionName);
+            setState(() {
+                _regionCheckData = regionCheck;
+                if (regionCheck.status == RegionCheckStatus.ok) {
+                    _regionMatched = true;
+                }
+            });
+        } catch (_) {}
+    }
+
+    Future<void> _switchRegion(String regionName) async {
+        try {
+            final regionProvider = context.read<RegionProvider>();
+            regionProvider.setRegionName(regionName);
+            await _onMarkerChange(_currentPos!);
+            setState(() {
+                _regionMatched = true;
+            });
+        } catch (_) {}
     }
 
     //  Callback function for setting startup location
     //  @param void
     //  @returns Void
-    Future<void> _initLocation() async {
+    Future<void> _initLocation({bool moveCamera=false}) async {
         loc.Location location = loc.Location();
         bool serviceEnabled = await location.serviceEnabled();
         if (!serviceEnabled) {
@@ -107,7 +157,11 @@ class _AddressFormPageState extends State<AddressFormPage> {
         if (permission == loc.PermissionStatus.granted
         || permission == loc.PermissionStatus.grantedLimited) {
             final locData = await location.getLocation();
-            _onMarkerChange(LatLng(locData.latitude!, locData.longitude!));
+            final pos = LatLng(locData.latitude!, locData.longitude!);
+            if (moveCamera) {
+                _moveToNewLocation(pos);
+            }
+            _onMarkerChange(pos);
             setState(() {
                 _locationReady = true;
                 _deniedForever = false;
@@ -272,10 +326,11 @@ Widget _typeChip(AddressTypes type, IconData icon) {
             backgroundColor: Colors.white,
             resizeToAvoidBottomInset: true,
             appBar: AddressAppBar(
+                searchController: _searchCtrl,
                 onPlaceSelected: (lat, lng, desc) {
                     _onMarkerChange(LatLng(lat, lng));
-                    _controller?.animateCamera(
-                    CameraUpdate.newLatLngZoom(_currentPos!, 17),
+                    mapController?.animateCamera(
+                    CameraUpdate.newLatLngZoom(_currentPos!, 18),
                 );
                 _suggestionsWidget = null; 
                 setState(() {});
@@ -296,8 +351,19 @@ Widget _typeChip(AddressTypes type, IconData icon) {
                   children: [
                     AppGoogleMap(
                       currentPosition: _currentPos!,
-                      onMapCreated: (controller) => _controller = controller,
+                      onMapCreated: (controller) => mapController = controller,
                       onMarkerDragEnd: _onMarkerChange,
+
+  // when dragging map
+  onCameraMove: (pos) {
+    _currentPos = pos; // update live
+    setState(() {});
+  },
+
+  // when map drag ends
+  onCameraIdle: (pos) {
+    _onMarkerChange(_currentPos!); // fetch address + region check
+  },
                     ),
 
                     Positioned(
@@ -306,7 +372,7 @@ Widget _typeChip(AddressTypes type, IconData icon) {
                       left: 0,
                       child: Center(
                         child: GestureDetector(
-                          onTap: _goToCurrentLocation,
+                          onTap: () { _initLocation(moveCamera: true); },
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                             decoration: BoxDecoration(
@@ -383,18 +449,18 @@ Widget _typeChip(AddressTypes type, IconData icon) {
 ),
                       const SizedBox(height: 15),
                       _locationInfoBox(),
-                      const SizedBox(height: 12),
-                      _loadingAddress ? _shimmerField() : _input("House/Flat/Block No.", houseCtrl),
-                      const SizedBox(height: 12),
-                      _loadingAddress ? _shimmerField() : _input("Postal code.", postalCodeCtrl),
-                      const SizedBox(height: 12),
-                      _loadingAddress ? _shimmerField() : _input("Landmark.",landmarkCtrl),
-                      const SizedBox(height: 12),
+                      if (_regionMatched) const SizedBox(height: 12),
+                      if (_regionMatched) _loadingAddress ? _shimmerField() : _input("House/Flat/Block No.", houseCtrl),
+                      if (_regionMatched) const SizedBox(height: 12),
+                      if (_regionMatched) _loadingAddress ? _shimmerField() : _input("Postal code.", postalCodeCtrl),
+                      if (_regionMatched) const SizedBox(height: 12),
+                      if (_regionMatched) _loadingAddress ? _shimmerField() : _input("Landmark.",landmarkCtrl),
+                      if (_regionMatched) const SizedBox(height: 12),
 
-                      const SizedBox(height: 12),
-                      _deliverToPersonBox(),
-                      const SizedBox(height: 12),
-                      _addressTypeSelector()
+                      if (_regionMatched) const SizedBox(height: 12),
+                      if (_regionMatched) _deliverToPersonBox(),
+                      if (_regionMatched) const SizedBox(height: 12),
+                      if (_regionMatched) _addressTypeSelector()
                     ],
                   ),
                 ),
@@ -413,77 +479,153 @@ Widget _typeChip(AddressTypes type, IconData icon) {
       ),
 
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.all(12),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red,
-            minimumSize: const Size(double.infinity, 50),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-          onPressed: () {
-            // Navigator.pop(context, {
-            //   "lat": _currentPos?.latitude,
-            //   "lng": _currentPos?.longitude,
-            //   "house": houseCtrl.text,
-            //   "street": streetCtrl.text,
-            //   "landmark": landmarkCtrl.text,
-            //   "phone": phoneCtrl.text,
-            // });
-          },
-          child: const Text("Add Address"),
-        ),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 25),
+            decoration: BoxDecoration(
+    color: Colors.white,
+    boxShadow: [
+      BoxShadow(
+        color: Colors.black12, // subtle shadow
+        blurRadius: 8,
+        offset: Offset(0, -2), // shadow upward
       ),
-    );
+    ],
+    border: Border(
+      top: BorderSide(
+        color: Colors.grey.shade300,
+        width: 1,
+      ),
+    ),
+  ),
+          child: SizedBox(
+              height: 52,
+              child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                      backgroundColor: _canSubmit ? AppColor.primaryColor : Colors.grey.shade300,
+                      elevation: _canSubmit ? 2 : 0,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                      ),
+                  ),
+                  onPressed: _canSubmit ? () {
+                        print("✅ Submit address");
+                  } : null,
+                  child: Text(
+                      "Add Address",
+                      style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: _canSubmit ? Colors.white : Colors.grey.shade600, // disabled text color
+                      ),
+                  )
+              )
+          ),
+        ),
+      );
   }
 
-Widget _locationInfoBox() {
-  return Container(
-    padding: EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Colors.grey.shade100,
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: Colors.grey.shade300),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        // 📍 Location Icon from assets
-        Image.asset(
-          "assets/gps.png",
-          width: 32,
-          height: 48,
-        ),
 
-        SizedBox(width: 10),
+    Widget _locationInfoBox() {
+        final regionProvider = context.read<RegionProvider>();
+        Color? getStatusColor() {
+            if (_regionCheckData?.status == RegionCheckStatus.mismatch) {
+                return Colors.orange;
+            } else if (_regionCheckData?.status == RegionCheckStatus.notFound) {
+                return Colors.red;
+            }
+            return null; // OK or default
+        }
+        return Container(
+            padding: EdgeInsets.all(12),
+            decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                    Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                            Image.asset("assets/gps.png", width: 20, height: 28),
+                            SizedBox(width: 10),
+                            Expanded(
+                                child: _loadingAddress ? Shimmer.fromColors(
+                                    baseColor: Colors.grey.shade300,
+                                    highlightColor: Colors.grey.shade100,
+                                    child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                            Container(height: 14, width: double.infinity, color: Colors.white),
+                                            SizedBox(height: 6),
+                                            Container(height: 14, width: 180, color: Colors.white),
+                                        ],
+                                    ),
+                                ) : Text(
+                                    _formattedAddress,
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black87,
+                                        height: 1.3,
+                                    ),
+                                ),
+                            ),
+                        ],
+                    ),
+                    if (_regionCheckData != null && _regionCheckData?.status != RegionCheckStatus.ok)
+                    const SizedBox(height: 10,),
 
-        // 📝 Address + shimmer
-        Expanded(
-          child: _loadingAddress ? Shimmer.fromColors(
-                  baseColor: Colors.grey.shade300,
-                  highlightColor: Colors.grey.shade100,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(height: 14, width: double.infinity, color: Colors.white),
-                      SizedBox(height: 6),
-                      Container(height: 14, width: 180, color: Colors.white),
-                    ],
-                  ),
-                )
-              : Text(
-                  _formattedAddress,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black87,
-                    height: 1.3,
-                  ),
-                ),
-        ),
-      ],
-    ),
-  );
-}
+                    if (_regionCheckData != null && _regionCheckData?.status != RegionCheckStatus.ok)
+                    Container(
+                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        decoration: BoxDecoration(
+                            color: getStatusColor()?.withAlpha(12),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: getStatusColor()!, width: 1.2),
+                        ),
+                        child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                                Expanded(child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                        Text(
+                                            _regionCheckData?.status == RegionCheckStatus.mismatch ?
+                                            'Your home region is ${regionProvider.currentRegionName}, but your nearest delivery region is ${_regionCheckData?.region}.'
+                                            :  _regionCheckData?.message ?? 'Your location is not serviceable.',
+                                            softWrap: true,
+                                            style: TextStyle(
+                                                height: 1.35,
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.w500,
+                                                color: Colors.black87
+                                            )
+                                        ),
+                                        if(RegionCheckStatus.mismatch == _regionCheckData?.status) const SizedBox(height: 6),
+                                        if(RegionCheckStatus.mismatch == _regionCheckData?.status)  GestureDetector(
+                                            onTap: () => _switchRegion(_regionCheckData!.region!),
+                                            child: Text(
+                                                'Switch home region to ${_regionCheckData!.region}',
+                                                style: const TextStyle(
+                                                    fontSize: 13.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: Colors.orange,
+                                                    decoration: TextDecoration.underline,
+                                                ),
+                                            ),
+                                        ),
+                                    ],
+                                ))
+                            ],
+                        ),
+                    ),
+                ],
+            )
+        );
+    }
+
+
   Widget _input(String hint, TextEditingController ctrl, [TextInputType t = TextInputType.text]) {
     return TextField(
       controller: ctrl,
@@ -495,10 +637,7 @@ Widget _locationInfoBox() {
     );
   }
 
-  Future<void> _goToCurrentLocation() async {
-    // TODO: implement GPS logic
-    print("📍 Fetching GPS soon...");
-  }
+
 }
 
 

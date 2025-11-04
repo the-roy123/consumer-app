@@ -1,11 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailymoo/src/core/app_color.dart';
-import 'package:dailymoo/src/core/providers/app.provider.dart';
+import 'package:dailymoo/src/core/providers/region.provider.dart';
 import 'package:dailymoo/src/core/services/api_service.dart';
 import 'package:dailymoo/src/core/services/shared_preferences_service.dart';
 import 'package:dailymoo/core/di/injection.dart';
 import 'package:dailymoo/src/presentation/features/phoneauth/ui/phoneauth.dart';
-import 'package:dailymoo/src/presentation/features/profilesettings/controller/profilesetting.dart';
 import 'package:dailymoo/src/presentation/features/selectcity/controller/selectcity.dart';
 import 'package:dailymoo/src/presentation/shared/appnavigator.dart';
 import 'package:dailymoo/src/presentation/shared/globalnav/ui/globalnav.dart';
@@ -21,6 +20,7 @@ class BuildCityCard extends StatelessWidget {
   final bool isQuickLogin;
   final String? path;
   const BuildCityCard({
+    super.key,
     required this.cityName,
     required this.cityId,
     required this.index,
@@ -31,30 +31,27 @@ class BuildCityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appProvider = Provider.of<AppProvider>(context);
-    final SharedPreferencesService _sharedPreferencesService =
-        getIt<SharedPreferencesService>();
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
+      final regionProvider = context.read<RegionProvider>();
+      final SharedPreferencesService _sharedPreferencesService = getIt<SharedPreferencesService>();
+      return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
         GestureDetector(
           key: ValueKey(cityId),
           onTap: () async {
-            var accessToken = await _sharedPreferencesService
-                .getString(SpConstants.ACCESS_TOKEN, defaultValue: "");
-            String currentRegion = appProvider.region;
+            // String currentRegion = regionProvider.currentRegionName;
             if (cityName.contains("Soon")) {
               controller.showToast("Coming soon in your area");
             } else {
               // Only block if user is logged in, has vpa, and is trying to select the same city
-              if (accessToken!.isNotEmpty &&
-                  appProvider.vpa != null &&
-                  appProvider.vpa!.isNotEmpty &&
-                  currentRegion != cityName) {
-                controller.showToast(
-                    "You can not change your city you are mapped with ${currentRegion}.");
-                return;
-              }
+              // if (accessToken!.isNotEmpty &&
+              //     appProvider.vpa != null &&
+              //     appProvider.vpa!.isNotEmpty &&
+              //     currentRegion != cityName) {
+              //   controller.showToast(
+              //       "You can not change your city you are mapped with ${currentRegion}.");
+              //   return;
+              // }
               showDialog(
                 context: context,
                 barrierDismissible: false,
@@ -102,11 +99,8 @@ class BuildCityCard extends StatelessWidget {
                 ),
               );
 
-              await appProvider.setRegionName(cityName);
+              await regionProvider.setRegionName(cityName);
               Navigator.of(context).pop();
-              if (accessToken.isNotEmpty && appProvider.region.isNotEmpty)
-                await appProvider.refreshProfile();
-            
 
               if (isQuickLogin) {
                 Navigator.of(context).pushReplacement(
@@ -137,7 +131,7 @@ class BuildCityCard extends StatelessWidget {
             width: context.percentWidth * 28,
             decoration: BoxDecoration(
               border: Border.all(
-                color: AppColor.primaryColor.withOpacity(0.2),
+                color: AppColor.primaryColor.withAlpha(2),
               ),
               borderRadius: BorderRadius.all(
                 Radius.circular(20),

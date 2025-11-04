@@ -10,12 +10,14 @@ class AddressAppBar extends StatefulWidget implements PreferredSizeWidget {
   final Function(double lat, double lng, String address) onPlaceSelected;
   final Function(Widget?) onSuggestionsChanged;
   final VoidCallback? onBack;
+  final TextEditingController searchController; 
 
   const AddressAppBar({
     super.key,
     required this.onPlaceSelected,
     required this.onSuggestionsChanged,
     this.onBack,
+    required this.searchController,
   });
 
   @override
@@ -26,7 +28,6 @@ class AddressAppBar extends StatefulWidget implements PreferredSizeWidget {
 }
 
 class _AddressAppBarState extends State<AddressAppBar> {
-  final TextEditingController _searchCtrl = TextEditingController();
   List<AutocompletePrediction> _suggestions = [];
   Timer? _debounce;
 
@@ -61,7 +62,7 @@ class _AddressAppBarState extends State<AddressAppBar> {
     final loc = detail.place!.latLng!;
     widget.onPlaceSelected(loc.lat, loc.lng, p.fullText);
 
-    _searchCtrl.text = p.fullText;
+    widget.searchController.text = p.fullText;
   }
 
   Widget _buildSuggestionDropdown() {
@@ -111,7 +112,7 @@ class _AddressAppBarState extends State<AddressAppBar> {
           ),
           Expanded(
             child: TextField(
-              controller: _searchCtrl,
+              controller: widget.searchController,
               onChanged: _onTextChanged,
               decoration: InputDecoration(
                 hintText: 'Search delivery location',

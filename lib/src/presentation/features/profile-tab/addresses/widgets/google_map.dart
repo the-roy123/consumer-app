@@ -5,12 +5,16 @@ class AppGoogleMap extends StatefulWidget {
   final LatLng currentPosition;
   final Function(GoogleMapController) onMapCreated;
   final Function(LatLng) onMarkerDragEnd;
+  final Function(LatLng) onCameraMove;
+  final Function(LatLng) onCameraIdle;
 
   const AppGoogleMap({
     super.key,
     required this.currentPosition,
     required this.onMapCreated,
     required this.onMarkerDragEnd,
+    required this.onCameraMove,
+    required this.onCameraIdle,
   });
 
   @override
@@ -52,12 +56,14 @@ class _AppGoogleMapState extends State<AppGoogleMap>
       myLocationEnabled: true,
       myLocationButtonEnabled: false,
       onMapCreated: widget.onMapCreated,
+      onCameraMove: (pos) { widget!.onMarkerDragEnd(pos.target);},
+      onCameraIdle: () {widget!.onMarkerDragEnd(widget.currentPosition);},
       markers: {
         Marker(
           markerId: const MarkerId("pin"),
           position: widget.currentPosition,
           draggable: true,
-          onDragEnd: widget.onMarkerDragEnd,
+          onDragEnd: widget?.onMarkerDragEnd,
           icon: markerIcon ?? BitmapDescriptor.defaultMarker
         )
       },

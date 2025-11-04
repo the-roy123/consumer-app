@@ -1,4 +1,5 @@
 import 'package:dailymoo/src/core/providers/app.provider.dart';
+import 'package:dailymoo/src/core/providers/region.provider.dart';
 import 'package:dailymoo/src/presentation/features/selectcity/controller/selectcity.dart';
 import 'package:dough/dough.dart';
 import 'package:flutter/material.dart';
@@ -19,46 +20,43 @@ class BuildDetails extends StatelessWidget {
   }) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    final appProvider = Provider.of<AppProvider>(context);
-    // print('#### ${appProvider.allRegions[1].name}');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Padding(
-          padding: EdgeInsets.all(30),
-          child: Text(
-            "Select City",
-            style: TextStyle(
-              color: Colors.grey,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+      final regionProvider = Provider.of<RegionProvider>(context);
+      return Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+          Padding(
+              padding: EdgeInsets.all(30),
+              child: Text(
+                  "Select City",
+                  style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                  ),
+              ),
           ),
-        ),
-        //condition if city empty
-        VxConditional(
-          condition: appProvider.allRegions.isEmpty,
-          builder: (context) => Center(
-            child: TextButton(
-                onPressed: () async {
-                  // showLoading();
-                  await appProvider.setAllRegions();
-                },
-                child: "Refresh".text.makeCentered()),
-          ),
+          VxConditional(
+              condition: regionProvider.allRegions.isEmpty,
+              builder: (context) => Center(
+                  child: TextButton(
+                      onPressed: () async {
+                          await regionProvider.setAllRegions();
+                      },
+                      child: "Refresh".text.makeCentered()),
+                  ),
           fallback: (context) => GridView.builder(
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),
             padding: EdgeInsets.symmetric(
               horizontal: 50,
             ),
-            itemCount: appProvider.allRegions.length,
+            itemCount: regionProvider.allRegions.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               childAspectRatio: 0.9,
             ),
             itemBuilder: (context, index) {
-              final city = appProvider.allRegions[index];
+              final city = regionProvider.allRegions[index];
               return PressableDough(
                 child: BuildCityCard(
                   cityName: city.name,

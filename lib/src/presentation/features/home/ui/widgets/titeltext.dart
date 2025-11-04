@@ -1,5 +1,6 @@
 import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/core/customvalidator.dart';
+import 'package:dailymoo/src/core/providers/region.provider.dart';
 import 'package:dailymoo/src/core/styles.dart';
 import 'package:dailymoo/src/infrastructure/models/customer_profile.dart';
 import 'package:dailymoo/src/presentation/features/home/controller/home.dart';
@@ -10,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 class TitelText extends StatelessWidget {
   final String name;
@@ -24,6 +26,7 @@ class TitelText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final RegionProvider regionProvider = context.read<RegionProvider>();
     return Padding(
       padding: EdgeInsets.symmetric(
         vertical: 20,
@@ -56,7 +59,7 @@ class TitelText extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: () {
-                  print("Address: ${controller.address}");
+                  print("Address: ${regionProvider.currentRegion!.name}");
                   Get.to(() => SelectCityScreen(isQuickLogin: false));
                 },
                 child: Row(

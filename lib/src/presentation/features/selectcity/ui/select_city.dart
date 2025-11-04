@@ -25,7 +25,7 @@ class _SelectCityScreenState extends State<SelectCityScreen>
   void initState() {
     super.initState();
     Future.delayed(Duration.zero, () {
-      context.read<SelectCityController>().getLocation();
+      // context.read<SelectCityController>().getLocation();
     });
   }
 
