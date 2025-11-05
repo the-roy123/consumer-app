@@ -1,19 +1,14 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dailymoo/src/core/app_color.dart';
-import 'package:dailymoo/src/core/app_constants.dart';
 import 'package:dailymoo/src/core/models/address.model.dart';
-import 'package:dailymoo/src/core/providers/address.provider.dart';
 import 'package:dailymoo/src/core/services/Http.service.dart';
 import 'package:dailymoo/src/core/styles.dart';
 import 'package:dailymoo/src/presentation/features/profile-tab/addresses/address_controller.dart';
 import 'package:dailymoo/src/presentation/features/profile-tab/addresses/views/address_form_page.dart';
-import 'package:dailymoo/src/presentation/shared/confirmdialog/ui/confirm_dialog.dart';
 import 'package:dailymoo/src/presentation/shared/loader.dart';
 import 'package:dailymoo/src/presentation/shared/page_header.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
-import 'package:path/path.dart';
-import 'package:provider/provider.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 class AddressPage extends StatefulWidget {
@@ -55,17 +50,6 @@ class _AddressPageState extends State<AddressPage> {
     }
   }
 
-  Future<String?> confirmDialog(BuildContext context, String adid) {
-    return showDialog(
-      barrierDismissible: false,
-      context: context,
-      builder: (context) {
-        return Text('Hiiii');
-        // Confirmdialog(adid: adid, addressController: controller);
-      },
-    );
-  }
-
   Widget addressCard({
     required String title,
     required String subtitle,
@@ -89,20 +73,23 @@ class _AddressPageState extends State<AddressPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Header
+            /// Name
             Text(
               title,
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
 
+            /// Phone + Edit button
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  subtitle,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-                  maxLines: null,
-                  softWrap: true,
+                Expanded(
+                  child: Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                    maxLines: null,
+                    softWrap: true,
+                  ),
                 ),
                 TextButton(onPressed: onEdit, child: Text("Edit")),
               ],
@@ -112,14 +99,12 @@ class _AddressPageState extends State<AddressPage> {
             Divider(height: 1, thickness: 1, color: Colors.grey.shade300),
             SizedBox(height: 10),
 
-            /// Address row (multi-line)
+            /// Address row
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(icon, color: AppColor.darkText, size: 20),
                 SizedBox(width: 8),
-
-                /// Expand long text
                 Expanded(
                   child: Text(
                     addr,
@@ -132,6 +117,16 @@ class _AddressPageState extends State<AddressPage> {
             ),
 
             SizedBox(height: 10),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: onDelete,
+                  child: Text("Delete", style: TextStyle(color: Colors.red)),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -141,146 +136,134 @@ class _AddressPageState extends State<AddressPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        child: Container(
-          height: double.infinity,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage("assets/background_image.png"),
-              fit: BoxFit.fill,
-            ),
-          ),
-          child: SafeArea(
-            child: _isFetching
-                ? Loader()
-                : Stack(
-                    children: [
-                      ListView(
-                        shrinkWrap: true,
-                        children: [
-                          PageHeader(
-                            shouldPop: true,
-                            subHeader: 'my',
-                            header: 'Addresses',
-                          ),
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
 
-                          VxConditional(
-                            condition: _addressList.isEmpty,
-                            builder: (context) => Column(
-                              mainAxisSize: MainAxisSize.max,
-                              children: [
-                                150.heightBox,
-                                Container(
-                                  // height: double.infinity,
-                                  width: double.infinity,
-                                  child: Center(
-                                    child: Lottie.asset(
-                                      "assets/lottie/empty_bag.json",
-                                    ),
-                                  ),
+      body: Container(
+        height: double.infinity,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage("assets/background_image.png"),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: SafeArea(
+          child: _isFetching
+              ? Loader()
+              : ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    PageHeader(
+                      shouldPop: true,
+                      subHeader: 'my',
+                      header: 'Addresses',
+                    ),
+
+                    SizedBox(height: 10),
+
+                    /// Empty View
+                    _addressList.isEmpty
+                        ? Column(
+                            children: [
+                              150.heightBox,
+                              Lottie.asset(
+                                "assets/lottie/empty_bag.json",
+                                height: 180,
+                              ),
+                              Text(
+                                "No addresses",
+                                style: AppTextStyle.smallHeader,
+                              ),
+                            ],
+                          )
+                        /// List of Addresses
+                        : ListView.builder(
+                            itemCount: _addressList.length,
+                            shrinkWrap: true,
+                            physics: NeverScrollableScrollPhysics(),
+                            itemBuilder: (context, index) {
+                              var address = _addressList[index];
+                              return Container(
+                                margin: EdgeInsets.symmetric(
+                                  horizontal: 15,
+                                  vertical: 10,
                                 ),
-                                Text(
-                                  "No addresses",
-                                  textAlign: TextAlign.center,
-                                  style: AppTextStyle.smallHeader,
-                                ),
-                              ],
-                            ),
-                            fallback: (context) => Column(
-                              children: [
-                                ListView.builder(
-                                  itemCount: _addressList.length,
-                                  shrinkWrap: true,
-                                  physics: NeverScrollableScrollPhysics(),
-                                  itemBuilder: (context, index) {
-                                    var address = _addressList[index];
-                                    // var updatePrice = address?.price;
-                                    return Container(
-                                      margin: EdgeInsets.symmetric(
-                                        horizontal: 15,
-                                        vertical: 10,
-                                      ),
-                                      child: addressCard(
-                                        title: address.deliverTo,
-                                        subtitle: address.deliverCno,
-                                        addr: address!.addr!,
-                                        label: address.label,
-                                        onEdit: () async {
-                                          await Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (Context) =>
-                                                  AddressFormPage(
-                                                    formAction:
-                                                        AddressFormAction.edit,
-                                                    addressData: address,
-                                                  ),
-                                            ),
-                                          );
-                                          getAddresses();
-                                        },
-                                        onDelete: () => print('delete clicked'),
+                                child: addressCard(
+                                  title: address.deliverTo ?? "",
+                                  subtitle: address.deliverCno ?? "",
+                                  addr: address.addr ?? "",
+                                  label: address.label ?? "",
+                                  onEdit: () async {
+                                    await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => AddressFormPage(
+                                          formAction: AddressFormAction.edit,
+                                          addressData: address,
+                                        ),
                                       ),
                                     );
+                                    getAddresses();
+                                  },
+                                  onDelete: () {
+                                    // Later add confirm dialog + delete API
+                                    print('Delete pressed');
                                   },
                                 ),
-                                SizedBox(height: 80),
-                                // if (!_isFetching && _addressList.length == 0)
-                                Positioned(
-                                  bottom: 20,
-                                  left: 0,
-                                  right: 0,
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 40,
-                                      vertical: 10,
-                                    ),
-                                    child: ElevatedButton(
-                                      onPressed: () async {
-                                        await Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (Context) =>
-                                                AddressFormPage(
-                                                  formAction:
-                                                      AddressFormAction.add,
-                                                ),
-                                          ),
-                                        );
-                                        getAddresses();
-                                      },
-                                      style: ElevatedButton.styleFrom(
-                                        minimumSize: Size(360, 60),
-                                        backgroundColor: AppColor.primaryColor,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            30,
-                                          ),
-                                        ),
-                                      ),
-                                      child: Padding(
-                                        padding: EdgeInsets.all(6),
-                                        child: Text(
-                                          '+ Add Address',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14,
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                              );
+                            },
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+
+                    SizedBox(height: 90),
+                  ],
+                ),
+        ),
+      ),
+
+      /// ✅ Add Address Button
+      bottomNavigationBar: Container(
+        padding: EdgeInsets.fromLTRB(12, 8, 12, 25),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 8,
+              offset: Offset(0, -2),
+            ),
+          ],
+          border: Border(
+            top: BorderSide(color: Colors.grey.shade300, width: 1),
+          ),
+        ),
+        child: SizedBox(
+          height: 52,
+          child: ElevatedButton(
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      AddressFormPage(formAction: AddressFormAction.add),
+                ),
+              );
+              getAddresses();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColor.primaryColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Text(
+              '+ Add Address',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
           ),
         ),
       ),
