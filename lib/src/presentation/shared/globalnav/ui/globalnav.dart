@@ -94,9 +94,9 @@ class _GlobalNavBarState extends State<GlobalNavBar>
     super.initState();
     catName = widget.catName ?? "";
     WidgetsBinding.instance.addObserver(this);
-    FirebaseMessaging.onMessageOpenedApp.listen((event) {
-      print("pushdata ${event.data}");
-    });
+    // FirebaseMessaging.onMessageOpenedApp.listen((event) {
+    //   print("pushdata ${event.data}");
+    // });
     Future.delayed(Duration.zero, () {
       context.read<GlobalNavController>().updateInd(widget.cIndex ?? 0);
       context.read<GlobalNavController>().onTabSelected(widget.index ?? 0);

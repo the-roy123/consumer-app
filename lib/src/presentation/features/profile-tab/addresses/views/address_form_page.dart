@@ -195,8 +195,10 @@ class _AddressFormPageState extends State<AddressFormPage> {
     if (!serviceEnabled) return;
 
     loc.PermissionStatus permission = await location.hasPermission();
-    if (permission == loc.PermissionStatus.denied)
+
+    if (permission == loc.PermissionStatus.denied) {
       permission = await location.requestPermission();
+    }
     if (permission == loc.PermissionStatus.deniedForever) {
       setState(() => _locationReady = false);
       return;

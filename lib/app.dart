@@ -135,11 +135,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   void initiateCrashlystics() async {
-    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
-    // Function originalOnError = FlutterError.onError;
-    FlutterError.onError = (FlutterErrorDetails errorDetails) async {
-      await FirebaseCrashlytics.instance.recordFlutterError(errorDetails);
-    };
+    // await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+    // // Function originalOnError = FlutterError.onError;
+    // FlutterError.onError = (FlutterErrorDetails errorDetails) async {
+    //   await FirebaseCrashlytics.instance.recordFlutterError(errorDetails);
+    // };
   }
 
   Future<void> initPlatformState() async {

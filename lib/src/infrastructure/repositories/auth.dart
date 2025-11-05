@@ -230,7 +230,7 @@ class AuthImplementation implements AuthRepository {
         ApiService.VERIFY_OTP,
         queryParameters: queryParams,
       );
-      Map<String, dynamic> _responseMap = json.decode(response.data);
+      Map<String, dynamic> _responseMap = response.data;
       if (_responseMap["ResponseCode"] == 200) {
         return Right(_responseMap["ResponseMsg"].toString());
       } else {
@@ -298,107 +298,122 @@ class AuthImplementation implements AuthRepository {
   }
 
   @override
-  Future<Either<ApiError, bool>> prefCheck(
-      {String? phone,
-      String? path,
-      dynamic args,
-      required BuildContext context}) async {
-    try {
-      FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
-      Map _body;
-      await _sharedPreferencesService.setBool(SpConstants.OLD_USER, true);
+Future<Either<ApiError, bool>> prefCheck({
+  String? phone,
+  String? path,
+  dynamic args,
+  required BuildContext context,
+}) async {
+  try {
+    // FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+    await _sharedPreferencesService.setBool(SpConstants.OLD_USER, true);
+    await _sharedPreferencesService.setString(SpConstants.CONTACT_NUMBER, phone!);
+
+    // FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+    // // Request permission
+    // NotificationSettings settings = await messaging.requestPermission(
+    //     alert: true,
+    //     badge: true,
+    //     sound: true,
+    // );
+    // String? fcmToken;
+    // if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+    //     // Wait for APNs token
+    //     // String? apnsToken = await messaging.getAPNSToken();
+    //     // print('APNs token: $apnsToken');
+
+    //     // Get FCM token (this may depend on APNs being available)
+    //     fcmToken = await messaging.getToken();
+    //     print('FCM token: $fcmToken');
+    // } else {
+    //     print('User declined or has not accepted permission');
+    // }
+
+    String fcmToken = "no-token"; // fallback to prevent null API param
+
+    Map<String, dynamic> device = await _deviceInfo();
+    String imei = (Platform.isAndroid)
+        ? device['androidId']
+        : device['identifierForVendor'];
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+
+    Map deviceInfoParam = {
+      "uuid": imei,
+      "model": device["model"],
+      "bitsrate": (Platform.isAndroid)
+          ? device["supported32BitAbis"].isNotEmpty ? "x86" : "x64"
+          : device["utsname.machine"],
+      "osver": (Platform.isAndroid)
+          ? device["version.release"].toString()
+          : device["systemVersion"].toString(),
+      "brand": Platform.isAndroid ? device["brand"] ?? "" : "Apple",
+      "manufacture": Platform.isAndroid ? device["manufacturer"] : "Apple",
+    };
+
+    final _body = {
+      'accessToken': "$phone",
+      'imei': imei,
+      'device': jsonEncode(deviceInfoParam),
+      'deviceInfo': jsonEncode(deviceData),
+      'fcmToken': fcmToken,
+      'appver': packageInfo.version,
+      'platform': Platform.operatingSystem,
+    };
+
+    final response = await http.post(Uri.parse(ApiService.AUTH_URI), body: _body);
+    final responseBody = jsonDecode(response.body);
+
+    if (responseBody['ResponseMsg'] == "Create Account") {
       await _sharedPreferencesService.setString(
-          SpConstants.CONTACT_NUMBER, phone!);
-      String? fcmToken = await _firebaseMessaging.getToken();
-      Map<String, dynamic> device = await _deviceInfo();
-      String imei = (Platform.isAndroid)
-          ? device['androidId']
-          : device['identifierForVendor'];
-      PackageInfo packageInfo = await PackageInfo.fromPlatform();
-      Map deviceInfoParam = {
-        "uuid": (Platform.isAndroid)
-            ? device['androidId']
-            : device['identifierForVendor'],
-        "model": (Platform.isAndroid) ? device["model"] : device["model"],
-        "bitsrate": (Platform.isAndroid)
-            ? device["supported32BitAbis"].isNotEmpty
-                ? "x86"
-                : "x64"
-            : device["utsname.machine"],
-        "osver": (Platform.isAndroid)
-            ? device["version.release"].toString()
-            : device["systemVersion"].toString(),
-        "brand": (Platform.isAndroid) ? device["brand"] ?? "" : "Apple",
-        "manufacture": (Platform.isAndroid) ? device["manufacturer"] : "Apple",
-      };
-      _body = {
-        'accessToken': "$phone",
-        'imei': "$imei",
-        'device': jsonEncode(deviceInfoParam),
-        'deviceInfo': jsonEncode(deviceData),
-        'fcmToken': "$fcmToken",
-        'appver': "${packageInfo.version}",
-        'platform': "${Platform.operatingSystem}",
-      };
-      http.Response response = await http.post(
-        Uri.parse(ApiService.AUTH_URI),
-        body: _body,
-      );
-      Map<String, dynamic> responseBody = jsonDecode(response.body);
-      LoginSuccess loginSuccess;
-      if (responseBody['ResponseMsg'] == "Create Account") {
-        debugPrint("create account");
-        await _sharedPreferencesService.setString(SpConstants.TEMP_ACCESS_TOKEN,
-            responseBody['response']['access_token']);
-        return const Right(false);
-      } else if (responseBody['ResponseMsg'] == "Login Success") {
-        loginSuccess = loginSuccessFromJson(
-            json.encode(responseBody["response"]).toString());
-        Map<String, dynamic> profile = {
-          "Name": "${loginSuccess.name}",
-          "Identity": "${loginSuccess.id}",
-          "Phone": "${loginSuccess.cno}",
-          "Email": "${loginSuccess.email}",
-          "Location": "${loginSuccess.region}",
-          "CustomerType": "${loginSuccess.customer_type}"
-        };
-        if (loginSuccess.dob != null || loginSuccess.dob!.isNotEmpty) {
-          profile["DOB"] = "${DateTime.parse(loginSuccess.dob!)}";
-        }
-        CleverTapPlugin.onUserLogin(profile);
-        double lat = (loginSuccess.latitude != null)
-            ? double.parse(loginSuccess.latitude!)
-            : 0;
-        double lng = (loginSuccess.longitude != null)
-            ? double.parse(loginSuccess.longitude!)
-            : 0;
-        CleverTapPlugin.setLocation(lat, lng);
-        CleverTapPlugin.enablePersonalization();
-        await _sharedPreferencesService.setString(
-            SpConstants.TEMP_ACCESS_TOKEN, loginSuccess.accessToken!);
-        await _sharedPreferencesService.setString(
-            SpConstants.ACCESS_TOKEN, loginSuccess.accessToken!);
-        await _sharedPreferencesService.setString(
-            SpConstants.NAME, loginSuccess.name!);
-
-        await _sharedPreferencesService.setString(
-            SpConstants.CUSTOMER_TYPE, loginSuccess.customer_type!);
-
-        if (loginSuccess.region != null) {
-          await _sharedPreferencesService.setString(
-              SpConstants.ADDRESS, loginSuccess.region!);
-        }
-        await _sharedPreferencesService.setBool(SpConstants.IS_VERIFIED, true);
-        BotToast.showText(text: "Login Successful");
-      } else {
-        BotToast.showText(text: responseBody['ResponseMsg']);
-      }
-      return const Right(true);
-    } catch (e, stacktrace) {
-      _apiService.sendErrorReport(error: e, stackTrace: stacktrace);
-      return Left(ApiError(message: "Something Went wrong"));
+          SpConstants.TEMP_ACCESS_TOKEN, responseBody['response']['access_token']);
+      return const Right(false);
     }
+
+    if (responseBody['ResponseMsg'] == "Login Success") {
+      final loginSuccess = loginSuccessFromJson(json.encode(responseBody["response"]).toString());
+      final profile = {
+        "Name": loginSuccess.name ?? "",
+        "Identity": loginSuccess.id ?? "",
+        "Phone": loginSuccess.cno ?? "",
+        "Email": loginSuccess.email ?? "",
+        "Location": loginSuccess.region ?? "",
+        "CustomerType": loginSuccess.customer_type ?? "",
+      };
+      if (loginSuccess.dob != null && loginSuccess.dob!.isNotEmpty) {
+        profile["DOB"] = DateTime.parse(loginSuccess.dob!).toString();
+      }
+
+      CleverTapPlugin.onUserLogin(profile);
+      final lat = double.tryParse(loginSuccess.latitude ?? "0") ?? 0;
+      final lng = double.tryParse(loginSuccess.longitude ?? "0") ?? 0;
+      CleverTapPlugin.setLocation(lat, lng);
+      CleverTapPlugin.enablePersonalization();
+
+      await _sharedPreferencesService.setString(
+          SpConstants.TEMP_ACCESS_TOKEN, loginSuccess.accessToken ?? "");
+      await _sharedPreferencesService.setString(
+          SpConstants.ACCESS_TOKEN, loginSuccess.accessToken ?? "");
+      await _sharedPreferencesService.setString(SpConstants.NAME, loginSuccess.name ?? "");
+      await _sharedPreferencesService.setString(
+          SpConstants.CUSTOMER_TYPE, loginSuccess.customer_type ?? "");
+      if (loginSuccess.region != null) {
+        await _sharedPreferencesService.setString(SpConstants.ADDRESS, loginSuccess.region!);
+      }
+      await _sharedPreferencesService.setBool(SpConstants.IS_VERIFIED, true);
+      BotToast.showText(text: "Login Successful");
+    } else {
+      BotToast.showText(text: responseBody['ResponseMsg']);
+    }
+
+    return const Right(true);
+  } catch (e, stacktrace) {
+    _apiService.sendErrorReport(error: e, stackTrace: stacktrace);
+    print('%%%%%%%%%%%e=$e');
+    return Left(ApiError(message: "Something Went wrong"));
   }
+}
+
 
   Future<Either<ApiError, bool>> register(String dob, String referal,
       String name, String email, 
@@ -406,11 +421,12 @@ class AuthImplementation implements AuthRepository {
       {String? path, dynamic args}) async {
     try {
       bool _result = false;
-      FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
-      String? fcmToken =
-          //  (Platform.isAndroid)
-          // ?
-          await _firebaseMessaging.getToken();
+      // FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+      String fcmToken = "no-token"; 
+      // String? fcmToken =
+      //     //  (Platform.isAndroid)
+      //     // ?
+      //     await _firebaseMessaging.getToken();
       // ?? ""
       // : await _firebaseMessaging.getAPNSToken() ?? "";
       String? accessToken = await _sharedPreferencesService

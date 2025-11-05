@@ -68,11 +68,11 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
     // }
     appSignature = widget.signature;
     Future.delayed(Duration.zero, () {
-      if (!Platform.isIOS) {
+      // if (!Platform.isIOS) {
         context.read<OtpController>().initValue();
         context.read<OtpController>().listenCode();
         context.read<OtpController>().getReferrealDetails();
-      }
+      // }
     });
   }
 

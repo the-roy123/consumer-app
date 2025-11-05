@@ -18,10 +18,10 @@ import 'package:dailymoo/app.dart';
 
 /// Background FCM handler
 @pragma('vm:entry-point')
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    FirebaseCrashlytics.instance.log("BG Message: ${message.messageId}");
-}
+// Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+//     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+//     FirebaseCrashlytics.instance.log("BG Message: ${message.messageId}");
+// }
 
 void main() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -30,12 +30,19 @@ void main() async {
         await LocalDb().initDatabase();
         await initializeDateFormatting();
         await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-        FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
-        FirebaseMessaging.onBackgroundMessage(PushNotificationService.myBackgroundMessageHandler);
-        PlatformDispatcher.instance.onError = (error, stack) {
-            FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-            return true;
-        };  // Catcher2 config
+        // FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+        // FirebaseMessaging messaging = FirebaseMessaging.instance;
+        // NotificationSettings settings = await messaging.requestPermission();
+
+        // if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+        //     String? token = await messaging.getToken();
+        //     print('FCM token: $token');
+        // }
+        // FirebaseMessaging.onBackgroundMessage(PushNotificationService.myBackgroundMessageHandler);
+        // PlatformDispatcher.instance.onError = (error, stack) {
+        //     FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        //     return true;
+        // };  // Catcher2 config
         Catcher2Options debugOptions = Catcher2Options(
             DialogReportMode(),
             [ConsoleHandler()],
@@ -67,7 +74,7 @@ void main() async {
         );
     } catch(e, stackTrace) {
         print('%%%%%%%%%%%%%%error=${e}');
-        FirebaseCrashlytics.instance.recordError(e, stackTrace);
+        // FirebaseCrashlytics.instance.recordError(e, stackTrace);
         Catcher2.reportCheckedError(e, stackTrace);
     }
 }

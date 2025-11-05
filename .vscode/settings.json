@@ -14,5 +14,10 @@
     },
     "editor.tabSize": 2,
     "editor.insertSpaces": true,
-    "editor.formatOnSave": true
+    "editor.formatOnSave": true,
+      "dart.flutterSdkPath": ".fvm/versions/3.35.7",
+  "dart.sdkPath": ".fvm/versions/3.35.7/bin/cache/dart-sdk",
+  "terminal.integrated.env.osx": {
+    "PATH": "${workspaceFolder}/.fvm/versions/3.35.7/bin:${env:PATH}"
+  }
 }

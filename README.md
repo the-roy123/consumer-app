@@ -4,16 +4,16 @@
 
 ### Android
 
-| Name | Version | Links
-|----------|----------|----------|
-| Operating System | Windows 10/11 ||
-| Java SDK | 21 | [Download](https://download.oracle.com/java/21/latest/jdk-21_windows-x64_bin.zip)|
-| Kotlin | 2.1.0 | |
-| Gradle | 8.9    | |
-| AGP(Android Gradle Plugin) |8.9||
-| compileSdk / targetSdk |34||
-| NDK |27.0.12077973||
-| Android Studio |||
+| Name                       | Version       | Links                                                                          |
+| -------------------------- | ------------- | ------------------------------------------------------------------------------ |
+| Operating System           | Windows 10/11 |                                                                                |
+| Java SDK                   | 21            | [Download](https://download.oracle.com/java/21/latest/jdk-21_windows-x64_bin.zip) |
+| Kotlin                     | 2.1.0         |                                                                                |
+| Gradle                     | 8.9           |                                                                                |
+| AGP(Android Gradle Plugin) | 8.9           |                                                                                |
+| compileSdk / targetSdk     | 34            |                                                                                |
+| NDK                        | 27.0.12077973 |                                                                                |
+| Android Studio             |               |                                                                                |
 
 ### Setting Jdk
 
@@ -58,7 +58,6 @@
 
 ### Android Studio configure JDK
 
-
 ### Gradlew command:
 
 #### Get version
@@ -73,6 +72,73 @@
 
 `.\gradlew cleanBuildCache`
 
-#### Updating 
+#### Updating
+
+
+### IOS
+
+### flutter clean
+
+cd ios
+pod deintegrate
+
+cd ..
+
+rm -rf ios/Pods ios/Podfile.lock
+rm -rf ~/Library/Developer/Xcode/DerivedData
+rm -rf ~/Library/Developer/CoreSimulator/Caches
+
+eRROR:
+
+Unable to install /Users/darkstar/Documents/legecyconsumerapp/build/ios/iphonesimulator/Runner.app on C55D1747-C775-49A5-8729-095ED216BF21. This is sometimes caused by a malformed
+plist file:
+ProcessException: Process exited abnormally with exit code 1:
+An error was encountered processing the command (domain=IXUserPresentableErrorDomain, code=1):
+App installation failed: Unable to Install “DailyMoo”
+Please try again later.
+Could not hardlink copy
+/Users/darkstar/Library/Developer/CoreSimulator/Devices/C55D1747-C775-49A5-8729-095ED216BF21/data/Containers/Bundle/Application/7791C933-EA59-49AB-ADA2-BC1CBE443239/Runner.app to
+/Users/darkstar/Library/Developer/CoreSimulator/Devices/C55D1747-C775-49A5-8729-095ED216BF21/data/Library/Caches/com.apple.mobile.installd.staging/temp.punvPb/extracted/Payload/Ru
+nner.app with manifest
+/Users/darkstar/Library/Developer/CoreSimulator/Devices/C55D1747-C775-49A5-8729-095ED216BF21/data/Library/Caches/com.apple.mobile.installd.staging/temp.punvPb/extracted/com.apple.
+deltainstallcommands.com.dailymoo
+
+=--------
+
+flutter clean
+rm -rf ios/Pods
+rm -rf ios/Podfile.lock
+rm -rf ios/Flutter/Flutter.framework
+rm -rf ios/Flutter/Flutter.podspec
+
+xcrun simctl shutdown all
+xcrun simctl erase all
+
+xcrun simctl list devices
+
+xcrun simctl boot "iPhone 15 Plus"
+
+open -a Simulator
+
+flutter build ios --simulator
+
+flutter run -d "iPhone 15 Plus"
+
+------
+
+flutter pub get
+
+cd ios && pod install && cd ..
+
+xcrun simctl boot "iPhone 15 Plus"
+
+open -a Simulator
+
+flutter build ios
+
+flutter devices
+
+flutter run -d C55D1747-C775-49A5-8729-095ED216BF21
+
 
 <!-- flutter pub run build_runner build --delete-conflicting-outputs  -->

@@ -49,10 +49,12 @@ class ProfileSettingController extends BaseController {
   }
 
   Future<void> getReferrealDetails() async {
-    _refcode =
-        await _sharedPreferencesService.getString(SpConstants.REFERAL_CODE);
-    _refname =
-        await _sharedPreferencesService.getString(SpConstants.REFERAL_NAME);
+    _refcode = await _sharedPreferencesService.getString(
+      SpConstants.REFERAL_CODE,
+    );
+    _refname = await _sharedPreferencesService.getString(
+      SpConstants.REFERAL_NAME,
+    );
     notifyListeners();
   }
 
@@ -62,46 +64,53 @@ class ProfileSettingController extends BaseController {
       showLoading();
       _appVersion = AppConstants.getAppVersion();
       //  (await PackageInfo.fromPlatform()).version;
-      _accessToken = (await _sharedPreferencesService
-          .getString(SpConstants.ACCESS_TOKEN, defaultValue: ""))!;
-      _tempAccessToken = (await _sharedPreferencesService
-          .getString(SpConstants.TEMP_ACCESS_TOKEN, defaultValue: ""))!;
-      _contactNumbar = (await _sharedPreferencesService
-          .getString(SpConstants.CONTACT_NUMBER, defaultValue: ""))!;
+      _accessToken = (await _sharedPreferencesService.getString(
+        SpConstants.ACCESS_TOKEN,
+        defaultValue: "",
+      ))!;
+      _tempAccessToken = (await _sharedPreferencesService.getString(
+        SpConstants.TEMP_ACCESS_TOKEN,
+        defaultValue: "",
+      ))!;
+      _contactNumbar = (await _sharedPreferencesService.getString(
+        SpConstants.CONTACT_NUMBER,
+        defaultValue: "",
+      ))!;
       // var cutoff =
       //     await _sharedPreferencesService.getString(SpConstants.CUTOFF);
       // print("cutt off $cutoff");
 
       Either<ApiError, CustomerProfile> _profileResponse =
           await ProfileImplementation().getProfile();
-      _profileResponse.fold(
-        (error) => print(error.message),
-        (profile) async {
-          _profile = profile;
-          Map<String, dynamic> profileMap = {
-            "Name": "${_profile.profile?.name}",
-            "Identity": "${_profile.profile?.id}",
-            "Phone": "${_profile.profile?.cno}",
-            "Email": "${_profile.profile?.email}",
-            "Location": "${_profile.profile?.region}",
-          };
-          if (_profile.profile?.dob != null) {
-            profileMap["DOB"] = "${DateTime.parse(_profile.profile!.dob!)}";
-          }
-          FlutterBranchSdk.setIdentity(_profile.profile!.id!);
-          // CleverTapPlugin.profileSet(profileMap);
-          double lat = (_profile.profile?.latitude != null)
-              ? double.parse(_profile.profile!.latitude!)
-              : 0;
-          double lng = (_profile.profile?.longitude != null)
-              ? double.parse(_profile.profile!.longitude!)
-              : 0;
-          // CleverTapPlugin.setLocation(lat, lng);
-          // CleverTapPlugin.enablePersonalization();
-          await _sharedPreferencesService.setString(
-              SpConstants.NAME, _profile.profile?.name ?? "Guest");
-        },
-      );
+      _profileResponse.fold((error) => print(error.message), (profile) async {
+        _profile = profile;
+        Map<String, dynamic> profileMap = {
+          "Name": "${_profile.profile?.name}",
+          "Identity": "${_profile.profile?.id}",
+          "Phone": "${_profile.profile?.cno}",
+          "Email": "${_profile.profile?.email}",
+          "Location": "${_profile.profile?.region}",
+        };
+        if (_profile.profile?.dob != null) {
+          profileMap["DOB"] = "${DateTime.parse(_profile.profile!.dob!)}";
+        }
+        FlutterBranchSdk.init();
+        await Future.delayed(const Duration(milliseconds: 300));
+        FlutterBranchSdk.setIdentity(_profile.profile!.id!);
+        // CleverTapPlugin.profileSet(profileMap);
+        double lat = (_profile.profile?.latitude != null)
+            ? double.parse(_profile.profile!.latitude!)
+            : 0;
+        double lng = (_profile.profile?.longitude != null)
+            ? double.parse(_profile.profile!.longitude!)
+            : 0;
+        // CleverTapPlugin.setLocation(lat, lng);
+        // CleverTapPlugin.enablePersonalization();
+        await _sharedPreferencesService.setString(
+          SpConstants.NAME,
+          _profile.profile?.name ?? "Guest",
+        );
+      });
       setAppState(AppState.Idle);
       closeLoading();
     } catch (e, stacktrace) {
@@ -117,10 +126,7 @@ class ProfileSettingController extends BaseController {
       setAppState(AppState.Busy);
       showLoading();
       Either<ApiError, bool> _response = await AuthImplementation().logout();
-      _response.fold(
-        (l) => showToast(l.message),
-        (r) => _result = r,
-      );
+      _response.fold((l) => showToast(l.message), (r) => _result = r);
       setAppState(AppState.Idle);
       closeLoading();
     } catch (e, stacktrace) {
@@ -137,7 +143,9 @@ class ProfileSettingController extends BaseController {
       showLoading();
       await _sharedPreferencesService.setString(SpConstants.ACCESS_TOKEN, "");
       await _sharedPreferencesService.setString(
-          SpConstants.TEMP_ACCESS_TOKEN, "");
+        SpConstants.TEMP_ACCESS_TOKEN,
+        "",
+      );
       await _sharedPreferencesService.setString(SpConstants.CONTACT_NUMBER, "");
       setAppState(AppState.Idle);
       closeLoading();
