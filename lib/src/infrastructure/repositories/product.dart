@@ -25,13 +25,18 @@ class ProductImplementation implements ProductRepository {
 
   Future<Either<ApiError, ProductCategory>> getProductList() async {
     try {
-      String? _appVersion = await _sharedPreferencesService
-          .getString(SpConstants.APP_VERSION, defaultValue: "");
+      String? _appVersion = await _sharedPreferencesService.getString(
+        SpConstants.APP_VERSION,
+        defaultValue: "",
+      );
       String _region =
           await _sharedPreferencesService.getString(SpConstants.ADDRESS) ?? '';
 
-      String _type = await _sharedPreferencesService
-              .getString(SpConstants.CUSTOMER_TYPE, defaultValue: "1") ??
+      String _type =
+          await _sharedPreferencesService.getString(
+            SpConstants.CUSTOMER_TYPE,
+            defaultValue: "1",
+          ) ??
           '1';
       Map<String, String> queryParameter = {
         'region': _region,
@@ -47,12 +52,16 @@ class ProductImplementation implements ProductRepository {
       //     productCategoryBox.deleteAt(i);
       //   }
       // }
-      var response = await (await _apiService.getDioClient())
-          .get(ApiService.PRODUCT_REGION, queryParameters: queryParameter);
+      var response = await (await _apiService.getDioClient()).get(
+        ApiService.PRODUCT_REGION,
+        queryParameters: queryParameter,
+      );
       var responseMap = json.decode(response.data);
       if (responseMap["ResponseCode"].toString() == "200") {
         await _sharedPreferencesService.setBool(
-            SpConstants.UPDATE_PRODUCT, true);
+          SpConstants.UPDATE_PRODUCT,
+          true,
+        );
         productCategory = ProductCategory.fromJson(responseMap["response"]);
         await LocalDb().insertJson(
           data: json.encode(responseMap["response"]).toString(),
@@ -70,18 +79,23 @@ class ProductImplementation implements ProductRepository {
     }
   }
 
-
   @override
   Future<Either<ApiError, RecommendModel>> productRecommendtion() async {
     try {
-      String? _appVersion = await _sharedPreferencesService
-          .getString(SpConstants.APP_VERSION, defaultValue: "");
-      String? _accessToken = await _sharedPreferencesService
-          .getString(SpConstants.ACCESS_TOKEN, defaultValue: "");
+      String? _appVersion = await _sharedPreferencesService.getString(
+        SpConstants.APP_VERSION,
+        defaultValue: "",
+      );
+      String? _accessToken = await _sharedPreferencesService.getString(
+        SpConstants.ACCESS_TOKEN,
+        defaultValue: "",
+      );
       if (_accessToken!.isNotEmpty) {
         var queryParams = {'access_token': _accessToken, 'v': _appVersion};
-        var response = await (await _apiService.getDioClient())
-            .get(ApiService.PRODUCT_RECOMMEND, queryParameters: queryParams);
+        var response = await (await _apiService.getDioClient()).get(
+          ApiService.PRODUCT_RECOMMEND,
+          queryParameters: queryParams,
+        );
         Map<String, dynamic> _responseMap = json.decode(response.data);
         if (_responseMap["ResponseCode"] == 200) {
           return Right(RecommendModel.fromJson(_responseMap["response"]));
@@ -133,7 +147,11 @@ class ProductImplementation implements ProductRepository {
   Future<Either<ApiError, ProductCategory>> getLocalProducts() async {
     try {
       ProductCategory productCategoryBox = new ProductCategory(
-          category: [], icons: [], products: [], regions: []);
+        category: [],
+        icons: [],
+        products: [],
+        regions: [],
+      );
       productCategoryBox = await LocalDb().getProductCategory();
       return Right(productCategoryBox);
     } catch (e, stacktrace) {

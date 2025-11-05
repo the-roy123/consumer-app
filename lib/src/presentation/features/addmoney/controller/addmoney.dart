@@ -11,7 +11,7 @@ import 'package:dailymoo/src/presentation/features/addmoney/controller/easebuzz_
 import 'package:dailymoo/src/presentation/features/addmoney/controller/razorpay_gateway.dart';
 import 'package:dailymoo/src/presentation/shared/base.dart';
 import 'package:flutter/widgets.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 
 class AddMoneyController extends BaseController {
   Offers _offers = Offers(offers: []);
@@ -23,11 +23,12 @@ class AddMoneyController extends BaseController {
   TextEditingController textFieldController = TextEditingController();
   TextEditingController couponController = TextEditingController();
   int _topUpAmount = 0;
-  // RoundedLoadingButtonController _buttonController =
-  //     RoundedLoadingButtonController();
+  RoundedLoadingButtonController _buttonController =
+      RoundedLoadingButtonController();
   bool isDisabled = true;
   String _cid = '';
   String _oid = '';
+  String _mid = '';
   // late WalletBalance _wallet;
   WalletBalance _wallet = WalletBalance(
     activeGateway: [],
@@ -48,6 +49,7 @@ class AddMoneyController extends BaseController {
     _selectedGateway = '';
     _cid = '';
     _oid = '';
+    _mid = '';
     textFieldController.clear();
     couponController.clear();
     _topUpAmount = 0;
@@ -62,8 +64,9 @@ class AddMoneyController extends BaseController {
 
   Future<void> fetchWalletData() async {
     reset();
-    String? _regionId =
-        await _sharedPreferencesService.getString(SpConstants.ADDRESS_ID);
+    String? _regionId = await _sharedPreferencesService.getString(
+      SpConstants.ADDRESS_ID,
+    );
     try {
       showLoading();
       var response = await WalletImplementation().getWallet();
@@ -100,7 +103,7 @@ class AddMoneyController extends BaseController {
   List<String?>? _activeGateways;
 
   String get selectedGateway => _selectedGateway;
-  // RoundedLoadingButtonController get buttonController => _buttonController;
+  RoundedLoadingButtonController get buttonController => _buttonController;
   int get topUpAmount => _topUpAmount;
   int? get activeGatewaysLength => _activeGateways?.length;
   String get cid => _cid;
@@ -124,10 +127,12 @@ class AddMoneyController extends BaseController {
   void initialise({
     required String cid,
     required String oid,
+    required String mid,
     required WalletBalance wallet,
   }) {
     _cid = cid;
     _oid = oid;
+    _mid = mid;
     _wallet = wallet;
     _activeGateways = wallet.activeGateway;
 
@@ -177,11 +182,11 @@ class AddMoneyController extends BaseController {
   }
 
   Future<void> cashFreePay(String oid) async {
-    print(' Cashfree Pay called with oid: $oid');
+    // print(' Cashfree Pay called with oid: $oid');
     _oid = oid;
 
     try {
-      print(' Creating CashFreeGateway instance...');
+      // print(' Creating CashFreeGateway instance...');
       final cashfree = CashFreeGateway(
         orderAmount: _topUpAmount.round().toString(),
         customerEmail: _wallet.email!,
@@ -193,13 +198,13 @@ class AddMoneyController extends BaseController {
         doj: wallet.doj!,
       );
 
-      print(' CashFreeGateway initialized with:');
-      print('    Amount: ${_topUpAmount.round()}');
-      print('    Email: ${_wallet.email}');
-      print('    Phone: ${_wallet.cno}');
-      print('    App ID: ${_wallet.cashfreeAppId}');
-      print('    Order ID: $_oid');
-      print('    Selected Gateway: $selectedGateway');
+      // print(' CashFreeGateway initialized with:');
+      // print('    Amount: ${_topUpAmount.round()}');
+      // print('    Email: ${_wallet.email}');
+      // print('    Phone: ${_wallet.cno}');
+      // print('    App ID: ${_wallet.cashfreeAppId}');
+      // print('    Order ID: $_oid');
+      // print('    Selected Gateway: $selectedGateway');
 
       print(' Initiating Cashfree SDK Payment...');
       await cashfree.pay();
@@ -209,8 +214,7 @@ class AddMoneyController extends BaseController {
       print(' Exception during Cashfree payment: $e');
       print(' Stacktrace: $st');
     } finally {
-      print(' Resetting button and clearing text input');
-      // _buttonController.reset();
+      _buttonController.reset();
       textFieldController.clear();
     }
   }
@@ -234,7 +238,7 @@ class AddMoneyController extends BaseController {
     } finally {
       setAppState(AppState.Idle);
       closeLoading();
-      // _buttonController.reset();
+      _buttonController.reset();
       textFieldController.clear();
     }
   }
@@ -246,7 +250,7 @@ class AddMoneyController extends BaseController {
       orderId: oid,
     );
     await razorpay.pay();
-    // _buttonController.reset();
+    _buttonController.reset();
     textFieldController.clear();
   }
 
@@ -256,17 +260,14 @@ class AddMoneyController extends BaseController {
     int _result = 0;
     try {
       var _response = await WalletImplementation().getServisableStatus();
-      _response.fold(
-        (error) => debugPrint(error.message),
-        (status) {
-          print('result ${_result}');
-          _result = status;
-          print('result ${_result}');
-          //if no address added navigate to add address 1
-          // if address not servisable show toast 2
-          //else process to proceed to payment 3
-        },
-      );
+      _response.fold((error) => debugPrint(error.message), (status) {
+        print('result ${_result}');
+        _result = status;
+        print('result ${_result}');
+        //if no address added navigate to add address 1
+        // if address not servisable show toast 2
+        //else process to proceed to payment 3
+      });
       closeLoading();
       setAppState(AppState.Idle);
     } catch (e, stackTrace) {

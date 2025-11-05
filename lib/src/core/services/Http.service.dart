@@ -41,7 +41,7 @@ final class HttpService {
     final Dio dio = await _getDioClient();
     try {
       final response = await dio.get(
-        '/v1.1/banners',
+        '/banners',
         queryParameters: {'region_id': regionId},
       );
       final List<BannerModel> banners = [];

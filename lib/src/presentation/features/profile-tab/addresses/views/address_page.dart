@@ -51,6 +51,7 @@ class _AddressPageState extends State<AddressPage> {
   }
 
   Widget addressCard({
+    required AddressModel address,
     required String title,
     required String subtitle,
     required String addr,
@@ -59,71 +60,101 @@ class _AddressPageState extends State<AddressPage> {
     required VoidCallback onDelete,
   }) {
     IconData icon = label == 'Home'
-        ? Icons.home
+        ? Icons.home_filled
         : label == 'Work'
         ? Icons.work_outline
         : Icons.location_on_outlined;
 
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-      margin: EdgeInsets.symmetric(vertical: 8),
+    return Container(
+      margin: EdgeInsets.only(bottom: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Name
-            Text(
-              title,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
-
-            /// Phone + Edit button
+            /// Header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: Text(
-                    subtitle,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-                    maxLines: null,
-                    softWrap: true,
+                    address.deliverTo,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColor.primaryColor,
+                    ),
                   ),
                 ),
-                TextButton(onPressed: onEdit, child: Text("Edit")),
+                if (address?.isEditable ?? false)
+                  InkWell(
+                    onTap: onEdit,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.edit_outlined,
+                          size: 16,
+                          color: Colors.green,
+                        ),
+                        SizedBox(width: 4),
+                        Text(
+                          "Edit",
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.green,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
 
-            SizedBox(height: 5),
-            Divider(height: 1, thickness: 1, color: Colors.grey.shade300),
+            SizedBox(height: 4),
+
+            /// Phone
+            Text(
+              subtitle,
+              style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+            ),
+
             SizedBox(height: 10),
 
-            /// Address row
+            /// Divider (light dotted style)
+            Container(
+              height: 1,
+              color: Colors.grey.shade300.withValues(alpha: 0.6),
+            ),
+
+            SizedBox(height: 10),
+
+            /// Address Row
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(icon, color: AppColor.darkText, size: 20),
-                SizedBox(width: 8),
+                Icon(icon, color: Colors.green.shade600, size: 20),
+                SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     addr,
-                    style: TextStyle(fontSize: 13, color: Colors.black87),
-                    maxLines: null,
-                    softWrap: true,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      height: 1.4,
+                      color: Colors.black87,
+                    ),
                   ),
-                ),
-              ],
-            ),
-
-            SizedBox(height: 10),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: onDelete,
-                  child: Text("Delete", style: TextStyle(color: Colors.red)),
                 ),
               ],
             ),
@@ -190,6 +221,7 @@ class _AddressPageState extends State<AddressPage> {
                                   vertical: 10,
                                 ),
                                 child: addressCard(
+                                  address: address,
                                   title: address.deliverTo ?? "",
                                   subtitle: address.deliverCno ?? "",
                                   addr: address.addr ?? "",

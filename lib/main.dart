@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:dailymoo/src/core/providers/address.provider.dart';
@@ -6,6 +7,7 @@ import 'package:dailymoo/src/core/services/pushnotification.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/material.dart';
 import 'package:catcher_2/catcher_2.dart';
@@ -30,19 +32,29 @@ void main() async {
   try {
     await LocalDb().initDatabase();
     await initializeDateFormatting();
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
-    FirebaseMessaging.onBackgroundMessage(
-      PushNotificationService.myBackgroundMessageHandler,
-    );
-    PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
-    }; // Catcher2 config
+
+    if (Platform.isAndroid) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      FlutterError.onError =
+          FirebaseCrashlytics.instance.recordFlutterFatalError;
+      FirebaseMessaging.onBackgroundMessage(
+        PushNotificationService.myBackgroundMessageHandler,
+      );
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+    }
+    FlutterBranchSdk.init(); // Catcher2 config
     Catcher2Options debugOptions = Catcher2Options(DialogReportMode(), [
-      ConsoleHandler(),
+      ConsoleHandler(
+        enableApplicationParameters: true,
+        enableDeviceParameters: true,
+        enableCustomParameters: true,
+        enableStackTrace: true,
+      ),
     ]);
     Catcher2Options releaseOptions = Catcher2Options(SilentReportMode(), [
       ConsoleHandler(),
@@ -50,8 +62,7 @@ void main() async {
     Catcher2(
       rootWidget: MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => AddressProvider()),
-          ChangeNotifierProvider(create: (_) => AppProvider()..initApp()),
+          // ChangeNotifierProvider(create: (_) => AppProvider()..initApp()),
           ChangeNotifierProvider(create: (_) => RegionProvider()..initApp()),
           ChangeNotifierProxyProvider<RegionProvider, BannerProvider>(
             create: (_) => BannerProvider(),
@@ -73,7 +84,9 @@ void main() async {
     );
   } catch (e, stackTrace) {
     print('%%%%%%%%%%%%%%error=${e}');
-    FirebaseCrashlytics.instance.recordError(e, stackTrace);
+    if (Platform.isAndroid) {
+      FirebaseCrashlytics.instance.recordError(e, stackTrace);
+    }
     Catcher2.reportCheckedError(e, stackTrace);
   }
 }

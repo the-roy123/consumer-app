@@ -54,10 +54,11 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
     print(widget.wallet);
     Future.delayed(Duration.zero, () async {
       context.read<AddMoneyController>().initialise(
-            cid: widget.wallet.cid!,
-            oid: '',
-            wallet: widget.wallet,
-          );
+        cid: widget.wallet.cid!,
+        oid: '',
+        mid: widget.wallet.paytmMid!,
+        wallet: widget.wallet,
+      );
       await context.read<WalletImplementation>().getWallet();
     });
     context.read<AddMoneyController>().textFieldController.clear();
@@ -76,17 +77,15 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
   showCouponSheet(String amount) {
     return showModalBottomSheet(
       isScrollControlled: true,
-      // shape: const RoundedRectangleBorder(
-      //   borderRadius: BorderRadius.only(
-      //     topLeft: Radius.circular(10),
-      //     topRight: Radius.circular(10),
-      //   ),
-      // ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(10),
+          topRight: Radius.circular(10),
+        ),
+      ),
       context: context,
       builder: (BuildContext context) {
-        return CouponSheet(
-          amount: amount,
-        );
+        return CouponSheet(amount: amount);
       },
     );
   }
@@ -121,9 +120,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                           ),
                           OffersCarousel(
                             offers: controller.offers.offers!
-                                .where(
-                                  (o) => o!.type!.contains("payment"),
-                                )
+                                .where((o) => o!.type!.contains("payment"))
                                 .toList(),
                           ),
                           AmountChips(
@@ -132,9 +129,11 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                             onPressed: (int index) {
                               setState(() => selected = index);
                               controller.setTopUpAmount(
-                                  controller.wallet.chip![index]!);
-                              controller.textFieldController.text =
-                                  controller.topUpAmount.toString();
+                                controller.wallet.chip![index]!,
+                              );
+                              controller.textFieldController.text = controller
+                                  .topUpAmount
+                                  .toString();
                             },
                           ),
                           PaymentGateways(controller),
@@ -175,7 +174,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
               offset: const Offset(0, -15),
               blurRadius: 20,
               color: Colors.grey.withOpacity(0.15),
-            )
+            ),
           ],
         ),
         child: KeyboardActions(
@@ -185,25 +184,23 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
             nextFocus: false,
             actions: [
               KeyboardActionsItem(
-                  focusNode: addMoneyFocusNode,
-                  toolbarButtons: [
-                    (node) {
-                      return TextButton(
-                        onPressed: () => node.unfocus(),
-                        child: Text(
-                          "DONE",
-                          style: TextStyle(color: Colors.black),
-                        ),
-                      );
-                    }
-                  ]),
+                focusNode: addMoneyFocusNode,
+                toolbarButtons: [
+                  (node) {
+                    return TextButton(
+                      onPressed: () => node.unfocus(),
+                      child: Text(
+                        "DONE",
+                        style: TextStyle(color: Colors.black),
+                      ),
+                    );
+                  },
+                ],
+              ),
             ],
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 6,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -232,7 +229,9 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                         decoration: InputDecoration(
                           hintText: "Enter Amount",
                           hintStyle: TextStyle(
-                              color: Colors.grey.shade400, fontSize: 14),
+                            color: Colors.grey.shade400,
+                            fontSize: 14,
+                          ),
                           border: InputBorder.none,
                           disabledBorder: const UnderlineInputBorder(
                             borderSide: BorderSide(
@@ -246,8 +245,9 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                               width: 1.0,
                             ),
                           ),
-                          contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 10),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                          ),
                         ),
                         keyboardType: const TextInputType.numberWithOptions(),
                         inputFormatters: <TextInputFormatter>[
@@ -265,7 +265,8 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                             topUpAmount = amount.isEmpty
                                 ? 0
                                 : int.parse(
-                                    controller.textFieldController.text);
+                                    controller.textFieldController.text,
+                                  );
                             if (coup.status == "valid") {
                               AppEventHandler.sendEvent(
                                 eventName: AppEvents.COUPON_SUCCESS,
@@ -275,9 +276,11 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                                 },
                               );
                               if (topUpAmount >=
-                                  int.parse((coup.minimumAmount!.isEmpty
-                                      ? coup.minimumAmount!
-                                      : "0"))) {
+                                  int.parse(
+                                    (coup.minimumAmount!.isEmpty
+                                        ? coup.minimumAmount!
+                                        : "0"),
+                                  )) {
                                 isLower = false;
                               } else {
                                 isLower = true;
@@ -297,10 +300,12 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                             // print("Tap");
                             // if (!coupApplied) {
                             if (controller
-                                .textFieldController.text.isNotEmpty) {
+                                .textFieldController
+                                .text
+                                .isNotEmpty) {
                               return showCouponSheet(
-                                      controller.textFieldController.text)
-                                  .then((c) {
+                                controller.textFieldController.text,
+                              ).then((c) {
                                 coup = c as Coupons;
                                 couponValidity = coup.status ?? "invalid";
                                 if (couponValidity == "valid") {
@@ -341,18 +346,20 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                 const SizedBox(height: 16),
                 (couponValidity == "valid")
                     ? (isLower)
-                        ? Text(
-                            "${coup.minMsg}",
-                            style: const TextStyle(
-                                color: Colors.redAccent, fontSize: 12),
-                          )
-                        : Text(
-                            "$couponMessage",
-                            style: const TextStyle(
-                              color: AppColor.primaryColor,
-                              fontSize: 12,
-                            ),
-                          )
+                          ? Text(
+                              "${coup.minMsg}",
+                              style: const TextStyle(
+                                color: Colors.redAccent,
+                                fontSize: 12,
+                              ),
+                            )
+                          : Text(
+                              "$couponMessage",
+                              style: const TextStyle(
+                                color: AppColor.primaryColor,
+                                fontSize: 12,
+                              ),
+                            )
                     : const Center(),
                 Visibility(
                   visible: couponValidity == 'valid',
@@ -389,31 +396,35 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                     if (controller.textFieldController.text.isNotEmpty) {
                       _isLoading.value = true;
                       controller.setTopUpAmount(
-                          int.parse(controller.textFieldController.text));
+                        int.parse(controller.textFieldController.text),
+                      );
 
-                      final _serviceResult =
-                          await controller.getServiceStatus();
+                      final _serviceResult = await controller
+                          .getServiceStatus();
                       print('ServiceResult $_serviceResult');
                       if (_serviceResult == 1) {
                         controller.showToast(
-                            "Please add an address to continue",
-                            duration: 4);
+                          "Please add an address to continue",
+                          duration: 4,
+                        );
                         _isLoading.value = false;
                         Future.delayed(Duration(seconds: 2), () {
                           Get.to(AddressScreen());
                         });
                       } else if (_serviceResult == 2) {
                         controller.showToast(
-                            "No serviceable address found. Please add a serviceable address to continue",
-                            duration: 4);
+                          "No serviceable address found. Please add a serviceable address to continue",
+                          duration: 4,
+                        );
                         _isLoading.value = false;
                         Future.delayed(const Duration(seconds: 2), () {
                           Get.to(AddressScreen());
                         });
                       } else if (_serviceResult == 0) {
                         controller.showToast(
-                            "Seems No address Added, Please add an address to continue",
-                            duration: 4);
+                          "Seems No address Added, Please add an address to continue",
+                          duration: 4,
+                        );
                         _isLoading.value = false;
                         Future.delayed(const Duration(seconds: 2), () {
                           Get.to(AddressScreen());
@@ -428,18 +439,22 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                                 'WT-${controller.cid}-${(int.parse(DateTime.now().millisecondsSinceEpoch.toString()) ~/ 1000).toInt()}';
                             print('ciddata: ${controller.cid}');
                             AppEventHandler.sendEvent(
-                                eventName: AppEvents.ADDMONEY_INITITATED,
-                                eventValue: {
-                                  "amount": "${controller.topUpAmount.round()}",
-                                  "gateway": "$controller.selectedGateway",
-                                  "coupon": "${couponController.text}"
-                                });
+                              eventName: AppEvents.ADDMONEY_INITITATED,
+                              eventValue: {
+                                "amount": "${controller.topUpAmount.round()}",
+                                "gateway": "$controller.selectedGateway",
+                                "coupon": "${couponController.text}",
+                              },
+                            );
                             final gateway = controller.selectedGateway;
                             switch (gateway) {
                               case 'cashfree':
                               case 'upi':
                                 await controller.cashFreePay(oid);
                                 break;
+                              // case 'paytm':
+                              //   await controller.paytmPay(oid);
+                              //   break;
                               case 'razorpay':
                                 await controller.paywithRazorpay(oid);
                                 break;
@@ -452,18 +467,19 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                             _isLoading.value = false;
                           } else {
                             Fluttertoast.showToast(msg: "Enter Amount");
-                            // controller.buttonController.reset();
+                            controller.buttonController.reset();
                           }
                         } else {
                           Fluttertoast.showToast(
-                              msg:
-                                  "We're facing problems with payments. Please try again later.");
-                          // controller.buttonController.reset();
+                            msg:
+                                "We're facing problems with payments. Please try again later.",
+                          );
+                          controller.buttonController.reset();
                         }
                       }
                     } else {
                       controller.showToast("Enter amount");
-                      // controller.buttonController.reset();
+                      controller.buttonController.reset();
                     }
                   },
             child: isLoading
@@ -477,10 +493,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                   )
                 : const Text(
                     "ADD TO WALLET",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 16),
                   ),
           );
         },

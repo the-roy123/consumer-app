@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:dailymoo/src/core/models/banner.model.dart';
+import 'package:dailymoo/src/core/providers/banner.provider.dart';
 import 'package:dailymoo/src/core/services/api_service.dart';
 import 'package:dailymoo/src/core/services/shared_preferences_service.dart';
 import 'package:dailymoo/src/infrastructure/models/product/localproduct.dart';
@@ -30,6 +32,7 @@ class ImageCarousel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var controller1 = context.read<NewCheckoutController>();
+    BannerProvider bannerProvider = context.read<BannerProvider>();
     return CarouselSlider.builder(
       options: CarouselOptions(
         enlargeCenterPage: true,
@@ -41,36 +44,94 @@ class ImageCarousel extends StatelessWidget {
         viewportFraction: 0.95,
         aspectRatio: 2060 / 868,
       ),
-      itemCount: controller.namedOffer.length,
+      itemCount: bannerProvider.currentBanners.length,
       itemBuilder: (BuildContext context, int i, _) {
-        var namedOffer = controller.namedOffer[i];
+        var namedOffer = bannerProvider.currentBanners[i];
         return _CarouselItem(
-            namedOffer: namedOffer,
-            onTap: () async {
-              String? _accessToken = await _sharedPreferencesService
-                  .getString(SpConstants.ACCESS_TOKEN, defaultValue: "");
-              // product/25
-              // namedOffer.target.toString();
-              String TargetValue = namedOffer.target.toString();
-              List<String> data = TargetValue.split('/');
-              String target = "/" + data[0];
-              print('TargetValue ${target}');
-              if (_accessToken.toString().isEmpty && target == "/help") {
-                Get.to(
-                  () => HelpScreen(
-                    username: "",
-                    email: "",
-                    cno: "",
-                  ),
+          namedOffer: namedOffer,
+          onTap: () async {
+            String? _accessToken = await _sharedPreferencesService.getString(
+              SpConstants.ACCESS_TOKEN,
+              defaultValue: "",
+            );
+            // product/25
+            // namedOffer.target.toString();
+            String TargetValue = namedOffer.target.toString();
+            List<String> data = TargetValue.split('/');
+            String target = "/" + data[0];
+            print('TargetValue ${target}');
+            if (_accessToken.toString().isEmpty && target == "/help") {
+              Get.to(() => HelpScreen(username: "", email: "", cno: ""));
+            } else if (_accessToken.toString().isEmpty &&
+                target == "/product") {
+              String? productId = data[1];
+              if (productId.isNotEmpty) {
+                ProductListController productController = context
+                    .read<ProductListController>();
+                await productController.getHiveProducts(index: 0, catName: "");
+                Product? targetProduct;
+                for (var categoryProducts
+                    in productController.categoryProduct) {
+                  if (categoryProducts.products != null) {
+                    for (var product in categoryProducts.products!) {
+                      if (product.id == productId) {
+                        targetProduct = product;
+                        break;
+                      }
+                    }
+                    if (targetProduct != null) break;
+                  }
+                }
+                if (targetProduct != null) {
+                  print('IdOfProd ${targetProduct}');
+                  Get.to(() => ProductScreen(product: targetProduct));
+                }
+              }
+            } else if (_accessToken.toString().isEmpty &&
+                target == "/category") {
+              String categoryName = data[1];
+              if (categoryName.isNotEmpty) {
+                ProductListController controller = context
+                    .read<ProductListController>();
+                await controller.getHiveProducts(
+                  index: 0,
+                  catName: categoryName,
                 );
-              } else if (_accessToken.toString().isEmpty &&
-                  target == "/product") {
+                int categoryIndex = controller.category.indexOf(categoryName);
+                print('CategoryIndex ${categoryIndex}');
+                if (categoryIndex != -1) {
+                  Get.offAll(
+                    () => GlobalNavBar(
+                      index: 1,
+                      cIndex: categoryIndex,
+                      catName: categoryName,
+                    ),
+                  );
+                }
+              }
+            } else if (_accessToken.toString().isEmpty) {
+              Get.to(
+                () => PhoneAuthScreen(path: "/profile", args: ""),
+              )!.then((value) => GlobalNavBar(index: 0));
+            }
+
+            // IF TOKEN PRESENT
+            if (_accessToken.toString().isNotEmpty) {
+              if (target == "/address") {
+                Get.to(
+                  () => AddressPage(),
+                )!.then((value) => GlobalNavBar(index: 0));
+              } else if (target == "/product") {
                 String? productId = data[1];
+                print("ProduuctId ${productId}");
                 if (productId.isNotEmpty) {
-                  ProductListController productController =
-                      context.read<ProductListController>();
+                  print('coming here');
+                  ProductListController productController = context
+                      .read<ProductListController>();
                   await productController.getHiveProducts(
-                      index: 0, catName: "");
+                    index: 0,
+                    catName: "",
+                  );
                   Product? targetProduct;
                   for (var categoryProducts
                       in productController.categoryProduct) {
@@ -87,136 +148,73 @@ class ImageCarousel extends StatelessWidget {
                   if (targetProduct != null) {
                     print('IdOfProd ${targetProduct}');
                     Get.to(() => ProductScreen(product: targetProduct));
+                  } else {
+                    print('IdOfProd ${targetProduct}');
                   }
                 }
-              } else if (_accessToken.toString().isEmpty &&
-                  target == "/category") {
+              } else if (target == "/category") {
                 String categoryName = data[1];
                 if (categoryName.isNotEmpty) {
-                  ProductListController controller =
-                      context.read<ProductListController>();
+                  ProductListController controller = context
+                      .read<ProductListController>();
                   await controller.getHiveProducts(
-                      index: 0, catName: categoryName);
+                    index: 0,
+                    catName: categoryName,
+                  );
                   int categoryIndex = controller.category.indexOf(categoryName);
                   print('CategoryIndex ${categoryIndex}');
                   if (categoryIndex != -1) {
-                    Get.offAll(() => GlobalNavBar(
-                          index: 1,
-                          cIndex: categoryIndex,
-                          catName: categoryName,
-                        ));
+                    Get.offAll(
+                      () => GlobalNavBar(
+                        index: 1,
+                        cIndex: categoryIndex,
+                        catName: categoryName,
+                      ),
+                    );
                   }
                 }
-              } else if (_accessToken.toString().isEmpty) {
-                Get.to(
-                  () => PhoneAuthScreen(
-                    path: "/profile",
-                    args: "",
-                  ),
-                )!
-                    .then((value) => GlobalNavBar(index: 0));
-              }
-
-              // IF TOKEN PRESENT
-              if (_accessToken.toString().isNotEmpty) {
-                if (target == "/address") {
-                  Get.to(() => AddressPage())!
-                      .then((value) => GlobalNavBar(index: 0));
-                } else if (target == "/product") {
-                  String? productId = data[1];
-                  print("ProduuctId ${productId}");
-                  if (productId.isNotEmpty) {
-                    print('coming here');
-                    ProductListController productController =
-                        context.read<ProductListController>();
-                    await productController.getHiveProducts(
-                        index: 0, catName: "");
-                    Product? targetProduct;
-                    for (var categoryProducts
-                        in productController.categoryProduct) {
-                      if (categoryProducts.products != null) {
-                        for (var product in categoryProducts.products!) {
-                          if (product.id == productId) {
-                            targetProduct = product;
-                            break;
-                          }
-                        }
-                        if (targetProduct != null) break;
-                      }
-                    }
-                    if (targetProduct != null) {
-                      print('IdOfProd ${targetProduct}');
-                      Get.to(() => ProductScreen(product: targetProduct));
-                    } else {
-                      print('IdOfProd ${targetProduct}');
-                    }
-                  }
-                } else if (target == "/category") {
-                  String categoryName = data[1];
-                  if (categoryName.isNotEmpty) {
-                    ProductListController controller =
-                        context.read<ProductListController>();
-                    await controller.getHiveProducts(
-                        index: 0, catName: categoryName);
-                    int categoryIndex =
-                        controller.category.indexOf(categoryName);
-                    print('CategoryIndex ${categoryIndex}');
-                    if (categoryIndex != -1) {
-                      Get.offAll(() => GlobalNavBar(
-                            index: 1,
-                            cIndex: categoryIndex,
-                            catName: categoryName,
-                          ));
-                    }
-                  }
-                } else if (target == "/wallet") {
-                  await controller1.getWalletBalance();
-                  if (controller1.walletBalance.chip?.isNotEmpty == true) {
-                    Get.to(() =>
-                        AddMoneyScreen(wallet: controller1.walletBalance));
-                  } else {
-                    Fluttertoast.showToast(
-                        msg: "Wallet not ready. Please wait.");
-                  }
-                } else if (target == "/offer") {
-                  Get.to(() => OffersScreen(doj: ""));
-                } else if (target == "/help") {
+              } else if (target == "/wallet") {
+                await controller1.getWalletBalance();
+                if (controller1.walletBalance.chip?.isNotEmpty == true) {
                   Get.to(
-                    () => HelpScreen(
-                      username: "",
-                      email: "",
-                      cno: "",
-                    ),
+                    () => AddMoneyScreen(wallet: controller1.walletBalance),
                   );
-                } else if (target == "/referral") {
-                  Get.to(() => ReferralScreen(
-                        referral: "",
-                        isRegistered: false,
-                        reftext: "",
-                        refsend: "",
-                        refterm: "",
-                        username: "",
-                        reflinktitle: "",
-                        reflinkicon: "",
-                        reflinkdesc: "",
-                        redirecturl: "",
-                        reficon: "",
-                      ));
+                } else {
+                  Fluttertoast.showToast(msg: "Wallet not ready. Please wait.");
                 }
+              } else if (target == "/offer") {
+                Get.to(() => OffersScreen(doj: ""));
+              } else if (target == "/help") {
+                Get.to(() => HelpScreen(username: "", email: "", cno: ""));
+              } else if (target == "/referral") {
+                Get.to(
+                  () => ReferralScreen(
+                    referral: "",
+                    isRegistered: false,
+                    reftext: "",
+                    refsend: "",
+                    refterm: "",
+                    username: "",
+                    reflinktitle: "",
+                    reflinkicon: "",
+                    reflinkdesc: "",
+                    redirecturl: "",
+                    reficon: "",
+                  ),
+                );
               }
-            });
+            }
+          },
+        );
       },
     );
   }
 }
 
 class _CarouselItem extends StatefulWidget {
-  final dynamic namedOffer;
+  final BannerModel namedOffer;
   final VoidCallback onTap;
-  const _CarouselItem({
-    required this.namedOffer,
-    required this.onTap,
-  });
+  const _CarouselItem({required this.namedOffer, required this.onTap});
 
   @override
   State<_CarouselItem> createState() => _CarouselItemState();
@@ -239,12 +237,8 @@ class _CarouselItemState extends State<_CarouselItem> {
         isScrollControlled: true,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(
-              10,
-            ),
-            topRight: Radius.circular(
-              10,
-            ),
+            topLeft: Radius.circular(10),
+            topRight: Radius.circular(10),
           ),
         ),
         context: context,
@@ -261,10 +255,10 @@ class _CarouselItemState extends State<_CarouselItem> {
     }
 
     final pos = widget.namedOffer.position;
-    final double? top = pos?.top?.toDouble();
-    final double? left = pos?.left?.toDouble();
-    final double? right = pos?.right?.toDouble();
-    final double? bottom = pos?.bottom?.toDouble();
+    final double? top = pos["top"]?.toDouble();
+    final double? left = pos["left"]?.toDouble();
+    final double? right = pos["right"]?.toDouble();
+    final double? bottom = pos["bottom"]?.toDouble();
 
     return Stack(
       children: [
@@ -272,9 +266,8 @@ class _CarouselItemState extends State<_CarouselItem> {
           onTap: widget.onTap,
           child: CachedNetworkImage(
             imageUrl: "${ApiService.ASSETS_API}${widget.namedOffer.icon}",
-            placeholder: (context, url) => Image.asset(
-              "assets/icons/placeholder.png",
-            ),
+            placeholder: (context, url) =>
+                Image.asset("assets/icons/placeholder.png"),
             imageBuilder: (context, imageProvider) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) {
@@ -285,9 +278,7 @@ class _CarouselItemState extends State<_CarouselItem> {
               });
 
               return Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: 10,
-                ),
+                padding: EdgeInsets.symmetric(vertical: 10),
                 child: Card(
                   margin: EdgeInsets.zero,
                   color: Colors.transparent,
@@ -298,11 +289,7 @@ class _CarouselItemState extends State<_CarouselItem> {
                     padding: EdgeInsets.zero,
                     decoration: BoxDecoration(
                       color: Colors.grey,
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(
-                          10,
-                        ),
-                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(10)),
                       image: DecorationImage(
                         image: imageProvider,
                         fit: BoxFit.fill,
@@ -323,9 +310,7 @@ class _CarouselItemState extends State<_CarouselItem> {
               });
 
               return Container(
-                child: Image.asset(
-                  "assets/icons/placeholder.png",
-                ),
+                child: Image.asset("assets/icons/placeholder.png"),
               );
             },
           ),
@@ -338,9 +323,7 @@ class _CarouselItemState extends State<_CarouselItem> {
             right: right,
             bottom: bottom,
             child: TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.black,
-              ),
+              style: TextButton.styleFrom(foregroundColor: Colors.black),
               onPressed: () {
                 print('Position ${top} ${left} ${right} ${bottom}');
                 _showSheet(
@@ -358,7 +341,7 @@ class _CarouselItemState extends State<_CarouselItem> {
                 maxLines: 2,
               ),
             ),
-          )
+          ),
       ],
     );
   }

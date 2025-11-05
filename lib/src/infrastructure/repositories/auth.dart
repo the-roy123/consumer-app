@@ -21,31 +21,40 @@ import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 abstract class AuthRepository {
   Future<Either<ApiError, bool>> isUserLogin();
   Future<Either<ApiError, bool>> isNewUser();
   Future<Either<ApiError, bool>> logout();
-  Future<Either<ApiError, String>> downLoadandsave(
-      {required String url, required String fileName});
-  Future<Either<ApiError, dynamic>> sendOTP(
-      {String cno,
-      String action,
-      String signature,
-      String attempt,
-      required String countryCode});
+  Future<Either<ApiError, String>> downLoadandsave({
+    required String url,
+    required String fileName,
+  });
+  Future<Either<ApiError, dynamic>> sendOTP({
+    String cno,
+    String action,
+    String signature,
+    String attempt,
+    required String countryCode,
+  });
   Future<Either<ApiError, String>> verifyOTP({String phone, String code});
-  Future<Either<ApiError, bool>> prefCheck(
-      {String? phone,
-      String? path,
-      dynamic args,
-      required BuildContext context});
-  Future<Either<ApiError, bool>> register(String dob, String referal,
-      String name, String email, 
-      // RoundedLoadingButtonController _button,
-      {String path, dynamic args});
+  Future<Either<ApiError, bool>> prefCheck({
+    String? phone,
+    String? path,
+    dynamic args,
+    required BuildContext context,
+  });
+  Future<Either<ApiError, bool>> register(
+    String dob,
+    String referal,
+    String name,
+    String email, {
+    RoundedLoadingButtonController button,
+    String path,
+    dynamic args,
+  });
   Future<Either<ApiError, bool>> sendImei();
 }
 
@@ -116,7 +125,7 @@ class AuthImplementation implements AuthRepository {
       }
     } on PlatformException {
       deviceData = <String, dynamic>{
-        'Error:': 'Failed to get platform version.'
+        'Error:': 'Failed to get platform version.',
       };
     }
     return deviceData;
@@ -125,12 +134,16 @@ class AuthImplementation implements AuthRepository {
   @override
   Future<Either<ApiError, bool>> isUserLogin() async {
     try {
-      bool? isVerified = await _sharedPreferencesService
-          .getBool(SpConstants.IS_VERIFIED, defaultValue: false);
+      bool? isVerified = await _sharedPreferencesService.getBool(
+        SpConstants.IS_VERIFIED,
+        defaultValue: false,
+      );
       PackageInfo info = await PackageInfo.fromPlatform();
       int currentVersion = int.parse(info.version.replaceAll(".", "").trim());
       await _sharedPreferencesService.setString(
-          SpConstants.APP_VERSION, "$currentVersion");
+        SpConstants.APP_VERSION,
+        "$currentVersion",
+      );
       return Right(isVerified!);
     } catch (e, stacktrace) {
       _apiService.sendErrorReport(error: e, stackTrace: stacktrace);
@@ -141,8 +154,10 @@ class AuthImplementation implements AuthRepository {
   @override
   Future<Either<ApiError, bool>> isNewUser() async {
     try {
-      bool? isNewUser = await _sharedPreferencesService
-          .getBool(SpConstants.NEW_INTRO_USER, defaultValue: true);
+      bool? isNewUser = await _sharedPreferencesService.getBool(
+        SpConstants.NEW_INTRO_USER,
+        defaultValue: true,
+      );
       return Right(isNewUser!);
     } catch (e, stacktrace) {
       _apiService.sendErrorReport(error: e, stackTrace: stacktrace);
@@ -151,8 +166,10 @@ class AuthImplementation implements AuthRepository {
   }
 
   @override
-  Future<Either<ApiError, String>> downLoadandsave(
-      {required String url, required String fileName}) async {
+  Future<Either<ApiError, String>> downLoadandsave({
+    required String url,
+    required String fileName,
+  }) async {
     try {
       final directory = await getApplicationDocumentsDirectory();
       final String filePath = '${directory.path}/$fileName';
@@ -166,23 +183,30 @@ class AuthImplementation implements AuthRepository {
     }
   }
 
-  Future<Either<ApiError, dynamic>> sendOTP(
-      {String? cno,
-      String? action,
-      String? signature,
-      String? attempt,
-      required String countryCode}) async {
+  Future<Either<ApiError, dynamic>> sendOTP({
+    String? cno,
+    String? action,
+    String? signature,
+    String? attempt,
+    required String countryCode,
+  }) async {
     final timestamp = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000;
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
 
-    final rawData =
-        jsonEncode({'contact_no_$timestamp': cno, 'country_code': countryCode});
+    final rawData = jsonEncode({
+      'contact_no_$timestamp': cno,
+      'country_code': countryCode,
+    });
 
     final data = Utils.encrypt(rawData);
     final platform = Platform.operatingSystem;
 
     final signature = Utils.createSignature(
-        rawData, timestamp, platform, packageInfo.version);
+      rawData,
+      timestamp,
+      platform,
+      packageInfo.version,
+    );
 
     print('Encrypted data.....');
     print(data);
@@ -198,13 +222,16 @@ class AuthImplementation implements AuthRepository {
         'X-SIGNATURE': signature,
         'Content-Type': 'text/plain',
         'deviceOS': platform,
-        'appversion': packageInfo.version
+        'appversion': packageInfo.version,
       };
 
-      final response =
-          await dio.put(url, data: data, options: Options(headers: headers));
+      final response = await dio.put(
+        url,
+        data: data,
+        options: Options(headers: headers),
+      );
 
-      Map<String, dynamic> _responseMap = json.decode(response.data);
+      Map<String, dynamic> _responseMap = response.data;
 
       if (_responseMap["ResponseCode"] == 200) {
         return Right(_responseMap["response"].toString());
@@ -220,11 +247,15 @@ class AuthImplementation implements AuthRepository {
   }
 
   @override
-  Future<Either<ApiError, String>> verifyOTP(
-      {String? phone, String? code}) async {
+  Future<Either<ApiError, String>> verifyOTP({
+    String? phone,
+    String? code,
+  }) async {
     try {
-      String? _version = await _sharedPreferencesService
-          .getString(SpConstants.APP_VERSION, defaultValue: "");
+      String? _version = await _sharedPreferencesService.getString(
+        SpConstants.APP_VERSION,
+        defaultValue: "",
+      );
       var queryParams = {'cno': phone, 'otp': code, 'v': _version};
       var response = await (await _apiService.getDioClient()).get(
         ApiService.VERIFY_OTP,
@@ -245,16 +276,22 @@ class AuthImplementation implements AuthRepository {
   @override
   Future<Either<ApiError, bool>> logout() async {
     try {
-      String? accessToken = await _sharedPreferencesService
-          .getString(SpConstants.ACCESS_TOKEN, defaultValue: "");
-      String? tempAccessToken = await _sharedPreferencesService
-          .getString(SpConstants.TEMP_ACCESS_TOKEN, defaultValue: "");
-      String? version = await _sharedPreferencesService
-          .getString(SpConstants.APP_VERSION, defaultValue: "");
+      String? accessToken = await _sharedPreferencesService.getString(
+        SpConstants.ACCESS_TOKEN,
+        defaultValue: "",
+      );
+      String? tempAccessToken = await _sharedPreferencesService.getString(
+        SpConstants.TEMP_ACCESS_TOKEN,
+        defaultValue: "",
+      );
+      String? version = await _sharedPreferencesService.getString(
+        SpConstants.APP_VERSION,
+        defaultValue: "",
+      );
       if (accessToken!.isNotEmpty || tempAccessToken!.isNotEmpty) {
         var queryParams = {
           'access_token': accessToken.isEmpty ? tempAccessToken : accessToken,
-          'v': version
+          'v': version,
         };
         var response = await (await _apiService.getDioClient()).get(
           ApiService.LOGOUT,
@@ -263,29 +300,47 @@ class AuthImplementation implements AuthRepository {
         Map<String, dynamic> responseMap = json.decode(response.data);
         if (responseMap["ResponseCode"] == 200) {
           AppEventHandler.sendEvent(
-              eventName: AppEvents.LOGOUT, eventValue: {});
+            eventName: AppEvents.LOGOUT,
+            eventValue: {},
+          );
           await _sharedPreferencesService.setString(
-              SpConstants.ACCESS_TOKEN, "");
+            SpConstants.ACCESS_TOKEN,
+            "",
+          );
           await _sharedPreferencesService.setString(
-              SpConstants.TEMP_ACCESS_TOKEN, "");
+            SpConstants.TEMP_ACCESS_TOKEN,
+            "",
+          );
           await _sharedPreferencesService.setString(SpConstants.NAME, "Guest");
           await _sharedPreferencesService.setString(SpConstants.ADDRESS, "");
           await _sharedPreferencesService.setString(
-              SpConstants.REFERAL_NAME, "");
+            SpConstants.REFERAL_NAME,
+            "",
+          );
           await _sharedPreferencesService.setString(
-              SpConstants.REFERAL_CODE, "");
+            SpConstants.REFERAL_CODE,
+            "",
+          );
           await _sharedPreferencesService.setBool(
-              SpConstants.IS_VERIFIED, false);
+            SpConstants.IS_VERIFIED,
+            false,
+          );
           await _sharedPreferencesService.setString(
-              SpConstants.CONTACT_NUMBER, "");
+            SpConstants.CONTACT_NUMBER,
+            "",
+          );
           await _sharedPreferencesService.setString(
-              SpConstants.CUSTOMER_TYPE, "1");
+            SpConstants.CUSTOMER_TYPE,
+            "1",
+          );
 
           return const Right(true);
         } else {
           CleverTapPlugin.recordEvent("Customer Logout Failed", {});
           await _sharedPreferencesService.setString(
-              SpConstants.TEMP_ACCESS_TOKEN, "");
+            SpConstants.TEMP_ACCESS_TOKEN,
+            "",
+          );
           return const Right(false);
         }
       } else {
@@ -298,17 +353,20 @@ class AuthImplementation implements AuthRepository {
   }
 
   @override
-  Future<Either<ApiError, bool>> prefCheck(
-      {String? phone,
-      String? path,
-      dynamic args,
-      required BuildContext context}) async {
+  Future<Either<ApiError, bool>> prefCheck({
+    String? phone,
+    String? path,
+    dynamic args,
+    required BuildContext context,
+  }) async {
     try {
       FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
       Map _body;
       await _sharedPreferencesService.setBool(SpConstants.OLD_USER, true);
       await _sharedPreferencesService.setString(
-          SpConstants.CONTACT_NUMBER, phone!);
+        SpConstants.CONTACT_NUMBER,
+        phone!,
+      );
       String? fcmToken = await _firebaseMessaging.getToken();
       Map<String, dynamic> device = await _deviceInfo();
       String imei = (Platform.isAndroid)
@@ -322,8 +380,8 @@ class AuthImplementation implements AuthRepository {
         "model": (Platform.isAndroid) ? device["model"] : device["model"],
         "bitsrate": (Platform.isAndroid)
             ? device["supported32BitAbis"].isNotEmpty
-                ? "x86"
-                : "x64"
+                  ? "x86"
+                  : "x64"
             : device["utsname.machine"],
         "osver": (Platform.isAndroid)
             ? device["version.release"].toString()
@@ -348,19 +406,22 @@ class AuthImplementation implements AuthRepository {
       LoginSuccess loginSuccess;
       if (responseBody['ResponseMsg'] == "Create Account") {
         debugPrint("create account");
-        await _sharedPreferencesService.setString(SpConstants.TEMP_ACCESS_TOKEN,
-            responseBody['response']['access_token']);
+        await _sharedPreferencesService.setString(
+          SpConstants.TEMP_ACCESS_TOKEN,
+          responseBody['response']['access_token'],
+        );
         return const Right(false);
       } else if (responseBody['ResponseMsg'] == "Login Success") {
         loginSuccess = loginSuccessFromJson(
-            json.encode(responseBody["response"]).toString());
+          json.encode(responseBody["response"]).toString(),
+        );
         Map<String, dynamic> profile = {
           "Name": "${loginSuccess.name}",
           "Identity": "${loginSuccess.id}",
           "Phone": "${loginSuccess.cno}",
           "Email": "${loginSuccess.email}",
           "Location": "${loginSuccess.region}",
-          "CustomerType": "${loginSuccess.customer_type}"
+          "CustomerType": "${loginSuccess.customer_type}",
         };
         if (loginSuccess.dob != null || loginSuccess.dob!.isNotEmpty) {
           profile["DOB"] = "${DateTime.parse(loginSuccess.dob!)}";
@@ -375,18 +436,28 @@ class AuthImplementation implements AuthRepository {
         CleverTapPlugin.setLocation(lat, lng);
         CleverTapPlugin.enablePersonalization();
         await _sharedPreferencesService.setString(
-            SpConstants.TEMP_ACCESS_TOKEN, loginSuccess.accessToken!);
+          SpConstants.TEMP_ACCESS_TOKEN,
+          loginSuccess.accessToken!,
+        );
         await _sharedPreferencesService.setString(
-            SpConstants.ACCESS_TOKEN, loginSuccess.accessToken!);
+          SpConstants.ACCESS_TOKEN,
+          loginSuccess.accessToken!,
+        );
         await _sharedPreferencesService.setString(
-            SpConstants.NAME, loginSuccess.name!);
+          SpConstants.NAME,
+          loginSuccess.name!,
+        );
 
         await _sharedPreferencesService.setString(
-            SpConstants.CUSTOMER_TYPE, loginSuccess.customer_type!);
+          SpConstants.CUSTOMER_TYPE,
+          loginSuccess.customer_type!,
+        );
 
         if (loginSuccess.region != null) {
           await _sharedPreferencesService.setString(
-              SpConstants.ADDRESS, loginSuccess.region!);
+            SpConstants.ADDRESS,
+            loginSuccess.region!,
+          );
         }
         await _sharedPreferencesService.setBool(SpConstants.IS_VERIFIED, true);
         BotToast.showText(text: "Login Successful");
@@ -400,26 +471,39 @@ class AuthImplementation implements AuthRepository {
     }
   }
 
-  Future<Either<ApiError, bool>> register(String dob, String referal,
-      String name, String email, 
-      // RoundedLoadingButtonController _button,
-      {String? path, dynamic args}) async {
+  Future<Either<ApiError, bool>> register(
+    String dob,
+    String referal,
+    String name,
+    String email, {
+    RoundedLoadingButtonController? button,
+    String? path,
+    dynamic args,
+  }) async {
     try {
       bool _result = false;
-      FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
-      String? fcmToken =
-          //  (Platform.isAndroid)
-          // ?
-          await _firebaseMessaging.getToken();
-      // ?? ""
-      // : await _firebaseMessaging.getAPNSToken() ?? "";
-      String? accessToken = await _sharedPreferencesService
-          .getString(SpConstants.TEMP_ACCESS_TOKEN, defaultValue: "");
+      String? fcmToken = 'no-token';
+      if (Platform.isAndroid) {
+        FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+        try {
+          fcmToken = await _firebaseMessaging.getToken();
+        } catch (_) {}
+        ;
+        fcmToken = fcmToken ?? 'no-token';
+      }
+      String? accessToken = await _sharedPreferencesService.getString(
+        SpConstants.TEMP_ACCESS_TOKEN,
+        defaultValue: "",
+      );
 
-      String? isQrCode = await _sharedPreferencesService
-          .getString(SpConstants.IS_QR_CODE, defaultValue: "false");
-      String? offerName = await _sharedPreferencesService.getString("offerName",
-          defaultValue: "null");
+      String? isQrCode = await _sharedPreferencesService.getString(
+        SpConstants.IS_QR_CODE,
+        defaultValue: "false",
+      );
+      String? offerName = await _sharedPreferencesService.getString(
+        "offerName",
+        defaultValue: "null",
+      );
       // String? cno = await _sharedPreferencesService
       //     .getString(SpConstants.CONTACT_NUMBER, defaultValue: "");
       Map<String, dynamic> device = await _deviceInfo();
@@ -435,8 +519,8 @@ class AuthImplementation implements AuthRepository {
         "model": (Platform.isAndroid) ? device["model"] : device["model"],
         "bitsrate": (Platform.isAndroid)
             ? device["supported32BitAbis"].isNotEmpty
-                ? "x86"
-                : "x64"
+                  ? "x86"
+                  : "x64"
             : device["utsname.machine"],
         "osver": (Platform.isAndroid)
             ? device["version.release"].toString()
@@ -444,36 +528,42 @@ class AuthImplementation implements AuthRepository {
         "brand": (Platform.isAndroid) ? device["brand"] ?? "" : "Apple",
         "manufacture": (Platform.isAndroid) ? device["manufacturer"] : "Apple",
       };
-      http.Response response =
-          await http.post(Uri.parse(ApiService.REGISTER_URI), body: {
-        'name': name,
-        'email': email,
-        'access_token': accessToken,
-        'dob': dob,
-        'refcode': referal,
-        'appver': packageInfo.version,
-        'platform': Platform.operatingSystem,
-        'device': jsonEncode(deviceInfoParam),
-        'imei': imei,
-        'fcmToken': fcmToken,
-        'isFromQrCode': isQrCode,
-        'offerName': offerName
-      });
+      http.Response response = await http.post(
+        Uri.parse(ApiService.REGISTER_URI),
+        body: {
+          'name': name,
+          'email': email,
+          'access_token': accessToken,
+          'dob': dob,
+          'refcode': referal,
+          'appver': packageInfo.version,
+          'platform': Platform.operatingSystem,
+          'device': jsonEncode(deviceInfoParam),
+          'imei': imei,
+          'fcmToken': fcmToken,
+          'isFromQrCode': isQrCode,
+          'offerName': offerName,
+        },
+      );
       print('coming here 1');
       Map<String, dynamic> registerMap = jsonDecode(response.body);
       print('coming here 2');
-      if (registerMap["ResponseMsg"]
-          .contains("Already registered with this number")) {
+      if (registerMap["ResponseMsg"].contains(
+        "Already registered with this number",
+      )) {
         BotToast.showText(text: registerMap["ResponseMsg"]);
-        // _button.reset();
-      } else if (registerMap["ResponseMsg"]
-          .contains("Already registered with this email")) {
+        button?.reset();
+      } else if (registerMap["ResponseMsg"].contains(
+        "Already registered with this email",
+      )) {
         BotToast.showText(text: registerMap["ResponseMsg"]);
-        // _button.reset();
-      } else if (registerMap["ResponseMsg"]
-          .contains("Registration successful")) {
+        button?.reset();
+      } else if (registerMap["ResponseMsg"].contains(
+        "Registration successful",
+      )) {
         LoginSuccess loginSuccess = loginSuccessFromJson(
-            json.encode(registerMap["response"]).toString());
+          json.encode(registerMap["response"]).toString(),
+        );
         Map<String, dynamic> profile = {
           "Name": "${loginSuccess.name}",
           "Identity": "${loginSuccess.id}",
@@ -497,22 +587,27 @@ class AuthImplementation implements AuthRepository {
         CleverTapPlugin.setLocation(lat, lng);
         CleverTapPlugin.enablePersonalization();
         await _sharedPreferencesService.setString(
-            SpConstants.ACCESS_TOKEN, accessToken!);
+          SpConstants.ACCESS_TOKEN,
+          accessToken!,
+        );
         BotToast.showText(text: registerMap["ResponseMsg"]);
         // FirebaseAnalytics().logEvent(name: "signedup");
         // FacebookAppEvents().logEvent(name: "signedup");
-        // _button.success();
+        button?.success();
         _result = true;
 
         //remove qr data
         await _sharedPreferencesService.setString(
-            SpConstants.IS_QR_CODE, "false");
+          SpConstants.IS_QR_CODE,
+          "false",
+        );
       } else {
         AppEventHandler.sendEvent(
-            eventName: AppEvents.REGISTER_FAILED,
-            eventValue: registerMap["ResponseMsg"]);
+          eventName: AppEvents.REGISTER_FAILED,
+          eventValue: registerMap["ResponseMsg"],
+        );
         BotToast.showText(text: registerMap['ResponseMsg']);
-        // _button.reset();
+        button?.reset();
       }
       return Right(_result);
     } catch (e, stacktrace) {
@@ -528,12 +623,16 @@ class AuthImplementation implements AuthRepository {
           ? device['androidId']
           : device['identifierForVendor'];
       print('my imei ${imei}');
-      String? token =
-          await _sharedPreferencesService.getString(SpConstants.ACCESS_TOKEN);
-      String? cno =
-          await _sharedPreferencesService.getString(SpConstants.CONTACT_NUMBER);
-      bool imeiCalled = (await _sharedPreferencesService.getBool('imei_called',
-          defaultValue: false))!;
+      String? token = await _sharedPreferencesService.getString(
+        SpConstants.ACCESS_TOKEN,
+      );
+      String? cno = await _sharedPreferencesService.getString(
+        SpConstants.CONTACT_NUMBER,
+      );
+      bool imeiCalled = (await _sharedPreferencesService.getBool(
+        'imei_called',
+        defaultValue: false,
+      ))!;
 
       if (!imei.isEmptyOrNull &&
           !token.isEmptyOrNull &&
@@ -544,8 +643,10 @@ class AuthImplementation implements AuthRepository {
           'access_token': token,
           'cno': cno,
         });
-        await (await _apiService.getDioClient())
-            .post(ApiService.SUBMIT_IMEI, data: formData);
+        await (await _apiService.getDioClient()).post(
+          ApiService.SUBMIT_IMEI,
+          data: formData,
+        );
         await _sharedPreferencesService.setBool('imei_called', true);
       }
       return Right(true);

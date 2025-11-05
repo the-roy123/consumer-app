@@ -15,7 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart' as intl;
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:velocity_x/velocity_x.dart';
 
@@ -54,8 +54,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   TextEditingController emailController = new TextEditingController();
   intl.DateFormat dateFormat = new intl.DateFormat('dd-MM-yy');
   intl.DateFormat sendFormat = new intl.DateFormat('yyyy-MM-dd');
-  // RoundedLoadingButtonController _buttonController =
-  //     new RoundedLoadingButtonController();
+  RoundedLoadingButtonController _buttonController =
+      new RoundedLoadingButtonController();
   final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
 
   @override
@@ -67,8 +67,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (refcode.isNotEmpty && refcode.isNotEmpty) {
       referral = refcode;
       referalController.text = referral;
-      new Future.delayed(const Duration(seconds: 1))
-          .then((_) => _buildSnackBar());
+      new Future.delayed(
+        const Duration(seconds: 1),
+      ).then((_) => _buildSnackBar());
     }
   }
 
@@ -82,7 +83,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         content: Text(
           "You've been referred by $refname! 🎉 Welcome!",
           style: TextStyle(
-              fontSize: 14, color: Colors.white, fontWeight: FontWeight.bold),
+            fontSize: 14,
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         // action: SnackBarAction(
         //   textColor: Colors.deepOrange,
@@ -213,9 +217,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   _submitButton(),
                   Container(
-                    padding: EdgeInsets.symmetric(
-                      vertical: 10,
-                    ),
+                    padding: EdgeInsets.symmetric(vertical: 10),
                     child: RichText(
                       textAlign: TextAlign.center,
                       text: TextSpan(
@@ -278,16 +280,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     DateTime currentTime = DateTime.now();
     print(currentTime.hour);
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 20,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            height: 20,
-          ),
+          SizedBox(height: 20),
           Align(
             alignment: Alignment.center,
             child: Text(
@@ -300,9 +297,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ),
           ),
-          SizedBox(
-            height: 40,
-          ),
+          SizedBox(height: 40),
           currentTime.hour > 9 && currentTime.hour < 19
               ? ElevatedButton(
                   onPressed: () {
@@ -323,37 +318,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.phone,
-                        color: Colors.white,
-                      ),
-                      SizedBox(
-                        width: 10,
-                      ),
+                      Icon(Icons.phone, color: Colors.white),
+                      SizedBox(width: 10),
                       Text(
                         "Call Us",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                        ),
+                        style: TextStyle(color: Colors.white, fontSize: 14),
                       ),
                     ],
                   ),
                 )
               : SizedBox(),
-          SizedBox(
-            height: 20,
-          ),
+          SizedBox(height: 20),
           ElevatedButton(
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => HelpSupportScreen(
-                    username: "",
-                    email: "",
-                    cno: "",
-                  ),
+                  builder: (context) =>
+                      HelpSupportScreen(username: "", email: "", cno: ""),
                 ),
               );
             },
@@ -372,28 +354,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.chat,
-                  color: AppColor.darkText,
-                ),
-                SizedBox(
-                  width: 10,
-                ),
+                Icon(Icons.chat, color: AppColor.darkText),
+                SizedBox(width: 10),
                 Text(
                   currentTime.hour > 9 && currentTime.hour < 19
                       ? "Chat"
                       : "Report",
-                  style: TextStyle(
-                    color: AppColor.darkText,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: AppColor.darkText, fontSize: 14),
                 ),
               ],
             ),
           ),
-          SizedBox(
-            height: 20,
-          ),
+          SizedBox(height: 20),
           TextButton(
             onPressed: () {
               _launchEmail();
@@ -413,19 +385,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.email,
-                  color: AppColor.darkText,
-                ),
-                SizedBox(
-                  width: 10,
-                ),
+                Icon(Icons.email, color: AppColor.darkText),
+                SizedBox(width: 10),
                 Text(
                   "Write to us",
-                  style: TextStyle(
-                    color: AppColor.darkText,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: AppColor.darkText, fontSize: 14),
                 ),
               ],
             ),
@@ -447,25 +411,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
       throw 'Could not launch $_emailLaunchUri';
     }
   }
-AddressConfigModel? _addressConfig;
+
+  AddressConfigModel? _addressConfig;
   _launchUrl() async {
-       final addressResult = await ProfileImplementation().checkAddress();
+    final addressResult = await ProfileImplementation().checkAddress();
     final SharedPreferencesService _preferencesService =
         getIt<SharedPreferencesService>();
-        String? _ccnumber;
-          addressResult.fold(
+    String? _ccnumber;
+    addressResult.fold(
       (error) async {
         _ccnumber = await _preferencesService.getString(
           SpConstants.CC_NUMBER,
-          defaultValue: "+917894409550"
+          defaultValue: "+917894409550",
         );
       },
       (config) {
         _addressConfig = config;
         _ccnumber = config.response?.customerNumber =
             "+91${config.response?.customerNumber}";
-            print('new no ${_ccnumber}');
-      }
+        print('new no ${_ccnumber}');
+      },
     );
     // String? _ccnumber = await _preferencesService
     //     .getString(SpConstants.CC_NUMBER, defaultValue: "+917894409550");
@@ -569,10 +534,7 @@ AddressConfigModel? _addressConfig;
         //   ),
         // ),
         Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 30,
-            vertical: 10,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
           child: ValueListenableBuilder<bool>(
             valueListenable: _isLoading,
             builder: (context, isLoading, _) {
@@ -594,43 +556,45 @@ AddressConfigModel? _addressConfig;
                           try {
                             await AuthImplementation()
                                 .register(
-                              sendFormat.format(selectedDate.year != 0
-                                  ? selectedDate
-                                  : DateTime.now()),
-                              (refcode != "" && refcode.isNotEmpty)
-                                  ? refcode
-                                  : referalController.text,
-                              nameController.text,
-                              emailController.text,
-                              // _buttonController,
-                              path: widget.path,
-                              args: widget.args,
-                            )
+                                  sendFormat.format(
+                                    selectedDate.year != 0
+                                        ? selectedDate
+                                        : DateTime.now(),
+                                  ),
+                                  (refcode != "" && refcode.isNotEmpty)
+                                      ? refcode
+                                      : referalController.text,
+                                  nameController.text,
+                                  emailController.text,
+                                  button: _buttonController,
+                                  path: widget.path,
+                                  args: widget.args,
+                                )
                                 .then((value) {
-                              value.fold(
-                                (error) => debugPrint(error.message),
-                                (r) {
-                                  if (r) {
-                                    AppEventHandler.sendEvent(
-                                      eventName: AppEvents.REGISTER_SUCCESS,
-                                      eventValue: {
-                                        "refcode": refcode.isEmptyOrNull
-                                            ? refcode
-                                            : referalController.text,
-                                        "name": nameController.text,
-                                        "email": emailController.text,
-                                      },
-                                    );
-                                    Get.to(
-                                      () => AppNavigator(
-                                        url: widget.path,
-                                        args: widget.args,
-                                      ),
-                                    );
-                                  }
-                                },
-                              );
-                            });
+                                  value.fold(
+                                    (error) => debugPrint(error.message),
+                                    (r) {
+                                      if (r) {
+                                        AppEventHandler.sendEvent(
+                                          eventName: AppEvents.REGISTER_SUCCESS,
+                                          eventValue: {
+                                            "refcode": refcode.isEmptyOrNull
+                                                ? refcode
+                                                : referalController.text,
+                                            "name": nameController.text,
+                                            "email": emailController.text,
+                                          },
+                                        );
+                                        Get.to(
+                                          () => AppNavigator(
+                                            url: widget.path,
+                                            args: widget.args,
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  );
+                                });
                           } finally {
                             _isLoading.value = false;
                           }
@@ -653,21 +617,19 @@ AddressConfigModel? _addressConfig;
                         height: 24,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       )
                     : Text(
                         "REGISTER",
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: Colors.white,
-                        ),
+                        style: TextStyle(fontSize: 18, color: Colors.white),
                       ),
               );
             },
           ),
-        )
+        ),
       ],
     );
   }
@@ -675,15 +637,16 @@ AddressConfigModel? _addressConfig;
   Widget _emailPasswordWidget(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.shade400,
-              blurRadius: 8.0,
-              offset: Offset(0, 4),
-            )
-          ]),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.shade400,
+            blurRadius: 8.0,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
       child: Form(
         key: formKey,
         child: Column(
@@ -721,14 +684,17 @@ AddressConfigModel? _addressConfig;
               },
             ),
             _border(),
-            _entryField("Referral Code (if any)", referalController,
-                onChanged: (value) {
-              this.refcode = value;
-            }, icons: Icons.people, readOnly: refcode.isNotEmptyAndNotNull),
+            _entryField(
+              "Referral Code (if any)",
+              referalController,
+              onChanged: (value) {
+                this.refcode = value;
+              },
+              icons: Icons.people,
+              readOnly: refcode.isNotEmptyAndNotNull,
+            ),
             // _border(),
-            SizedBox(
-              height: 6,
-            )
+            SizedBox(height: 6),
             // _dobReferal()
           ],
         ),
@@ -738,9 +704,7 @@ AddressConfigModel? _addressConfig;
 
   Widget _border() {
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 20,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 20),
       height: 1,
       width: context.screenWidth / 1.2,
       color: Colors.grey.shade300,
@@ -814,18 +778,18 @@ AddressConfigModel? _addressConfig;
                 mode: CupertinoDatePickerMode.date,
                 onDateTimeChanged: (picked) {
                   if (picked != selectedDate)
-                    setState(
-                      () {
-                        selectedDate = picked;
-                        dob = selectedDate;
-                        dobController.text = dateFormat.format(selectedDate);
-                      },
-                    );
+                    setState(() {
+                      selectedDate = picked;
+                      dob = selectedDate;
+                      dobController.text = dateFormat.format(selectedDate);
+                    });
                 },
-                initialDateTime:
-                    selectedDate.year == 0 ? DateTime.now() : selectedDate,
-                minimumYear:
-                    DateTime.now().subtract(Duration(days: 365 * 120)).year,
+                initialDateTime: selectedDate.year == 0
+                    ? DateTime.now()
+                    : selectedDate,
+                minimumYear: DateTime.now()
+                    .subtract(Duration(days: 365 * 120))
+                    .year,
                 maximumYear: DateTime.now().year,
               ),
             ),
@@ -847,9 +811,7 @@ AddressConfigModel? _addressConfig;
   }) {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 6),
-      margin: EdgeInsets.symmetric(
-        horizontal: 10,
-      ),
+      margin: EdgeInsets.symmetric(horizontal: 10),
       child: TextFormField(
         onTap: onTap,
         onChanged: onChanged,

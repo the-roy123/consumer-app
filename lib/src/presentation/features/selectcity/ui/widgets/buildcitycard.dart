@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/core/providers/region.provider.dart';
 import 'package:dailymoo/src/core/services/api_service.dart';
-import 'package:dailymoo/src/core/services/shared_preferences_service.dart';
 import 'package:dailymoo/core/di/injection.dart';
 import 'package:dailymoo/src/presentation/features/phoneauth/ui/phoneauth.dart';
 import 'package:dailymoo/src/presentation/features/selectcity/controller/selectcity.dart';
@@ -31,11 +30,10 @@ class BuildCityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-      final regionProvider = context.read<RegionProvider>();
-      final SharedPreferencesService _sharedPreferencesService = getIt<SharedPreferencesService>();
-      return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+    final regionProvider = context.read<RegionProvider>();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         GestureDetector(
           key: ValueKey(cityId),
           onTap: () async {
@@ -55,12 +53,14 @@ class BuildCityCard extends StatelessWidget {
               showDialog(
                 context: context,
                 barrierDismissible: false,
-                barrierColor: Colors.black.withOpacity(0.25),
+                barrierColor: Colors.black.withAlpha(25),
                 builder: (_) => PopScope(
                   child: Center(
                     child: Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10),
@@ -100,6 +100,7 @@ class BuildCityCard extends StatelessWidget {
               );
 
               await regionProvider.setRegionName(cityName);
+              print('%%%%%%Set region name=${cityName}');
               Navigator.of(context).pop();
 
               if (isQuickLogin) {
@@ -130,12 +131,8 @@ class BuildCityCard extends StatelessWidget {
             height: context.percentHeight * 14,
             width: context.percentWidth * 28,
             decoration: BoxDecoration(
-              border: Border.all(
-                color: AppColor.primaryColor.withAlpha(2),
-              ),
-              borderRadius: BorderRadius.all(
-                Radius.circular(20),
-              ),
+              border: Border.all(color: AppColor.primaryColor.withAlpha(2)),
+              borderRadius: BorderRadius.all(Radius.circular(20)),
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
