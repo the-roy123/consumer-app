@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:dailymoo/src/core/providers/address.provider.dart';
 import 'package:dailymoo/src/core/providers/banner.provider.dart';
 import 'package:dailymoo/src/core/services/pushnotification.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -19,55 +20,60 @@ import 'package:dailymoo/app.dart';
 /// Background FCM handler
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    FirebaseCrashlytics.instance.log("BG Message: ${message.messageId}");
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  FirebaseCrashlytics.instance.log("BG Message: ${message.messageId}");
 }
 
 void main() async {
-    WidgetsFlutterBinding.ensureInitialized();
-    await configureInjection(Env.dev);
-    try {
-        await LocalDb().initDatabase();
-        await initializeDateFormatting();
-        await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-        FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
-        FirebaseMessaging.onBackgroundMessage(PushNotificationService.myBackgroundMessageHandler);
-        PlatformDispatcher.instance.onError = (error, stack) {
-            FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-            return true;
-        };  // Catcher2 config
-        Catcher2Options debugOptions = Catcher2Options(
-            DialogReportMode(),
-            [ConsoleHandler()],
-        );
-        Catcher2Options releaseOptions = Catcher2Options(
-            SilentReportMode(),
-            [ConsoleHandler()],
-        );
-        Catcher2(
-            rootWidget: MultiProvider(
-                providers: [
-                    ChangeNotifierProvider(create: (_) => AppProvider()..initApp()),
-                    ChangeNotifierProvider(create: (_) => RegionProvider()..initApp()),
-                    ChangeNotifierProxyProvider<RegionProvider, BannerProvider>(
-                        create: (_) => BannerProvider(),
-                        update: (_, regionProvider, bannerProvider) {
-                            bannerProvider!.setRegionList(regionProvider.allRegions);
-                            if (regionProvider.currentRegionName.isNotEmpty) {
-                                bannerProvider.setCurrentBanners(regionProvider.currentRegionName);
-                            }
-                            return bannerProvider;
-                        },
-                    ),
-                ],
-                child: MyApp(),
-            ),
-            debugConfig: debugOptions,
-            releaseConfig: releaseOptions,
-        );
-    } catch(e, stackTrace) {
-        print('%%%%%%%%%%%%%%error=${e}');
-        FirebaseCrashlytics.instance.recordError(e, stackTrace);
-        Catcher2.reportCheckedError(e, stackTrace);
-    }
+  WidgetsFlutterBinding.ensureInitialized();
+  await configureInjection(Env.dev);
+  try {
+    await LocalDb().initDatabase();
+    await initializeDateFormatting();
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    FirebaseMessaging.onBackgroundMessage(
+      PushNotificationService.myBackgroundMessageHandler,
+    );
+    PlatformDispatcher.instance.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    }; // Catcher2 config
+    Catcher2Options debugOptions = Catcher2Options(DialogReportMode(), [
+      ConsoleHandler(),
+    ]);
+    Catcher2Options releaseOptions = Catcher2Options(SilentReportMode(), [
+      ConsoleHandler(),
+    ]);
+    Catcher2(
+      rootWidget: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => AddressProvider()),
+          ChangeNotifierProvider(create: (_) => AppProvider()..initApp()),
+          ChangeNotifierProvider(create: (_) => RegionProvider()..initApp()),
+          ChangeNotifierProxyProvider<RegionProvider, BannerProvider>(
+            create: (_) => BannerProvider(),
+            update: (_, regionProvider, bannerProvider) {
+              bannerProvider!.setRegionList(regionProvider.allRegions);
+              if (regionProvider.currentRegionName.isNotEmpty) {
+                bannerProvider.setCurrentBanners(
+                  regionProvider.currentRegionName,
+                );
+              }
+              return bannerProvider;
+            },
+          ),
+        ],
+        child: MyApp(),
+      ),
+      debugConfig: debugOptions,
+      releaseConfig: releaseOptions,
+    );
+  } catch (e, stackTrace) {
+    print('%%%%%%%%%%%%%%error=${e}');
+    FirebaseCrashlytics.instance.recordError(e, stackTrace);
+    Catcher2.reportCheckedError(e, stackTrace);
+  }
 }

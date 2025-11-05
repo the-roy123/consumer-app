@@ -9,9 +9,11 @@ class Confirmdialog extends StatefulWidget {
   final String adid;
   final AddressController? addressController;
 
-  const Confirmdialog(
-      {Key? key, required this.adid, required this.addressController})
-      : super(key: key);
+  const Confirmdialog({
+    Key? key,
+    required this.adid,
+    required this.addressController,
+  }) : super(key: key);
   @override
   _ConfirmdialogState createState() => _ConfirmdialogState();
 }
@@ -60,10 +62,7 @@ class _ConfirmdialogState extends State<Confirmdialog> {
                 },
                 child: Text(
                   "Cancel",
-                  style: TextStyle(
-                    color: AppColor.darkText,
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(color: AppColor.darkText, fontSize: 16),
                 ),
               ),
               10.widthBox,
@@ -101,15 +100,14 @@ class _ConfirmdialogState extends State<Confirmdialog> {
                       style: ElevatedButton.styleFrom(
                         elevation: 0,
                         backgroundColor: Colors.red,
-                            // _okayController.currentState == ButtonState.error
-                            //     ? Colors.red
-                            //     : Colors.orangeAccent,
+                        // _okayController.currentState == ButtonState.error
+                        //     ? Colors.red
+                        //     : Colors.orangeAccent,
                         // shape: RoundedRectangleBorder(
                         //   borderRadius: BorderRadius.circular(30),
                         // ),
-                          disabledBackgroundColor: Colors.orangeAccent,
-            disabledForegroundColor: Colors.white,
-
+                        disabledBackgroundColor: Colors.orangeAccent,
+                        disabledForegroundColor: Colors.white,
                       ),
                       onPressed: isLoading
                           ? null
@@ -132,8 +130,9 @@ class _ConfirmdialogState extends State<Confirmdialog> {
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
                               ),
                             )
                           : Text(

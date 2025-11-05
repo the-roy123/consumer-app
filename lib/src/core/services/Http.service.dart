@@ -129,6 +129,23 @@ final class HttpService {
     }
   }
 
+  Future<List<AddressModel>> listAddress() async {
+    final Dio dio = await _getDioClient();
+    try {
+      final response = await dio.get('/address/list');
+      if (response.data["status"] != 'OK') {
+        throw Exception(response.data['message']);
+      }
+      List<AddressModel> addresses = (response.data['data'] as List)
+          .map((item) => AddressModel.fromJson(item))
+          .toList();
+      return addresses;
+    } catch (e) {
+      print("##################error=${e}");
+      throw Exception('Somethig went wrong.');
+    }
+  }
+
   Map<String, String> _getUrlConfig() {
     switch (AppConstants.ENV) {
       case 'PROD':
