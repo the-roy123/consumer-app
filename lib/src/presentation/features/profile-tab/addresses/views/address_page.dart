@@ -95,17 +95,20 @@ class _AddressPageState extends State<AddressPage> {
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
 
-            SizedBox(height: 4),
-
-            /// Subtitle (multi-line)
-            Text(
-              subtitle,
-              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
-              maxLines: null,
-              softWrap: true,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  subtitle,
+                  style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                  maxLines: null,
+                  softWrap: true,
+                ),
+                TextButton(onPressed: onEdit, child: Text("Edit")),
+              ],
             ),
 
-            SizedBox(height: 10),
+            SizedBox(height: 5),
             Divider(height: 1, thickness: 1, color: Colors.grey.shade300),
             SizedBox(height: 10),
 
@@ -203,7 +206,20 @@ class _AddressPageState extends State<AddressPage> {
                                         subtitle: address.deliverCno,
                                         addr: address!.addr!,
                                         label: address.label,
-                                        onEdit: () => print('Edit clicked'),
+                                        onEdit: () async {
+                                          await Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (Context) =>
+                                                  AddressFormPage(
+                                                    formAction:
+                                                        AddressFormAction.edit,
+                                                    addressData: address,
+                                                  ),
+                                            ),
+                                          );
+                                          getAddresses();
+                                        },
                                         onDelete: () => print('delete clicked'),
                                       ),
                                     );
@@ -221,14 +237,19 @@ class _AddressPageState extends State<AddressPage> {
                                       vertical: 10,
                                     ),
                                     child: ElevatedButton(
-                                      onPressed: () => Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (Context) => AddressFormPage(
-                                            formAction: AddressFormAction.add,
+                                      onPressed: () async {
+                                        await Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (Context) =>
+                                                AddressFormPage(
+                                                  formAction:
+                                                      AddressFormAction.add,
+                                                ),
                                           ),
-                                        ),
-                                      ),
+                                        );
+                                        getAddresses();
+                                      },
                                       style: ElevatedButton.styleFrom(
                                         minimumSize: Size(360, 60),
                                         backgroundColor: AppColor.primaryColor,
