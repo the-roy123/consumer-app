@@ -13,8 +13,9 @@ class AddressList {
     return AddressList(
       responseCode: json['ResponseCode'],
       responseMsg: json['ResponseMsg'],
-      response:
-          (json['response'] as List).map((e) => Address.fromJson(e)).toList(),
+      response: (json['response'] as List)
+          .map((e) => Address.fromJson(e))
+          .toList(),
     );
   }
 }
@@ -54,9 +55,9 @@ class Address {
       travelDistanceFromHub: json['travel_distance_from_hub'],
       addr: json['addr'],
       hub: json['hub'],
-      label:json['label'],
-      latitude:json['latitude'],
-      longitude:json['longitude'],
+      label: json['label'],
+      latitude: json['latitude'],
+      longitude: json['longitude'],
       deliverTo: json['deliver_to'],
       deliverCno: json['deliver_cno'],
     );

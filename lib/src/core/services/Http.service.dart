@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dailymoo/src/core/app_constants.dart';
+import 'package:dailymoo/src/core/models/address.model.dart';
 import 'package:dailymoo/src/core/models/address_list.model.dart';
 import 'package:dailymoo/src/core/models/banner.model.dart';
 import 'package:dailymoo/src/core/models/region.model.dart';
@@ -14,10 +15,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 @injectable
 final class HttpService {
-
   // Future<List<ProductModel>> getProductsByRegionId(int regionId) async {
   //   final Dio dio = await this._getDioClient();
   //   try {
@@ -41,9 +40,10 @@ final class HttpService {
   Future<List<BannerModel>> getBannersByRegionId(int regionId) async {
     final Dio dio = await _getDioClient();
     try {
-      final response = await dio.get('/v1.1/banners', queryParameters: {
-          'region_id': regionId,
-      });
+      final response = await dio.get(
+        '/v1.1/banners',
+        queryParameters: {'region_id': regionId},
+      );
       final List<BannerModel> banners = [];
       if (response.data["ResponseCode"] != 200) {
         throw Exception(response.data['ResponseMsg']);
@@ -88,28 +88,45 @@ final class HttpService {
     }
   }
 
+  Future<RegionCheckModel> checkRegionFromLatLng(
+    double latitude,
+    double longitude,
+    String regionName,
+  ) async {
+    final Dio dio = await _getDioClient();
+    final SharedPreferences cache = getIt<SharedPreferences>();
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    String? token = await cache.getString(SpConstants.ACCESS_TOKEN);
+    try {
+      final formData = FormData.fromMap({
+        "latitude": latitude.toString(),
+        "longitude": longitude.toString(),
+        "current_region": regionName,
+        "access_token": token ?? '',
+      });
+      final response = await dio.post('/address/check-regions', data: formData);
+      if (response.data["ResponseCode"] != 200) {
+        throw Exception(response.data['ResponseMsg']);
+      }
+      final regionCheck = RegionCheckModel.fromJson(response.data['response']);
+      return regionCheck;
+    } catch (e) {
+      throw Exception('Error while fetching addresses. ${e}');
+    }
+  }
 
-    Future<RegionCheckModel> checkRegionFromLatLng(double latitude, double longitude, String regionName) async {
-        final Dio dio = await _getDioClient();
-        final SharedPreferences cache = getIt<SharedPreferences>();
-        PackageInfo packageInfo = await PackageInfo.fromPlatform();
-        String? token = await cache.getString(SpConstants.ACCESS_TOKEN);
-        try {
-            final formData = FormData.fromMap({
-                "latitude": latitude.toString(),
-                "longitude": longitude.toString(),
-                "current_region": regionName,
-                "access_token": token??''
-            });
-            final response = await dio.post('/address/check-regions', data: formData);
-            if (response.data["ResponseCode"] != 200) {
-                throw Exception(response.data['ResponseMsg']);
-            }
-            final regionCheck = RegionCheckModel.fromJson(response.data['response']);
-            return regionCheck;
-        } catch (e) {
-            throw Exception('Error while fetching addresses. ${e}');
-        }
+  Future<AddressModel> addNewAddress(AddressModel addr) async {
+    final Dio dio = await _getDioClient();
+    try {
+      final response = await dio.post('/address/add', data: addr.toJson());
+      if (response.data["status"] != 'OK') {
+        throw Exception(response.data['message']);
+      }
+      final address = AddressModel.fromJson(response.data['data']);
+      return address;
+    } catch (e) {
+      throw Exception('Somethig went wrong.');
+    }
   }
 
   Map<String, String> _getUrlConfig() {
@@ -117,12 +134,12 @@ final class HttpService {
       case 'PROD':
         return {
           'apiUrl': 'https://api.dailymoo.in/app',
-          'assetUrl': 'https://asset.dailymoo.in'
+          'assetUrl': 'https://asset.dailymoo.in',
         };
       default:
         return {
           'apiUrl': 'https://apidev.dailymoo.in/app/v1.1',
-          'assetUrl': 'https://apidev.dailymoo.in/assets'
+          'assetUrl': 'https://apidev.dailymoo.in/assets',
         };
     }
   }
@@ -137,7 +154,7 @@ final class HttpService {
       'Accept': 'application/json',
       'X-APP-VERSION': packageInfo.version,
       'X-DEVICE-OS': Platform.operatingSystem,
-      'X-BUILD': packageInfo.buildNumber
+      'X-BUILD': packageInfo.buildNumber,
     };
     if (token != null) requestHeaders['X-ACCESS-TOKEN'] = token;
     Map<String, String> config = _getUrlConfig();

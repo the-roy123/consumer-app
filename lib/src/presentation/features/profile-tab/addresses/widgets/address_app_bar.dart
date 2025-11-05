@@ -10,7 +10,7 @@ class AddressAppBar extends StatefulWidget implements PreferredSizeWidget {
   final Function(double lat, double lng, String address) onPlaceSelected;
   final Function(Widget?) onSuggestionsChanged;
   final VoidCallback? onBack;
-  final TextEditingController searchController; 
+  final TextEditingController searchController;
 
   const AddressAppBar({
     super.key,
@@ -41,7 +41,10 @@ class _AddressAppBarState extends State<AddressAppBar> {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), () async {
       try {
-        final result = await _places.findAutocompletePredictions(query, countries: ["in"]);
+        final result = await _places.findAutocompletePredictions(
+          query,
+          countries: ["in"],
+        );
         if (!mounted) return;
 
         _suggestions = result.predictions;
@@ -72,7 +75,8 @@ class _AddressAppBarState extends State<AddressAppBar> {
       child: ListView.separated(
         shrinkWrap: true,
         itemCount: _suggestions.length,
-        separatorBuilder: (_, __) => Divider(height: 1, color: Colors.grey.shade300),
+        separatorBuilder: (_, __) =>
+            Divider(height: 1, color: Colors.grey.shade300),
         itemBuilder: (_, i) {
           final p = _suggestions[i];
           return ListTile(
@@ -88,44 +92,54 @@ class _AddressAppBarState extends State<AddressAppBar> {
   @override
   Widget build(BuildContext context) {
     return Container(
-  decoration: BoxDecoration(
-    color: Colors.white,
-    border: Border(
-      bottom: BorderSide(
-        color: const Color.fromARGB(255, 157, 157, 157), // divider color
-        width: 1, // thickness
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          bottom: BorderSide(
+            color: const Color.fromARGB(255, 157, 157, 157), // divider color
+            width: 1, // thickness
+          ),
+        ),
       ),
-    ),
-  ),
-  child: AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0,
-      automaticallyImplyLeading: false,
-      titleSpacing: 0,
-      title: Padding(
-  padding: const EdgeInsets.only(right: 12), // ✅ space on right
-  child: Row(
-        children: [
-          IconButton(
-            onPressed: widget.onBack ?? () => Navigator.pop(context),
-            icon: const Icon(Icons.arrow_back_ios, color: AppColor.darkText),
-          ),
-          Expanded(
-            child: TextField(
-              controller: widget.searchController,
-              onChanged: _onTextChanged,
-              decoration: InputDecoration(
-                hintText: 'Search delivery location',
-                contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                filled: true,
-                fillColor: Colors.grey.shade200,
-                prefixIcon: const Icon(Icons.search, color: Colors.black54),
+      child: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        titleSpacing: 0,
+        title: Padding(
+          padding: const EdgeInsets.only(right: 12), // ✅ space on right
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: widget.onBack ?? () => Navigator.pop(context),
+                icon: const Icon(
+                  Icons.arrow_back_ios,
+                  color: AppColor.darkText,
+                ),
               ),
-            ),
+              Expanded(
+                child: TextField(
+                  controller: widget.searchController,
+                  onChanged: _onTextChanged,
+                  decoration: InputDecoration(
+                    hintText: 'Search delivery location',
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    filled: true,
+                    fillColor: Colors.grey.shade200,
+                    prefixIcon: const Icon(Icons.search, color: Colors.black54),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      )),
-    ));
+        ),
+      ),
+    );
   }
 }
