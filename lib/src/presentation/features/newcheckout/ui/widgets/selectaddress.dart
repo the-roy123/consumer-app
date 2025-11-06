@@ -5,6 +5,8 @@ import 'package:dailymoo/src/infrastructure/models/product/localproduct.dart';
 import 'package:dailymoo/src/presentation/features/addresslist/ui/choose_address.dart';
 import 'package:dailymoo/src/presentation/features/googlepick/ui/google_pick.dart';
 import 'package:dailymoo/src/presentation/features/newcheckout/controller/newcheckout.dart';
+import 'package:dailymoo/src/presentation/features/profile-tab/addresses/address_controller.dart';
+import 'package:dailymoo/src/presentation/features/profile-tab/addresses/views/address_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:velocity_x/velocity_x.dart';
 
@@ -41,7 +43,8 @@ class SelectAddress extends StatelessWidget {
       if (controller.selectedAddress!.address == null) {
         address = "No Address";
       } else {
-        address = ((controller.selectedAddress?.addr ??
+        address =
+            ((controller.selectedAddress?.addr ??
                     controller.selectedAddress?.address ??
                     controller.address.address!.last?.addr ??
                     controller.address.address!.last?.address) !=
@@ -78,9 +81,7 @@ class SelectAddress extends StatelessWidget {
       children: [
         Header(name: "Delivery Address"),
         Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 20,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 20),
           child: Card(
             child: InkWell(
               onTap: () {
@@ -89,20 +90,17 @@ class SelectAddress extends StatelessWidget {
                     isScrollControlled: true,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(
-                          10,
-                        ),
-                        topRight: Radius.circular(
-                          10,
-                        ),
+                        topLeft: Radius.circular(10),
+                        topRight: Radius.circular(10),
                       ),
                     ),
                     context: context,
                     builder: (BuildContext context) {
                       return AddressList(
-                          addressList: controller.address.address,
-                          pid: product.id == null ? "" : product.id!,
-                          selectedAddress: controller.selectedAddress);
+                        addressList: controller.address.address,
+                        pid: product.id == null ? "" : product.id!,
+                        selectedAddress: controller.selectedAddress,
+                      );
                     },
                   ).then((value) async {
                     if (value != null) {
@@ -133,36 +131,32 @@ class SelectAddress extends StatelessWidget {
                   }
                   Navigator.of(context)
                       .push(
-                    MaterialPageRoute(
-                      builder: (context) => GooglePick(
-                        lat: double.parse(lat),
-                        lng: double.parse(lng),
-                      ),
-                    ),
-                  )
+                        MaterialPageRoute(
+                          builder: (context) => AddressFormPage(
+                            formAction: AddressFormAction.add,
+                          ),
+                        ),
+                      )
                       .then((value) async {
-                    if (value != null) {
-                      await controller.newAddress(
-                        value: value,
-                        pid: pid,
-                        adid: adid,
-                        finalMap: finalMap,
-                        isModifying: isModifying,
-                        subMap: subMap,
-                        cutoff: cutoff,
-                        notAvailableDialog: notAvailableDialog,
-                        modifyDialog: modifyDialog,
-                        product: product,
-                      );
-                    }
-                  });
+                        if (value != null) {
+                          await controller.newAddress(
+                            value: value,
+                            pid: pid,
+                            adid: adid,
+                            finalMap: finalMap,
+                            isModifying: isModifying,
+                            subMap: subMap,
+                            cutoff: cutoff,
+                            notAvailableDialog: notAvailableDialog,
+                            modifyDialog: modifyDialog,
+                            product: product,
+                          );
+                        }
+                      });
                 }
               },
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 10,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 child: getAddress() != 'No Address'
                     ? Row(
                         children: [
@@ -242,7 +236,7 @@ class SelectAddress extends StatelessWidget {
               ),
             ),
           ),
-        )
+        ),
       ],
     );
   }

@@ -4,6 +4,8 @@ import 'package:dailymoo/src/core/app_constants.dart';
 import 'package:dailymoo/src/infrastructure/models/address_model.dart';
 import 'package:dailymoo/src/presentation/features/addresslist/controller/addresslist.dart';
 import 'package:dailymoo/src/presentation/features/googlepick/ui/google_pick.dart';
+import 'package:dailymoo/src/presentation/features/profile-tab/addresses/address_controller.dart';
+import 'package:dailymoo/src/presentation/features/profile-tab/addresses/views/address_form_page.dart';
 import 'package:dailymoo/src/presentation/shared/loader.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -14,12 +16,12 @@ class AddressList extends StatefulWidget {
   final String pid;
   final selectedAddress;
 
-  const AddressList(
-      {Key? key,
-      required this.addressList,
-      required this.pid,
-      required this.selectedAddress})
-      : super(key: key);
+  const AddressList({
+    Key? key,
+    required this.addressList,
+    required this.pid,
+    required this.selectedAddress,
+  }) : super(key: key);
 
   @override
   _AddressListState createState() => _AddressListState();
@@ -38,6 +40,7 @@ class _AddressListState extends State<AddressList> {
       context.read<AddressListController>().getSelectedRegion();
     });
     _addressList = widget.addressList!;
+    print('%%%%%%%%%%%%%%%Address');
 
     if ((_addressList.length) != 0) {
       selectedRadio = _addressList.first;
@@ -52,6 +55,7 @@ class _AddressListState extends State<AddressList> {
 
   getUserAddress() async {
     _address = await AddressListController().getAddress(pid: widget.pid);
+    print('%%%%%%%%%%%%%%%Address');
     setState(() {
       _addressList = _address!.address!;
     });
@@ -72,7 +76,7 @@ class _AddressListState extends State<AddressList> {
                     children: [
                       _titleText(),
                       _body(_addressList, controller),
-                      _addAddress(context),
+                      if (_addressList.isNotEmpty) _addAddress(context),
                     ],
                   );
           },
@@ -83,10 +87,7 @@ class _AddressListState extends State<AddressList> {
 
   Widget _titleText() {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: 20,
-        horizontal: 10,
-      ),
+      padding: EdgeInsets.symmetric(vertical: 20, horizontal: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -95,10 +96,7 @@ class _AddressListState extends State<AddressList> {
             children: [
               Text(
                 "select",
-                style: TextStyle(
-                  color: AppColor.darkText,
-                  fontSize: 18,
-                ),
+                style: TextStyle(color: AppColor.darkText, fontSize: 18),
               ),
               Text(
                 "Address",
@@ -114,10 +112,7 @@ class _AddressListState extends State<AddressList> {
           MaterialButton(
             color: Colors.grey.shade200,
             shape: CircleBorder(),
-            child: Icon(
-              Icons.close,
-              color: Colors.grey.shade600,
-            ),
+            child: Icon(Icons.close, color: Colors.grey.shade600),
             onPressed: () => Navigator.pop(context),
           ),
         ],
@@ -137,7 +132,10 @@ class _AddressListState extends State<AddressList> {
   }
 
   Widget _radioItem(
-      Address address, int index, AddressListController controller) {
+    Address address,
+    int index,
+    AddressListController controller,
+  ) {
     String a = ((address.addr ?? address.address) != null)
         ? "${address.deliverTo ?? ""}, ${address.deliverCno ?? ""}\n${address.addr ?? address.address}"
         : "Not Found";
@@ -147,9 +145,7 @@ class _AddressListState extends State<AddressList> {
         Card(
           elevation: 4,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              10,
-            ),
+            borderRadius: BorderRadius.circular(10),
           ),
           shadowColor: Colors.black38,
           child: GestureDetector(
@@ -176,8 +172,8 @@ class _AddressListState extends State<AddressList> {
                 color: (address.bid == "0")
                     ? Colors.grey
                     : isSelected
-                        ? AppColor.primaryColor
-                        : Colors.white,
+                    ? AppColor.primaryColor
+                    : Colors.white,
               ),
               child: ListTile(
                 leading: Container(
@@ -187,11 +183,9 @@ class _AddressListState extends State<AddressList> {
                     color: (address.bid == "0")
                         ? Colors.grey
                         : isSelected
-                            ? AppColor.secondaryColor.withOpacity(0.8)
-                            : AppColor.primaryColor.withOpacity(0.8),
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(50),
-                    ),
+                        ? AppColor.secondaryColor.withOpacity(0.8)
+                        : AppColor.primaryColor.withOpacity(0.8),
+                    borderRadius: BorderRadius.all(Radius.circular(50)),
                   ),
                   child: Icon(
                     (address.label == "Home") ? Icons.home : Icons.apartment,
@@ -199,14 +193,18 @@ class _AddressListState extends State<AddressList> {
                   ),
                 ),
                 title: AutoSizeText(
-                  "$a ${(address.bid == "0") ? "(Not serviceable)" : address.region != controller.selectedRegion ? "(Product not available)" : ""}",
+                  "$a ${(address.bid == "0")
+                      ? "(Not serviceable)"
+                      : address.region != controller.selectedRegion
+                      ? "(Product not available)"
+                      : ""}",
                   style: TextStyle(
                     color: isSelected
                         ? Colors.white
                         : (address.bid == "0" ||
-                                (address.region != controller.selectedRegion))
-                            ? Colors.grey
-                            : AppColor.darkText,
+                              (address.region != controller.selectedRegion))
+                        ? Colors.grey
+                        : AppColor.darkText,
                     fontSize: 14,
                   ),
                   maxLines: 4,
@@ -223,12 +221,8 @@ class _AddressListState extends State<AddressList> {
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(
-                          10,
-                        ),
-                        topLeft: Radius.circular(
-                          10,
-                        ),
+                        bottomLeft: Radius.circular(10),
+                        topLeft: Radius.circular(10),
                       ),
                       color: (address.notAvailable ?? true)
                           ? Colors.grey.shade200
@@ -271,27 +265,22 @@ class _AddressListState extends State<AddressList> {
         }
         Navigator.of(context)
             .push(
-          MaterialPageRoute(
-            builder: (context) => GooglePick(
-              lat: double.parse(lat),
-              lng: double.parse(lng),
-            ),
-          ),
-        )
+              MaterialPageRoute(
+                builder: (context) =>
+                    AddressFormPage(formAction: AddressFormAction.add),
+              ),
+            )
             .then((val) async {
-          if (val != null) {
-            // Navigator.pop(context, "Added");
-            await getUserAddress();
-          }
-        });
+              if (val != null) {
+                // Navigator.pop(context, "Added");
+                await getUserAddress();
+              }
+            });
       },
       child: Container(
         height: 60,
         width: 360,
-        margin: EdgeInsets.symmetric(
-          horizontal: 15,
-          vertical: 10,
-        ),
+        margin: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
         decoration: BoxDecoration(
           color: AppColor.primaryColor,
           borderRadius: BorderRadius.circular(30),
