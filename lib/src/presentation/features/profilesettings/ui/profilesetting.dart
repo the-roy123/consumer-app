@@ -104,7 +104,7 @@ class _ProfileSettingsState extends State<ProfileSettings>
       onWillPop: onWillPop,
       child: Container(
         child: Scaffold(
-          backgroundColor: Colors.transparent,
+          backgroundColor: Colors.white,
           body: SafeArea(
             child: Consumer<ProfileSettingController>(
               builder: (context, controller, child) {

@@ -80,11 +80,12 @@ class _AddressPageState extends State<AddressPage> {
     required VoidCallback onEdit,
     required VoidCallback onDelete,
   }) {
-    IconData icon = label == 'Home'
+    IconData labelIcon = label == 'Home'
         ? Icons.home_filled
         : label == 'Work'
         ? Icons.work_outline
         : Icons.location_on_outlined;
+
     return Container(
       margin: EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
@@ -103,21 +104,32 @@ class _AddressPageState extends State<AddressPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Header
+            /// ✅ Header Row: Name + Label Icon + Edit Button
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
-                    address.deliverTo,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColor.primaryColor,
-                    ),
+                  child: Row(
+                    children: [
+                      Icon(labelIcon, size: 18, color: Colors.green.shade600),
+                      SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppColor.primaryColor,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                if (address?.isEditable ?? false)
+
+                /// Edit Button (only if editable)
+                if (address.isEditable ?? false)
                   InkWell(
                     onTap: onEdit,
                     child: Row(
@@ -142,17 +154,27 @@ class _AddressPageState extends State<AddressPage> {
               ],
             ),
 
-            SizedBox(height: 4),
+            SizedBox(height: 6),
 
-            /// Phone
-            Text(
-              subtitle,
-              style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+            /// ✅ Phone Row (aligned beside name area)
+            Row(
+              children: [
+                Icon(
+                  Icons.phone_outlined,
+                  size: 14,
+                  color: Colors.grey.shade600,
+                ),
+                SizedBox(width: 4),
+                Text(
+                  subtitle,
+                  style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+                ),
+              ],
             ),
 
             SizedBox(height: 10),
 
-            /// Divider (light dotted style)
+            /// Divider
             Container(
               height: 1,
               color: Colors.grey.shade300.withValues(alpha: 0.6),
@@ -160,12 +182,10 @@ class _AddressPageState extends State<AddressPage> {
 
             SizedBox(height: 10),
 
-            /// Address Row
+            /// ✅ Address row (multi-line)
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, color: Colors.green.shade600, size: 20),
-                SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     addr,
@@ -245,7 +265,7 @@ class _AddressPageState extends State<AddressPage> {
                                   title: address.deliverTo ?? "",
                                   subtitle: address.deliverCno ?? "",
                                   addr: address.addr ?? "",
-                                  label: address.label ?? "",
+                                  label: address.label,
                                   onEdit: () async {
                                     await Navigator.push(
                                       context,
