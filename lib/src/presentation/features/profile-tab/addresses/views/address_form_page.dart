@@ -71,14 +71,15 @@ class _AddressFormPageState extends State<AddressFormPage> {
   @override
   void initState() {
     super.initState();
-    _initLocation();
-    _setDeliverTo();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initLocation());
     if (widget.addressData != null) {
       houseCtrl.text = widget.addressData!.houseNo;
       landmarkCtrl.text = widget.addressData!.landmark;
       phoneCtrl.text = widget.addressData!.deliverCno;
       nameCtrl.text = widget.addressData!.deliverTo;
       postalCodeCtrl.text = widget.addressData!.pincode;
+    } else {
+      _setDeliverTo();
     }
   }
 
@@ -139,13 +140,15 @@ class _AddressFormPageState extends State<AddressFormPage> {
     );
   }
 
-  Future<void> addNewAdddress() async {
+  Future<void> addNewAddress() async {
     if (_currentPos?.latitude == null || _currentPos?.longitude == null) {
       String msg =
           'We are not able to get your location. Please try again with marker.';
       _toastService.showToast(message: msg, duration: 5);
       return;
     }
+
+    _toastService.showLoading();
     String latitude = _currentPos!.latitude.toString();
     String longitude = _currentPos!.longitude.toString();
     String pincode = postalCodeCtrl.text;
@@ -173,16 +176,22 @@ class _AddressFormPageState extends State<AddressFormPage> {
       await http.addNewAddress(addr);
       String msg = 'Address added successfully.';
       _toastService.showToast(message: msg, duration: 5);
+
+      _toastService.closeAllLoading();
       Navigator.pop(context, true);
     } catch (e) {
       print('%%%%%%%%%%error=${e}');
 
       String msg = 'Something went wrong.';
       _toastService.showToast(message: msg, duration: 5);
+
+      _toastService.closeAllLoading();
     }
   }
 
-  Future<void> editAddress() async {}
+  Future<void> editAddress() async {
+    _toastService.showLoading();
+  }
 
   Future<void> _checkRegion(LatLng pos) async {
     try {
@@ -282,13 +291,18 @@ class _AddressFormPageState extends State<AddressFormPage> {
       resizeToAvoidBottomInset: true,
       appBar: AddressAppBar(
         searchController: _searchCtrl,
-        onPlaceSelected: (lat, lng, desc) {
-          _onMarkerChange(LatLng(lat, lng));
-          mapController?.animateCamera(
-            CameraUpdate.newLatLngZoom(_currentPos!, 18),
+        onPlaceSelected: (lat, lng, desc) async {
+          final newPos = LatLng(lat, lng);
+          await _onMarkerChange(
+            newPos,
+          ); // wait till _currentPos & address update
+          await mapController?.animateCamera(
+            CameraUpdate.newLatLngZoom(newPos, 18),
           );
           _suggestionsWidget = null;
-          setState(() {});
+          setState(() {
+            _currentPos = newPos; // ensure map + marker rebuild
+          });
         },
         onBack: () => Navigator.pop(context),
         onSuggestionsChanged: (w) => setState(() => _suggestionsWidget = w),
@@ -504,7 +518,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
                 return;
               }
               (widget.formAction == AddressFormAction.add)
-                  ? addNewAdddress()
+                  ? addNewAddress()
                   : editAddress();
             },
             child: Text(
@@ -587,7 +601,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
-                color: getStatusColor()?.withAlpha(12),
+                color: getStatusColor()?.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: getStatusColor()!, width: 1.2),
               ),
@@ -754,7 +768,9 @@ class _AddressFormPageState extends State<AddressFormPage> {
         duration: Duration(milliseconds: 200),
         padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.green.withAlpha(12) : Colors.grey.shade200,
+          color: isSelected
+              ? Colors.green.withValues(alpha: 0.12)
+              : Colors.grey.shade200,
           borderRadius: BorderRadius.circular(25),
           border: Border.all(
             color: isSelected ? Colors.green : Colors.transparent,
