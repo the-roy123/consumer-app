@@ -71,14 +71,22 @@ class _AddressFormPageState extends State<AddressFormPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _initLocation());
     if (widget.addressData != null) {
+      _currentPos = LatLng(
+        double.parse(widget.addressData!.latitude),
+        double.parse(widget.addressData!.longitude),
+      );
       houseCtrl.text = widget.addressData!.houseNo;
       landmarkCtrl.text = widget.addressData!.landmark;
       phoneCtrl.text = widget.addressData!.deliverCno;
       nameCtrl.text = widget.addressData!.deliverTo;
       postalCodeCtrl.text = widget.addressData!.pincode;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _onMarkerChange(_currentPos!);
+        setState(() => _locationReady = true);
+      });
     } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _initLocation());
       _setDeliverTo();
     }
   }
@@ -190,7 +198,51 @@ class _AddressFormPageState extends State<AddressFormPage> {
   }
 
   Future<void> editAddress() async {
+    if (_currentPos?.latitude == null || _currentPos?.longitude == null) {
+      String msg =
+          'We are not able to get your location. Please try again with marker.';
+      _toastService.showToast(message: msg, duration: 5);
+      return;
+    }
+
     _toastService.showLoading();
+    String latitude = _currentPos!.latitude.toString();
+    String longitude = _currentPos!.longitude.toString();
+    String pincode = postalCodeCtrl.text;
+    String landmark = landmarkCtrl.text;
+    String houseNo = houseCtrl.text;
+    String deliverTo = nameCtrl.text;
+    String deliverCno = phoneCtrl.text;
+    String label = _addressType.label;
+    final regionProvider = context.read<RegionProvider>();
+    String region = regionProvider.currentRegionName;
+
+    AddressModel addr = AddressModel(
+      id: widget!.addressData!.id,
+      houseNo: houseNo,
+      latitude: latitude,
+      longitude: longitude,
+      landmark: landmark,
+      deliverTo: deliverTo,
+      deliverCno: deliverCno,
+      label: label,
+      pincode: pincode,
+      region: region,
+    );
+    final http = HttpService();
+    try {
+      await http.editAddress(addr);
+      String msg = 'Address saved successfully.';
+      _toastService.showToast(message: msg, duration: 5);
+
+      _toastService.closeAllLoading();
+      Navigator.pop(context, true);
+    } catch (e) {
+      String msg = 'Something went wrong.';
+      _toastService.showToast(message: msg, duration: 5);
+
+      _toastService.closeAllLoading();
+    }
   }
 
   Future<void> _checkRegion(LatLng pos) async {
@@ -522,9 +574,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
                   : editAddress();
             },
             child: Text(
-              (widget.formAction == AddressFormAction.add)
-                  ? "Add Address"
-                  : "Save",
+              (widget.formAction == AddressFormAction.add) ? "Save" : "Save",
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,

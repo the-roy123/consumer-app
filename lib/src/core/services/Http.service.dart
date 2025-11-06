@@ -129,6 +129,33 @@ final class HttpService {
     }
   }
 
+  Future<AddressModel> editAddress(AddressModel addr) async {
+    final Dio dio = await _getDioClient();
+    try {
+      final response = await dio.post('/address/edit', data: addr.toJson());
+      if (response.data["status"] != 'OK') {
+        throw Exception(response.data['message']);
+      }
+      final address = AddressModel.fromJson(response.data['data']);
+      return address;
+    } catch (e) {
+      throw Exception('Somethig went wrong.');
+    }
+  }
+
+  Future<Map<String, dynamic>> getPermission() async {
+    final Dio dio = await _getDioClient();
+    try {
+      final response = await dio.get('/permission');
+      if (response.data["status"] != 'OK') {
+        throw Exception(response.data['message']);
+      }
+      return response.data['data'];
+    } catch (e) {
+      throw Exception('Somethig went wrong.');
+    }
+  }
+
   Future<List<AddressModel>> listAddress() async {
     final Dio dio = await _getDioClient();
     try {

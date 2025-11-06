@@ -64,7 +64,7 @@ class _AddressPageState extends State<AddressPage> {
         : label == 'Work'
         ? Icons.work_outline
         : Icons.location_on_outlined;
-
+    print("%%%%%%%%%%%%%%%%${address.isEditable}");
     return Container(
       margin: EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(

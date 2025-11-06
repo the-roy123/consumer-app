@@ -12,6 +12,7 @@ class BuildDetails extends StatelessWidget {
   final SelectCityController controller;
   final bool isQuickLogin;
   final String? path;
+
   const BuildDetails({
     Key? key,
     required this.controller,
@@ -20,36 +21,35 @@ class BuildDetails extends StatelessWidget {
   }) : super(key: key);
   @override
   Widget build(BuildContext context) {
-      final regionProvider = Provider.of<RegionProvider>(context);
-      return Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-          Padding(
-              padding: EdgeInsets.all(30),
-              child: Text(
-                  "Select City",
-                  style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                  ),
-              ),
+    final regionProvider = Provider.of<RegionProvider>(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Padding(
+          padding: EdgeInsets.all(30),
+          child: Text(
+            "Select City",
+            style: TextStyle(
+              color: Colors.grey,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          VxConditional(
-              condition: regionProvider.allRegions.isEmpty,
-              builder: (context) => Center(
-                  child: TextButton(
-                      onPressed: () async {
-                          await regionProvider.setAllRegions();
-                      },
-                      child: "Refresh".text.makeCentered()),
-                  ),
+        ),
+        VxConditional(
+          condition: regionProvider.allRegions.isEmpty,
+          builder: (context) => Center(
+            child: TextButton(
+              onPressed: () async {
+                await regionProvider.setAllRegions();
+              },
+              child: "Refresh".text.makeCentered(),
+            ),
+          ),
           fallback: (context) => GridView.builder(
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(
-              horizontal: 50,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: 50),
             itemCount: regionProvider.allRegions.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
