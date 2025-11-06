@@ -40,7 +40,6 @@ class _AddressListState extends State<AddressList> {
       context.read<AddressListController>().getSelectedRegion();
     });
     _addressList = widget.addressList!;
-    print('%%%%%%%%%%%%%%%Address');
 
     if ((_addressList.length) != 0) {
       selectedRadio = _addressList.first;
@@ -55,7 +54,6 @@ class _AddressListState extends State<AddressList> {
 
   getUserAddress() async {
     _address = await AddressListController().getAddress(pid: widget.pid);
-    print('%%%%%%%%%%%%%%%Address');
     setState(() {
       _addressList = _address!.address!;
     });
@@ -76,7 +74,7 @@ class _AddressListState extends State<AddressList> {
                     children: [
                       _titleText(),
                       _body(_addressList, controller),
-                      if (_addressList.isNotEmpty) _addAddress(context),
+                      if (_addressList.length == 0) _addAddress(context),
                     ],
                   );
           },

@@ -256,6 +256,7 @@ class _AddressPageState extends State<AddressPage> {
                                         ),
                                       ),
                                     );
+                                    checkPermission();
                                     getAddresses();
                                   },
                                   onDelete: () {
@@ -291,7 +292,7 @@ class _AddressPageState extends State<AddressPage> {
         ),
         child: SizedBox(
           height: 52,
-          child: _isAllowedToAdd
+          child: _addressList.length == 0
               ? ElevatedButton(
                   onPressed: () async {
                     await Navigator.push(
