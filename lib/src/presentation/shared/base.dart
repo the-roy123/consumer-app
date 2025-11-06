@@ -27,10 +27,7 @@ class BaseController extends ChangeNotifier {
     _toastService.showToast(message: msg, duration: duration ?? 2);
   }
 
-  void sendBugReport({
-    dynamic error,
-    dynamic stacktrace,
-  }) {
+  void sendBugReport({dynamic error, dynamic stacktrace}) {
     Catcher2.reportCheckedError(error, stacktrace);
   }
 }

@@ -15,12 +15,17 @@ import 'package:dailymoo/src/presentation/shared/base.dart';
 class CurrentSubscriptionController extends BaseController {
   final SharedPreferencesService _sharedPreferencesService =
       getIt<SharedPreferencesService>();
-  ProductCategory _productCategory =
-      new ProductCategory(category: [], icons: [], products: [], regions: []);
+  ProductCategory _productCategory = new ProductCategory(
+    category: [],
+    icons: [],
+    products: [],
+    regions: [],
+  );
   ProductCategory get productCategory => _productCategory;
 
-  CurrentSubscriptionModel _currOrders =
-      CurrentSubscriptionModel(subscription: []);
+  CurrentSubscriptionModel _currOrders = CurrentSubscriptionModel(
+    subscription: [],
+  );
   CurrentSubscriptionModel get currOrders => _currOrders;
 
   String _accessToken = "";
@@ -61,16 +66,20 @@ class CurrentSubscriptionController extends BaseController {
     try {
       setAppState(AppState.Busy);
       //showLoading();
-      _accessToken = (await _sharedPreferencesService
-          .getString(SpConstants.ACCESS_TOKEN, defaultValue: ''))!;
+      _accessToken = (await _sharedPreferencesService.getString(
+        SpConstants.ACCESS_TOKEN,
+        defaultValue: '',
+      ))!;
       // Map<String, dynamic> args = {
       //   'isQuickLogin': false,
       //   'path': '/currentsubscription'
       // };
       Either<ApiError, ProductCategory> _productResponse =
           await ProductImplementation().getLocalProducts();
-      _productResponse.fold((error) => print(error.message),
-          (product) => _productCategory = product);
+      _productResponse.fold(
+        (error) => print(error.message),
+        (product) => _productCategory = product,
+      );
       // Box productBox = Hive.box("productCategory");
       // _productCategory = productBox.values.last as ProductCategory;
 
@@ -98,7 +107,7 @@ class CurrentSubscriptionController extends BaseController {
       setAppState(AppState.Idle);
       closeLoading();
     } catch (e, stacktrace) {
-      print(e);
+      print('%%%%%%%%%%%%%%%%%%%%%%%%%%%=error=${e}');
       sendBugReport(error: e, stacktrace: stacktrace);
       setAppState(AppState.Idle);
       closeLoading();
@@ -110,15 +119,12 @@ class CurrentSubscriptionController extends BaseController {
     try {
       setAppState(AppState.Busy);
       showLoading();
-      Either<ApiError, bool> _currentSubResponse =
-          await OrderImplementation().deleteVacation();
-      _currentSubResponse.fold(
-        (error) => showToast(error.message),
-        (status) {
-          vacationSubscription();
-          result = true;
-        },
-      );
+      Either<ApiError, bool> _currentSubResponse = await OrderImplementation()
+          .deleteVacation();
+      _currentSubResponse.fold((error) => showToast(error.message), (status) {
+        vacationSubscription();
+        result = true;
+      });
       setAppState(AppState.Idle);
       closeLoading();
     } catch (e, stacktrace) {
@@ -134,8 +140,10 @@ class CurrentSubscriptionController extends BaseController {
       setAppState(AppState.Busy);
       showLoading();
       Either<ApiError, ModifySubscription> _modifySubResponse =
-          await SubscriptionImplementation()
-              .getModifyDetails(pid: pid, sid: sid);
+          await SubscriptionImplementation().getModifyDetails(
+            pid: pid,
+            sid: sid,
+          );
       _modifySubResponse.fold(
         (error) => showToast(error.message),
         (subs) => _modifySubscription = subs,
@@ -149,8 +157,10 @@ class CurrentSubscriptionController extends BaseController {
     }
   }
 
-  Future<void> getDataFromHiveBox(
-      {ProductCategory? productCategory, Subscription? subscription}) async {
+  Future<void> getDataFromHiveBox({
+    ProductCategory? productCategory,
+    Subscription? subscription,
+  }) async {
     try {
       setAppState(AppState.Busy);
       showLoading();
@@ -182,13 +192,10 @@ class CurrentSubscriptionController extends BaseController {
       showLoading();
       Either<ApiError, bool> _modifySubResponse =
           await SubscriptionImplementation().deleteSub(id: id);
-      _modifySubResponse.fold(
-        (error) => showToast(error.message),
-        (status) {
-          result = status;
-          deleteSubscription(id);
-        },
-      );
+      _modifySubResponse.fold((error) => showToast(error.message), (status) {
+        result = status;
+        deleteSubscription(id);
+      });
       setAppState(AppState.Idle);
       closeLoading();
     } catch (e, stacktrace) {
@@ -210,18 +217,15 @@ class CurrentSubscriptionController extends BaseController {
       showLoading();
       Either<ApiError, bool> _modifySubResponse =
           await SubscriptionImplementation().updateSubStatus(
-        pid: pid,
-        sid: sid,
-        isPaused: isPaused,
-      );
+            pid: pid,
+            sid: sid,
+            isPaused: isPaused,
+          );
 
-      _modifySubResponse.fold(
-        (error) => showToast(error.message),
-        (status) {
-          updateSubscription(sid, isPaused);
-          result = status;
-        },
-      );
+      _modifySubResponse.fold((error) => showToast(error.message), (status) {
+        updateSubscription(sid, isPaused);
+        result = status;
+      });
       setAppState(AppState.Idle);
       closeLoading();
     } catch (e, stacktrace) {
