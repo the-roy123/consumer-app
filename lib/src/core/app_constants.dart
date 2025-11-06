@@ -3,11 +3,11 @@ import 'dart:io';
 class AppConstants {
   static const ENV = 'PROD';
   static const APP_NAME = 'Daily Moo';
-  static const IOS_CURRENT_VERSION = "4.9.8";
-  static const IOS_CURRENT_VERSION_NUM = 498;
+  static const IOS_CURRENT_VERSION = "4.9.9";
+  static const IOS_CURRENT_VERSION_NUM = 499;
   static const IOS_APP_STORE_ID = '';
-  static const ANDROID_CURRENT_VERSION = "4.9.8";
-  static const ANDROID_CURRENT_VERSION_NUM = 498;
+  static const ANDROID_CURRENT_VERSION = "4.9.9";
+  static const ANDROID_CURRENT_VERSION_NUM = 499;
   static const ANDROID_PLAY_STORE_PACKAGE_NAME = '';
   static const CUSTOMER_CARE_NUMBER = '123456789';
   static const String GOOGLE_API = "AIzaSyD7siDS5wiHnMH_PnEaLJIG-0-TxNjlNdE";
