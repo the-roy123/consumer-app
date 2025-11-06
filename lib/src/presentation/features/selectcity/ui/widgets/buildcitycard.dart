@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/core/providers/region.provider.dart';
+import 'package:dailymoo/src/core/services/Http.service.dart';
 import 'package:dailymoo/src/core/services/api_service.dart';
 import 'package:dailymoo/core/di/injection.dart';
 import 'package:dailymoo/src/presentation/features/phoneauth/ui/phoneauth.dart';
@@ -37,10 +38,35 @@ class BuildCityCard extends StatelessWidget {
         GestureDetector(
           key: ValueKey(cityId),
           onTap: () async {
+            print('####################clicked');
             // String currentRegion = regionProvider.currentRegionName;
             if (cityName.contains("Soon")) {
               controller.showToast("Coming soon in your area");
+              return;
             } else {
+              Map<String, dynamic> permission = {"active": true};
+              final http = HttpService();
+              try {
+                permission = await http.getPermission();
+              } catch (_) {}
+              if ((permission['active_region_name'] ?? '').isNotEmpty) {
+                if (permission['active_region_name'].toLowerCase() !=
+                    cityName.toLowerCase()) {
+                  controller.showToast(
+                    "Your account is currently set to the ${permission['active_region_name']} region. Please switch your city to continue browsing or placing orders",
+                    duration: 5,
+                  );
+                  return;
+                }
+              }
+              // try {
+              //   _permissions = await http.getPermission();
+              //   setState(() {
+              //     permissions = _permissions;
+              //   });
+              //   print('Testttt#################${permissions}');
+              // } catch (_) {}
+
               // Only block if user is logged in, has vpa, and is trying to select the same city
               // if (accessToken!.isNotEmpty &&
               //     appProvider.vpa != null &&

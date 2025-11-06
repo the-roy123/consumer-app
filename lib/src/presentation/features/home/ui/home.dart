@@ -57,9 +57,7 @@ class _HomeScreenState extends State<HomeScreen>
     // FirebaseMessaging.onMessageOpenedApp.listen((event) {});
     regionProvider = context.read<RegionProvider>();
     regionListener = () {
-      print("Region changed: ${regionProvider.currentRegionName}");
       if (regionProvider.currentRegionName.isNotBlank) {
-        print('%%%%%%%Region name changed');
         context.read<HomeController>().callProducts();
       }
     };

@@ -19,8 +19,8 @@ class AddressModel {
   String? distanceByRadiousFromHub;
   String? distanceByTravleFromHub;
   final String region;
-  bool? isEditable;
-  bool? isDeletable;
+  bool isEditable;
+  bool isDeletable;
 
   AddressModel({
     this.id,
@@ -39,8 +39,8 @@ class AddressModel {
     this.distanceByRadiousFromHub,
     this.distanceByTravleFromHub,
     required this.region,
-    this.isEditable,
-    this.isDeletable,
+    this.isEditable = true,
+    this.isDeletable = true,
   });
 
   factory AddressModel.fromJson(Map<String, dynamic> json) {

@@ -1,3 +1,4 @@
+import 'package:dailymoo/src/core/services/Http.service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:dailymoo/src/presentation/features/selectcity/controller/selectcity.dart';
@@ -10,9 +11,12 @@ class SelectCityScreen extends StatefulWidget {
   final String? path;
   final Map? args;
 
-  const SelectCityScreen(
-      {Key? key, required this.isQuickLogin, this.path, this.args})
-      : super(key: key);
+  const SelectCityScreen({
+    Key? key,
+    required this.isQuickLogin,
+    this.path,
+    this.args,
+  }) : super(key: key);
   @override
   _SelectCityScreenState createState() => _SelectCityScreenState();
 }
@@ -24,9 +28,6 @@ class _SelectCityScreenState extends State<SelectCityScreen>
   @override
   void initState() {
     super.initState();
-    Future.delayed(Duration.zero, () {
-      // context.read<SelectCityController>().getLocation();
-    });
   }
 
   @override

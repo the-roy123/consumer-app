@@ -16,8 +16,9 @@ import 'package:http/http.dart';
 
 abstract class OrderRepository {
   Future<Either<ApiError, SubscriptionWeekly>> getWeeklySubScription(
-      BuildContext context,
-      {required String limit});
+    BuildContext context, {
+    required String limit,
+  });
   Future<Either<ApiError, CurrentSubscriptionModel>> getCurrentOrders();
   Future<Either<ApiError, bool>> deleteVacation();
   Future<Either<ApiError, ConusmerOrders>> getOrders({required String limit});
@@ -29,18 +30,23 @@ class OrderImplementation implements OrderRepository {
       getIt<SharedPreferencesService>();
   @override
   Future<Either<ApiError, SubscriptionWeekly>> getWeeklySubScription(
-      BuildContext context,
-      {required String limit}) async {
+    BuildContext context, {
+    required String limit,
+  }) async {
     try {
-      String? accessToken = await _sharedPreferencesService
-          .getString(SpConstants.ACCESS_TOKEN, defaultValue: "");
-      String? version = await _sharedPreferencesService
-          .getString(SpConstants.APP_VERSION, defaultValue: "");
+      String? accessToken = await _sharedPreferencesService.getString(
+        SpConstants.ACCESS_TOKEN,
+        defaultValue: "",
+      );
+      String? version = await _sharedPreferencesService.getString(
+        SpConstants.APP_VERSION,
+        defaultValue: "",
+      );
       if (accessToken!.isNotEmpty) {
         var queryParams = {
           'access_token': accessToken,
           'limit': limit,
-          'v': version
+          'v': version,
         };
         var response = await (await _apiService.getDioClient()).get(
           ApiService.WEEKLY_SUBS,
@@ -54,19 +60,13 @@ class OrderImplementation implements OrderRepository {
           if (responseMap["ResponseMsg"] == "Invalid Token") {
             errorMsg = response.data;
             await AuthImplementation().logout().then((value) {
-              value.fold(
-                (l) => null,
-                (r) {
-                  if (r) {
-                    getx.Get.to(
-                      () => GlobalNavBar(
-                        selectedLocation: "",
-                        index: 0,
-                      ),
-                    );
-                  }
-                },
-              );
+              value.fold((l) => null, (r) {
+                if (r) {
+                  getx.Get.to(
+                    () => GlobalNavBar(selectedLocation: "", index: 0),
+                  );
+                }
+              });
             });
           }
           return Left(ApiError(message: errorMsg));
@@ -83,10 +83,14 @@ class OrderImplementation implements OrderRepository {
   @override
   Future<Either<ApiError, CurrentSubscriptionModel>> getCurrentOrders() async {
     try {
-      String? _accessToken = await _sharedPreferencesService
-          .getString(SpConstants.ACCESS_TOKEN, defaultValue: '');
-      String? _version = await _sharedPreferencesService
-          .getString(SpConstants.APP_VERSION, defaultValue: "");
+      String? _accessToken = await _sharedPreferencesService.getString(
+        SpConstants.ACCESS_TOKEN,
+        defaultValue: '',
+      );
+      String? _version = await _sharedPreferencesService.getString(
+        SpConstants.APP_VERSION,
+        defaultValue: "",
+      );
       if (_accessToken!.isNotEmpty) {
         var queryParams = {'access_token': _accessToken, 'v': _version};
         var response = await (await _apiService.getDioClient()).get(
@@ -114,19 +118,25 @@ class OrderImplementation implements OrderRepository {
   @override
   Future<Either<ApiError, bool>> deleteVacation() async {
     try {
-      String? _appVersion = await _sharedPreferencesService
-          .getString(SpConstants.APP_VERSION, defaultValue: "");
-      String? _accessToken = await _sharedPreferencesService
-          .getString(SpConstants.ACCESS_TOKEN, defaultValue: "");
+      String? _appVersion = await _sharedPreferencesService.getString(
+        SpConstants.APP_VERSION,
+        defaultValue: "",
+      );
+      String? _accessToken = await _sharedPreferencesService.getString(
+        SpConstants.ACCESS_TOKEN,
+        defaultValue: "",
+      );
       var queryParams = {
         'access_token': _accessToken,
         'fromdate': "",
         'todate': "",
-        'v': _appVersion
+        'v': _appVersion,
       };
 
-      Response res =
-          await post(Uri.parse(ApiService.SET_VACATION), body: queryParams);
+      Response res = await post(
+        Uri.parse(ApiService.SET_VACATION),
+        body: queryParams,
+      );
       Map<String, dynamic> _resMap = await json.decode(res.body);
       if (_resMap['ResponseCode'] == 200) {
         return Right(true);
@@ -140,20 +150,27 @@ class OrderImplementation implements OrderRepository {
   }
 
   @override
-  Future<Either<ApiError, ConusmerOrders>> getOrders(
-      {required String limit}) async {
+  Future<Either<ApiError, ConusmerOrders>> getOrders({
+    required String limit,
+  }) async {
     try {
-      String? _accessToken = await _sharedPreferencesService
-          .getString(SpConstants.ACCESS_TOKEN, defaultValue: '');
-      String? _version = await _sharedPreferencesService
-          .getString(SpConstants.APP_VERSION, defaultValue: "");
+      String? _accessToken = await _sharedPreferencesService.getString(
+        SpConstants.ACCESS_TOKEN,
+        defaultValue: '',
+      );
+      String? _version = await _sharedPreferencesService.getString(
+        SpConstants.APP_VERSION,
+        defaultValue: "",
+      );
       var queryParams = {
         'access_token': _accessToken,
         'limit': limit,
-        'v': _version
+        'v': _version,
       };
-      var response = await (await _apiService.getDioClient())
-          .get(ApiService.ORDERS_URI, queryParameters: queryParams);
+      var response = await (await _apiService.getDioClient()).get(
+        ApiService.ORDERS_URI,
+        queryParameters: queryParams,
+      );
       Map<String, dynamic> _responseMap = json.decode(response.data);
       if (_responseMap["ResponseCode"] == 200) {
         return Right(ConusmerOrders.fromJson(_responseMap["response"]));
