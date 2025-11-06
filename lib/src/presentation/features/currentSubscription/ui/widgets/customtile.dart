@@ -7,7 +7,7 @@ import 'package:dailymoo/src/presentation/features/currentSubscription/controlle
 import 'package:dailymoo/src/presentation/features/currentSubscription/currentsubdetails/ui/current_sub_details.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import 'icon.dart';
@@ -39,8 +39,8 @@ class _CustomTileState extends State<CustomTile> {
   Color? statusColor;
   bool isPaused = false;
   List<String> weekDays = ["S", "M", "T", "W", "T", "F", "S"];
-  // RoundedLoadingButtonController _okayController =
-  //     new RoundedLoadingButtonController();
+  RoundedLoadingButtonController _okayController =
+      new RoundedLoadingButtonController();
 
   Future _orderDialog(
     BuildContext context,
@@ -51,12 +51,8 @@ class _CustomTileState extends State<CustomTile> {
       isScrollControlled: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(
-            10,
-          ),
-          topRight: Radius.circular(
-            10,
-          ),
+          topLeft: Radius.circular(10),
+          topRight: Radius.circular(10),
         ),
       ),
       context: context,
@@ -81,9 +77,7 @@ class _CustomTileState extends State<CustomTile> {
       builder: (context) {
         return Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              10,
-            ),
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Padding(
             padding: const EdgeInsets.all(10.0),
@@ -124,16 +118,9 @@ class _CustomTileState extends State<CustomTile> {
                           ),
                         ),
                       ),
-                      child: Text(
-                        "Cancel",
-                        style: TextStyle(
-                          fontSize: 16,
-                        ),
-                      ),
+                      child: Text("Cancel", style: TextStyle(fontSize: 16)),
                     ),
-                    SizedBox(
-                      width: 10,
-                    ),
+                    SizedBox(width: 10),
                     // RoundedLoadingButton(
                     //   elevation: 0,
                     //   onPressed: () async {
@@ -191,7 +178,8 @@ class _CustomTileState extends State<CustomTile> {
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
                                       valueColor: AlwaysStoppedAnimation<Color>(
-                                          Colors.white),
+                                        Colors.white,
+                                      ),
                                     ),
                                   )
                                 : Text(
@@ -204,9 +192,9 @@ class _CustomTileState extends State<CustomTile> {
                           ),
                         );
                       },
-                    )
+                    ),
                   ],
-                )
+                ),
               ],
             ),
           ),
@@ -265,9 +253,7 @@ class _CustomTileState extends State<CustomTile> {
     return Card(
       color: appColor.AppColor.backgroudColor,
       elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       child: ListTile(
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -306,8 +292,9 @@ class _CustomTileState extends State<CustomTile> {
         ),
         onTap: () {
           if (status != "Vacation") {
-            _orderDialog(context, widget.subscription, frequency)
-                .then((value) async {
+            _orderDialog(context, widget.subscription, frequency).then((
+              value,
+            ) async {
               if (value == "Success") {
                 await widget.controller.getCurrentOrders();
               }
@@ -327,10 +314,7 @@ class _CustomTileState extends State<CustomTile> {
           ),
           child: Text(
             status,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: Colors.white, fontSize: 14),
           ),
         ),
       ),

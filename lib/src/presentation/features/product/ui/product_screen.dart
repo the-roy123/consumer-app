@@ -19,10 +19,7 @@ class ProductScreen extends StatefulWidget {
   final dynamic product;
   //final Map<String, dynamic> description;
 
-  const ProductScreen({
-    Key? key,
-    this.product,
-  }) : super(key: key);
+  const ProductScreen({Key? key, this.product}) : super(key: key);
 
   @override
   _ProductScreenState createState() => _ProductScreenState();
@@ -53,7 +50,7 @@ class _ProductScreenState extends State<ProductScreen> {
       traits = {
         0: ['assets/products/traits/calcium.png', nutrition.calcium],
         1: ['assets/products/traits/protein.png', nutrition.protein],
-        2: ['assets/products/traits/fat.png', nutrition.fat]
+        2: ['assets/products/traits/fat.png', nutrition.fat],
       };
     }
 
@@ -66,10 +63,7 @@ class _ProductScreenState extends State<ProductScreen> {
 
   Future _loginDialog(BuildContext context) async {
     if (at.isEmpty || at == '') {
-      Get.to(() => AuthRouter(
-            path: '/products',
-            args: product,
-          ));
+      Get.to(() => AuthRouter(path: '/products', args: product));
     } else {
       Get.to(
         () => SubscriptionScreen(
@@ -102,10 +96,7 @@ class _ProductScreenState extends State<ProductScreen> {
               Positioned(
                 top: -50,
                 left: -70,
-                child: FadeAnimation(
-                  delay: 0.5,
-                  child: _roundedCurve(),
-                ),
+                child: FadeAnimation(delay: 0.5, child: _roundedCurve()),
               ),
               SafeArea(
                 bottom: false,
@@ -113,10 +104,7 @@ class _ProductScreenState extends State<ProductScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Flexible(
-                      flex: 5,
-                      child: _upperRow(context),
-                    ),
+                    Flexible(flex: 5, child: _upperRow(context)),
                     Flexible(
                       flex: 7,
                       fit: FlexFit.tight,
@@ -129,10 +117,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 bottom: 0,
                 left: 0,
                 right: 0,
-                child: FadeAnimation(
-                  delay: 0.7,
-                  child: totalCard(),
-                ),
+                child: FadeAnimation(delay: 0.7, child: totalCard()),
               ),
             ],
           ),
@@ -166,7 +151,7 @@ class _ProductScreenState extends State<ProductScreen> {
                   offset: Offset(0, -15),
                   blurRadius: 20,
                   color: Colors.grey.withOpacity(0.15),
-                )
+                ),
               ],
             ),
             child: SafeArea(
@@ -174,17 +159,11 @@ class _ProductScreenState extends State<ProductScreen> {
               left: false,
               right: false,
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 20,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 20),
                 child: AutoSizeText(
                   product.isBundle ? 'ORDER' : 'SUBSCRIBE',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 18),
                   maxLines: 1,
                 ),
               ),
@@ -206,20 +185,10 @@ class _ProductScreenState extends State<ProductScreen> {
       height: context.screenHeight * 0.5,
       width: context.screenWidth * 0.8,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.only(
-          bottomRight: Radius.circular(
-            100,
-          ),
-        ),
+        borderRadius: BorderRadius.only(bottomRight: Radius.circular(100)),
         boxShadow: [
-          BoxShadow(
-            color: AppColor.primaryColor.withOpacity(0.08),
-          ),
-          BoxShadow(
-            color: Colors.white,
-            spreadRadius: -50.0,
-            blurRadius: 50.0,
-          ),
+          BoxShadow(color: AppColor.primaryColor.withOpacity(0.08)),
+          BoxShadow(color: Colors.white, spreadRadius: -50.0, blurRadius: 50.0),
         ],
       ),
     );
@@ -238,10 +207,7 @@ class _ProductScreenState extends State<ProductScreen> {
               //fit: BoxFit.fill,
             ),
             shape: BoxShape.circle,
-            border: Border.all(
-              width: 2.0,
-              color: Colors.grey.withOpacity(0.2),
-            ),
+            border: Border.all(width: 2.0, color: Colors.grey.withOpacity(0.2)),
           ),
         ),
         4.heightBox,
@@ -253,19 +219,13 @@ class _ProductScreenState extends State<ProductScreen> {
 
   Widget _upperRow(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 0,
-        vertical: 20,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 0, vertical: 20),
       child: Column(
         children: [
           Row(
             children: [
               IconButton(
-                icon: Icon(
-                  Icons.arrow_back_ios,
-                  color: AppColor.darkText,
-                ),
+                icon: Icon(Icons.arrow_back_ios, color: AppColor.darkText),
                 onPressed: () => Get.off(() => GlobalNavBar(index: 1)),
               ),
               Text(
@@ -278,9 +238,7 @@ class _ProductScreenState extends State<ProductScreen> {
               ),
             ],
           ),
-          Flexible(
-            child: _imgTraitRow(product.pname!),
-          ),
+          Flexible(child: _imgTraitRow(product.pname!)),
         ],
       ),
     );
@@ -328,13 +286,17 @@ class _ProductScreenState extends State<ProductScreen> {
                       Flexible(
                         flex: 13,
                         child: ListView.builder(
-                          controller:
-                              new ScrollController(keepScrollOffset: false),
+                          controller: new ScrollController(
+                            keepScrollOffset: false,
+                          ),
                           shrinkWrap: true,
                           itemCount: traits.length,
                           itemBuilder: (BuildContext context, int index) {
                             return _traits(
-                                index, traits[index][0], traits[index][1]);
+                              index,
+                              traits[index][0],
+                              traits[index][1],
+                            );
                           },
                         ),
                       ),
@@ -343,10 +305,7 @@ class _ProductScreenState extends State<ProductScreen> {
                         child: Text(
                           product.nutritionUnit,
                           //product.package!.contains('g') ? '*per 100g' : '* per 100ml',
-                          style: TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12.0,
-                          ),
+                          style: TextStyle(color: Colors.grey, fontSize: 12.0),
                         ),
                       ),
                     ],
@@ -370,10 +329,7 @@ class _ProductScreenState extends State<ProductScreen> {
         physics: ClampingScrollPhysics(),
         children: [
           Padding(
-            padding: EdgeInsets.only(
-              top: 10,
-              left: 10,
-            ),
+            padding: EdgeInsets.only(top: 10, left: 10),
             child: ListTile(
               title: AutoSizeText(
                 product.name!,
@@ -390,10 +346,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 children: [
                   Text(
                     "${product.package}",
-                    style: TextStyle(
-                      color: Colors.grey.shade700,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
                   ),
                   Row(
                     // mainAxisAlignment: MainAxisAlignment.center,
@@ -415,7 +368,8 @@ class _ProductScreenState extends State<ProductScreen> {
                     ],
                   ),
                   Visibility(
-                    visible: int.parse(product.price!) <
+                    visible:
+                        int.parse(product.price!) <
                         int.parse(product.baseprice),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -426,8 +380,8 @@ class _ProductScreenState extends State<ProductScreen> {
                           color: Colors.grey[500],
                         ),
                         SizedBox(
-                            width:
-                                4), // Adds a small space between the icon and the text
+                          width: 4,
+                        ), // Adds a small space between the icon and the text
                         Text(
                           "${product.baseprice}",
                           style: TextStyle(
@@ -446,13 +400,9 @@ class _ProductScreenState extends State<ProductScreen> {
               ),
             ),
           ),
-          SizedBox(
-            height: 20,
-          ),
+          SizedBox(height: 20),
           _description(product.description!),
-          SizedBox(
-            height: 80,
-          ),
+          SizedBox(height: 80),
         ],
       ),
     );
@@ -461,19 +411,12 @@ class _ProductScreenState extends State<ProductScreen> {
   Widget _description(String description) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.all(
-          Radius.circular(10),
-        ),
+        borderRadius: BorderRadius.all(Radius.circular(10)),
       ),
-      padding: EdgeInsets.only(
-        left: 30,
-      ),
+      padding: EdgeInsets.only(left: 30),
       child: AutoSizeText(
         description,
-        style: TextStyle(
-          color: AppColor.darkText,
-          fontSize: 13,
-        ),
+        style: TextStyle(color: AppColor.darkText, fontSize: 13),
       ),
     );
   }

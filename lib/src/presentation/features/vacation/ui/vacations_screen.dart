@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import 'widgets/calender.dart';
@@ -16,9 +16,11 @@ class VacationScreen extends StatefulWidget {
   final vacationfrom;
   final vacationto;
 
-  const VacationScreen(
-      {Key? key, required this.vacationfrom, required this.vacationto})
-      : super(key: key);
+  const VacationScreen({
+    Key? key,
+    required this.vacationfrom,
+    required this.vacationto,
+  }) : super(key: key);
   @override
   _VacationScreenState createState() => _VacationScreenState();
 }
@@ -28,10 +30,10 @@ class _VacationScreenState extends State<VacationScreen>
   final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
   DateFormat formatter = DateFormat('EEE d MMM yyyy');
   DateFormat sendFormat = DateFormat('yyyy-MM-dd');
-  // RoundedLoadingButtonController _controller =
-  //     new RoundedLoadingButtonController();
-  // RoundedLoadingButtonController _okayController =
-  //     new RoundedLoadingButtonController();
+  RoundedLoadingButtonController _controller =
+      new RoundedLoadingButtonController();
+  RoundedLoadingButtonController _okayController =
+      new RoundedLoadingButtonController();
   late AnimationController _acontroller;
 
   @override
@@ -40,9 +42,10 @@ class _VacationScreenState extends State<VacationScreen>
     _acontroller = AnimationController(vsync: this);
     Future.delayed(Duration.zero, () async {
       context.read<VacationController>().initValue();
-      context
-          .read<VacationController>()
-          .setVacationDates(widget.vacationfrom, widget.vacationto);
+      context.read<VacationController>().setVacationDates(
+        widget.vacationfrom,
+        widget.vacationto,
+      );
       await context.read<VacationController>().checkVacationDate();
       context.read<VacationController>().checkVacation();
     });
@@ -63,11 +66,9 @@ class _VacationScreenState extends State<VacationScreen>
       context: context,
       builder: (context) {
         return AlertDialog(
-          // shape: RoundedRectangleBorder(
-          //   borderRadius: BorderRadius.circular(
-          //     30,
-          //   ),
-          // ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -85,16 +86,9 @@ class _VacationScreenState extends State<VacationScreen>
                     ..forward();
                 },
               ),
-              SizedBox(
-                height: 10,
-              ),
-              Text(
-                "Vacation Added!",
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(
-                height: 10,
-              ),
+              SizedBox(height: 10),
+              Text("Vacation Added!", textAlign: TextAlign.center),
+              SizedBox(height: 10),
               TextButton(
                 style: TextButton.styleFrom(
                   minimumSize: Size(80, 40),
@@ -109,12 +103,9 @@ class _VacationScreenState extends State<VacationScreen>
                 },
                 child: Text(
                   "Okay",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 18),
                 ),
-              )
+              ),
             ],
           ),
         );
@@ -145,19 +136,16 @@ class _VacationScreenState extends State<VacationScreen>
                       header: 'Vacation',
                     ),
                     Calender(
-                        controller: controller,
-                        // okayController: _okayController
-                        ),
+                      controller: controller,
+                      okayController: _okayController,
+                    ),
                   ],
                 ),
                 Column(
                   children: [
                     AutoSizeText(
                       "${formatter.format(controller.startDate)} - ${formatter.format(controller.endDate)}",
-                      style: TextStyle(
-                        color: AppColor.darkText,
-                        fontSize: 16,
-                      ),
+                      style: TextStyle(color: AppColor.darkText, fontSize: 16),
                       maxFontSize: 16,
                       maxLines: 1,
                     ),
@@ -165,10 +153,7 @@ class _VacationScreenState extends State<VacationScreen>
                     AutoSizeText(
                       "Your delivery will resume from ${formatter.format(controller.endDate.add(Duration(days: 1)))}",
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: Colors.grey, fontSize: 14),
                       maxLines: 2,
                     ),
                     Padding(
@@ -195,22 +180,27 @@ class _VacationScreenState extends State<VacationScreen>
                                         : () async {
                                             _isLoading.value = true;
                                             try {
-                                              final value =
-                                                  await controller.addVacation(
-                                                startDate: sendFormat.format(
-                                                    controller.startDate),
-                                                endDate: sendFormat
-                                                    .format(controller.endDate),
-                                              );
+                                              final value = await controller
+                                                  .addVacation(
+                                                    startDate: sendFormat
+                                                        .format(
+                                                          controller.startDate,
+                                                        ),
+                                                    endDate: sendFormat.format(
+                                                      controller.endDate,
+                                                    ),
+                                                  );
 
                                               if (value) {
                                                 await subDialog({
-                                                  "vacationfrom":
-                                                      sendFormat.format(
-                                                          controller.startDate),
-                                                  "vacationto":
-                                                      sendFormat.format(
-                                                          controller.endDate),
+                                                  "vacationfrom": sendFormat
+                                                      .format(
+                                                        controller.startDate,
+                                                      ),
+                                                  "vacationto": sendFormat
+                                                      .format(
+                                                        controller.endDate,
+                                                      ),
                                                 });
                                               }
                                             } finally {
@@ -225,14 +215,16 @@ class _VacationScreenState extends State<VacationScreen>
                                               strokeWidth: 2,
                                               valueColor:
                                                   AlwaysStoppedAnimation<Color>(
-                                                      Colors.white),
+                                                    Colors.white,
+                                                  ),
                                             ),
                                           )
                                         : Text(
                                             "\+ Add",
                                             style: TextStyle(
-                                                fontSize: 18,
-                                                color: Colors.white),
+                                              fontSize: 18,
+                                              color: Colors.white,
+                                            ),
                                           ),
                                   ),
                                 );
@@ -255,9 +247,7 @@ class _VacationScreenState extends State<VacationScreen>
                               ],
                             ),
                     ),
-                    SizedBox(
-                      height: 20,
-                    ),
+                    SizedBox(height: 20),
                   ],
                 ),
               ],

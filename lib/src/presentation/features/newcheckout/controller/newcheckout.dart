@@ -11,11 +11,13 @@ import 'package:dailymoo/src/infrastructure/repositories/subscription.dart';
 import 'package:dailymoo/src/infrastructure/repositories/wallet.dart';
 import 'package:dailymoo/core/di/injection.dart';
 import 'package:dailymoo/src/presentation/features/productrecommend/ui/product_recommend.dart';
+import 'package:dailymoo/src/presentation/features/vacation/controller/vacation.dart';
 import 'package:dailymoo/src/presentation/shared/base.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:provider/provider.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 class NewCheckoutController extends BaseController {
@@ -196,24 +198,23 @@ class NewCheckoutController extends BaseController {
         int index = (today == "sun"
             ? 0
             : today == "mon"
-                ? 1
-                : today == "tue"
-                    ? 2
-                    : today == "wed"
-                        ? 3
-                        : today == "thu"
-                            ? 4
-                            : today == "fri"
-                                ? 5
-                                : 6);
+            ? 1
+            : today == "tue"
+            ? 2
+            : today == "wed"
+            ? 3
+            : today == "thu"
+            ? 4
+            : today == "fri"
+            ? 5
+            : 6);
         _nextday.add(int.parse(finalMap[index][today]!));
         _minBalance = nextday.first * int.parse(product.price!);
       }
     } else {
-      _minBalance = int.parse(subMap["quantity"]) *
-          int.parse(
-            product.price == null ? "0" : product.price!,
-          );
+      _minBalance =
+          int.parse(subMap["quantity"]) *
+          int.parse(product.price == null ? "0" : product.price!);
     }
   }
 
@@ -245,11 +246,12 @@ class NewCheckoutController extends BaseController {
                   validAddr.add(selectedAddress);
                 }
                 calculateBalance(
-                    finalMap: finalMap,
-                    isModifying: isModifying,
-                    subMap: subMap,
-                    cutoff: cutoff,
-                    product: product);
+                  finalMap: finalMap,
+                  isModifying: isModifying,
+                  subMap: subMap,
+                  cutoff: cutoff,
+                  product: product,
+                );
               }
             });
           }
@@ -312,8 +314,10 @@ class NewCheckoutController extends BaseController {
           }
         });
         if (_selectedAddress!.address == null) {
-          String _selectedRegion = (await _preferencesService
-              .getString(SpConstants.ADDRESS, defaultValue: ""))!;
+          String _selectedRegion = (await _preferencesService.getString(
+            SpConstants.ADDRESS,
+            defaultValue: "",
+          ))!;
           var address = _address.address!
               .where((e) => e!.region == _selectedRegion)
               .toList();
@@ -339,8 +343,9 @@ class NewCheckoutController extends BaseController {
 
   Future<void> getAddress({required String pid}) async {
     try {
-      var _response =
-          await ProfileImplementation().getAddress(pid: productId.toString());
+      var _response = await ProfileImplementation().getAddress(
+        pid: productId.toString(),
+      );
       _response.fold(
         (error) => debugPrint(error.message),
         (model) => _address = model,
@@ -349,7 +354,6 @@ class NewCheckoutController extends BaseController {
       sendBugReport(error: e, stacktrace: stacktrace);
     }
   }
-
 
   Future<void> getWalletBalance() async {
     try {
@@ -383,18 +387,41 @@ class NewCheckoutController extends BaseController {
   Future<bool> onSmallButtonPressed(Product product) async {
     bool _result = false;
     try {
-      String _selectedRegion = (await _preferencesService
-          .getString(SpConstants.ADDRESS, defaultValue: ""))!;
+      // Vacation check
+      // checkVacationDate
+
+      final vacationController = Get.context != null
+          ? Provider.of<VacationController>(Get.context!, listen: false)
+          : null;
+      if (vacationController != null) {
+        final vacationFrom = vacationController.vacationfrom;
+        final vacationTo = vacationController.vacationto;
+        print('@@@@@ ${vacationFrom} ${vacationTo}');
+        if (vacationFrom.year != 0 && vacationTo.year != 0) {
+          // Block if today is within vacation period
+          final today = DateTime.now();
+          if (!(today.isBefore(vacationFrom) || today.isAfter(vacationTo))) {
+            showToast(
+              "You cannot place a subscription during your vacation period.",
+            );
+            return false;
+          }
+        }
+      }
+      String _selectedRegion = (await _preferencesService.getString(
+        SpConstants.ADDRESS,
+        defaultValue: "",
+      ))!;
       var adid = _selectedAddress == null
           ? ""
           : _selectedAddress?.id == null
-              ? ""
-              : _selectedAddress?.id;
+          ? ""
+          : _selectedAddress?.id;
       var bid = _selectedAddress == null
           ? "0"
           : _selectedAddress?.bid == null
-              ? "0"
-              : _selectedAddress?.bid;
+          ? "0"
+          : _selectedAddress?.bid;
       if (!product.id.isEmptyOrNull) {
         if (adid!.isNotEmpty && bid != "0") {
           if (_selectedRegion != _selectedAddress!.region) {
@@ -403,9 +430,11 @@ class NewCheckoutController extends BaseController {
             _result = true;
           }
         } else {
-          showToast((bid == "0")
-              ? "Address is not servicable"
-              : "Please Select the Address");
+          showToast(
+            (bid == "0")
+                ? "Address is not servicable"
+                : "Please Select the Address",
+          );
           _result = false;
         }
       } else {
@@ -422,7 +451,7 @@ class NewCheckoutController extends BaseController {
     required BuildContext context,
     required Product product,
     required Map<String, dynamic> subMap,
-    // required RoundedLoadingButtonController buttonController,
+    required RoundedLoadingButtonController buttonController,
     required Function warnDialog,
     required Function minOrderDialog,
     required String startFrom,
@@ -434,29 +463,27 @@ class NewCheckoutController extends BaseController {
           int.parse(_walletBalance.balance!)) {
         if (minBalance <= int.parse(_walletBalance.balance!)) {
           subMap['adid'] = _selectedAddress?.id;
-          // buttonController.start();
+          buttonController.start();
           if (subMap['adid'] != null && subMap['adid'] != '') {
             modifySubscription(
               context: context,
               product: product,
               startFrom: startFrom,
-              // buttonController: buttonController,
+              buttonController: buttonController,
               queryParams: subMap,
               subDialog: subDialog,
-            ).then((value) => {
-              // buttonController.reset()
-            });
+            ).then((value) => buttonController.reset());
           } else {
             showToast("Please Select the Address");
-            // buttonController.reset();
+            buttonController.reset();
           }
         } else {
           warnDialog();
-          // buttonController.reset();
+          buttonController.reset();
           showToast("Please add Balance");
         }
       } else {
-        // buttonController.reset();
+        buttonController.reset();
         minOrderDialog();
       }
       setAppState(AppState.Idle);
@@ -470,7 +497,7 @@ class NewCheckoutController extends BaseController {
     required BuildContext context,
     required Map<String, dynamic> subMap,
     required Product product,
-    // required RoundedLoadingButtonController buttonController,
+    required RoundedLoadingButtonController buttonController,
     required Function warnDialog,
     required Function minOrderDialog,
     required Future<Widget?> subDialog(String balance, String message),
@@ -485,12 +512,12 @@ class NewCheckoutController extends BaseController {
             subMap['adid'] = selectedAddress?.id;
           } else {
             showToast("Please retry");
-            // buttonController.reset();
+            buttonController.reset();
           }
-          // buttonController.start();
+          buttonController.start();
           if (subMap['adid'] != null && subMap['adid'] != '') {
             placeSubscriptions(
-              // buttonController: buttonController,
+              buttonController: buttonController,
               product: product,
               context: context,
               subDialog: subDialog,
@@ -499,20 +526,20 @@ class NewCheckoutController extends BaseController {
             );
           } else {
             showToast("Please Select the Address");
-            // buttonController.reset();
+            buttonController.reset();
           }
         } else {
           minOrderDialog();
-          // buttonController.reset();
+          buttonController.reset();
           showToast("Please recharge wallet");
         }
       } else {
-        // buttonController.reset();
+        buttonController.reset();
         warnDialog();
       }
       setAppState(AppState.Idle);
     } catch (e, stacktrace) {
-      // buttonController.reset();
+      buttonController.reset();
       sendBugReport(error: e, stacktrace: stacktrace);
       setAppState(AppState.Idle);
     }
@@ -523,50 +550,51 @@ class NewCheckoutController extends BaseController {
     required Product product,
     required BuildContext context,
     required String startFrom,
-    // required RoundedLoadingButtonController buttonController,
+    required RoundedLoadingButtonController buttonController,
     required Future<Widget?> subDialog(String balance, String message),
   }) async {
     try {
       setAppState(AppState.Busy);
 
-      var _response = await SubscriptionImplementation()
-          .modifySub(queryParams: queryParams);
-      _response.fold(
-        (error) => showToast(error.message),
-        (returnMap) {
-          if (returnMap['ResponseCode'] == 200) {
-            // buttonController.success();
-            Map<String, dynamic> props = {
-              "pname": product.pname,
-              "start from": startFrom,
-              "frequency": queryParams["frequency"],
-              "quantity": queryParams["quantity"],
-              'category_id': product.categoryId,
-            };
-            AppEventHandler.sendEvent(
-                eventName: AppEvents.PRODUCT_MODIFIED, eventValue: props);
-            return Get.to(
-              () => ProductRecommendScreen(
-                message: returnMap['ResponseMsg'] ?? "Subscription Modified",
-                doj: _walletBalance.doj!,
-              ),
-            );
-          } else {
-            Map<String, dynamic> props = {
-              "pname": product.pname,
-              "start from": startFrom,
-              "frequency": queryParams["frequency"],
-              "quantity": queryParams["quantity"],
-              "fail reason": returnMap['ResponseMsg'],
-            };
-            AppEventHandler.sendEvent(
-                eventName: AppEvents.PRODUCT_MODIFICATION_FAILED,
-                eventValue: props);
-            // buttonController.error();
-            subDialog(_walletBalance.balance!, returnMap['ResponseMsg']);
-          }
-        },
+      var _response = await SubscriptionImplementation().modifySub(
+        queryParams: queryParams,
       );
+      _response.fold((error) => showToast(error.message), (returnMap) {
+        if (returnMap['ResponseCode'] == 200) {
+          buttonController.success();
+          Map<String, dynamic> props = {
+            "pname": product.pname,
+            "start from": startFrom,
+            "frequency": queryParams["frequency"],
+            "quantity": queryParams["quantity"],
+            'category_id': product.categoryId,
+          };
+          AppEventHandler.sendEvent(
+            eventName: AppEvents.PRODUCT_MODIFIED,
+            eventValue: props,
+          );
+          return Get.to(
+            () => ProductRecommendScreen(
+              message: returnMap['ResponseMsg'] ?? "Subscription Modified",
+              doj: _walletBalance.doj!,
+            ),
+          );
+        } else {
+          Map<String, dynamic> props = {
+            "pname": product.pname,
+            "start from": startFrom,
+            "frequency": queryParams["frequency"],
+            "quantity": queryParams["quantity"],
+            "fail reason": returnMap['ResponseMsg'],
+          };
+          AppEventHandler.sendEvent(
+            eventName: AppEvents.PRODUCT_MODIFICATION_FAILED,
+            eventValue: props,
+          );
+          buttonController.error();
+          subDialog(_walletBalance.balance!, returnMap['ResponseMsg']);
+        }
+      });
       setAppState(AppState.Idle);
     } catch (e, stacktrace) {
       sendBugReport(error: e, stacktrace: stacktrace);
@@ -576,7 +604,7 @@ class NewCheckoutController extends BaseController {
 
   Future<void> placeSubscriptions({
     required Map<String, dynamic> queryParams,
-    // required RoundedLoadingButtonController buttonController,
+    required RoundedLoadingButtonController buttonController,
     required Product product,
     required BuildContext context,
     required String startFrom,
@@ -585,44 +613,45 @@ class NewCheckoutController extends BaseController {
     try {
       setAppState(AppState.Busy);
 
-      var _response =
-          await SubscriptionImplementation().placeSub(queryParams: queryParams);
-      _response.fold(
-        (error) => showToast(error.message),
-        (returnMap) {
-          if (returnMap['ResponseCode'] == 200) {
-            // buttonController.success();
-            Map<String, dynamic> props = {
-              "pname": product.pname,
-              "start from": startFrom,
-              "frequency": queryParams["frequency"],
-              "quantity": queryParams["quantity"],
-              'category_id': product.categoryId,
-            };
-            AppEventHandler.sendEvent(
-                eventName: AppEvents.PRODUCT_SUBSCRIBED, eventValue: props);
-            return Get.to(
-              () => ProductRecommendScreen(
-                message: returnMap['ResponseMsg'] ?? "Subscription Created",
-                doj: _walletBalance.doj!,
-              ),
-            );
-          } else {
-            Map<String, dynamic> props = {
-              "pname": product.pname,
-              "start from": startFrom,
-              "frequency": queryParams["frequency"],
-              "quantity": queryParams["quantity"],
-              "fail reason": returnMap['ResponseMsg'],
-            };
-            AppEventHandler.sendEvent(
-                eventName: AppEvents.PRODUCT_SUBSCRIPTION_FAILED,
-                eventValue: props);
-            // buttonController.error();
-            subDialog(_walletBalance.balance!, returnMap['ResponseMsg']);
-          }
-        },
+      var _response = await SubscriptionImplementation().placeSub(
+        queryParams: queryParams,
       );
+      _response.fold((error) => showToast(error.message), (returnMap) {
+        if (returnMap['ResponseCode'] == 200) {
+          buttonController.success();
+          Map<String, dynamic> props = {
+            "pname": product.pname,
+            "start from": startFrom,
+            "frequency": queryParams["frequency"],
+            "quantity": queryParams["quantity"],
+            'category_id': product.categoryId,
+          };
+          AppEventHandler.sendEvent(
+            eventName: AppEvents.PRODUCT_SUBSCRIBED,
+            eventValue: props,
+          );
+          return Get.to(
+            () => ProductRecommendScreen(
+              message: returnMap['ResponseMsg'] ?? "Subscription Created",
+              doj: _walletBalance.doj!,
+            ),
+          );
+        } else {
+          Map<String, dynamic> props = {
+            "pname": product.pname,
+            "start from": startFrom,
+            "frequency": queryParams["frequency"],
+            "quantity": queryParams["quantity"],
+            "fail reason": returnMap['ResponseMsg'],
+          };
+          AppEventHandler.sendEvent(
+            eventName: AppEvents.PRODUCT_SUBSCRIPTION_FAILED,
+            eventValue: props,
+          );
+          buttonController.error();
+          subDialog(_walletBalance.balance!, returnMap['ResponseMsg']);
+        }
+      });
       setAppState(AppState.Idle);
     } catch (e, stacktrace) {
       sendBugReport(error: e, stacktrace: stacktrace);
