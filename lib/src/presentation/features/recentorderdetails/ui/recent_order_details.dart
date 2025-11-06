@@ -10,7 +10,7 @@ import 'package:dailymoo/src/infrastructure/models/product/localproduct.dart'
     as pc;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:velocity_x/velocity_x.dart';
@@ -21,13 +21,13 @@ class RecentOrderDetails extends StatefulWidget {
   final bool? delivered;
   final pc.ProductCategory productCategory;
 
-  const RecentOrderDetails(
-      {Key? key,
-      this.orders,
-      this.delivery,
-      this.delivered,
-      required this.productCategory})
-      : super(key: key);
+  const RecentOrderDetails({
+    Key? key,
+    this.orders,
+    this.delivery,
+    this.delivered,
+    required this.productCategory,
+  }) : super(key: key);
 
   @override
   _RecentOrderDetailsState createState() => _RecentOrderDetailsState();
@@ -39,8 +39,8 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
   String formatted = "";
   String dFormatted = "";
 
-  // RoundedLoadingButtonController _downloadController =
-  //     RoundedLoadingButtonController();
+  RoundedLoadingButtonController _downloadController =
+      RoundedLoadingButtonController();
 
   late pc.ProductCategory productCategory;
   List<pc.Product> _productList = [];
@@ -98,10 +98,7 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
     return SafeArea(
       child: Container(
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            vertical: 20,
-            horizontal: 20,
-          ),
+          padding: EdgeInsets.symmetric(vertical: 20, horizontal: 20),
           child: ListView(
             shrinkWrap: true,
             children: [
@@ -154,7 +151,7 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                             color: AppColor.primaryColor,
                             fontSize: 13,
                           ),
-                        )
+                        ),
                       ],
                     ),
                   )
@@ -173,17 +170,14 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                             color: AppColor.primaryColor,
                             fontSize: 13,
                           ),
-                        )
+                        ),
                       ],
                     ),
                   ),
             RichText(
               text: TextSpan(
                 text: "Rider : ",
-                style: TextStyle(
-                  color: AppColor.primaryColor,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: AppColor.primaryColor, fontSize: 13),
                 children: [
                   TextSpan(
                     text: "${widget.orders!.rider!.name}",
@@ -192,7 +186,7 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                       color: AppColor.primaryColor,
                       fontSize: 13,
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -202,10 +196,7 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
         MaterialButton(
           color: Colors.grey.shade200,
           shape: CircleBorder(),
-          child: Icon(
-            Icons.close,
-            color: Colors.grey.shade600,
-          ),
+          child: Icon(Icons.close, color: Colors.grey.shade600),
           onPressed: () => Navigator.pop(context),
         ),
       ],
@@ -227,7 +218,8 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                 widget.orders!.delivery!.products![index]!,
                 widget.orders!.products![index]!,
                 _productList[i],
-                widget.orders!)
+                widget.orders!,
+              )
             : _orderDetails(
                 widget.orders!.products![index]!,
                 _productList[i],
@@ -241,17 +233,10 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
     return Card(
       color: AppColor.backgroudColor,
       elevation: 4,
-      // shape: RoundedRectangleBorder(
-      //   borderRadius: BorderRadius.circular(
-      //     10,
-      //   ),
-      // ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       shadowColor: Colors.black38,
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 10,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Row(
           children: [
             Expanded(
@@ -268,9 +253,7 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                   height: 100,
                   width: 100,
                   decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: imageProvider,
-                    ),
+                    image: DecorationImage(image: imageProvider),
                   ),
                 ),
                 errorWidget: (context, url, error) => Icon(Icons.error),
@@ -344,29 +327,26 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                   ],
                 ),
               ),
-            )
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _deliveryDetails(DeliveryProduct deliveryProduct,
-      OrderProduct orderProducts, pc.Product p, Order order) {
+  Widget _deliveryDetails(
+    DeliveryProduct deliveryProduct,
+    OrderProduct orderProducts,
+    pc.Product p,
+    Order order,
+  ) {
     return Card(
       color: AppColor.backgroudColor,
       elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(
-          10,
-        ),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       shadowColor: Colors.black38,
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 10,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Row(
           children: [
             Expanded(
@@ -379,9 +359,7 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                   height: 100,
                   width: 100,
                   decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: imageProvider,
-                    ),
+                    image: DecorationImage(image: imageProvider),
                   ),
                 ),
                 errorWidget: (context, url, error) => Icon(Icons.error),
@@ -396,10 +374,7 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                     child: Text(
                       p.name!,
                       textDirection: ui.TextDirection.ltr,
-                      style: TextStyle(
-                        color: AppColor.darkText,
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: AppColor.darkText, fontSize: 14),
                     ),
                   ),
                   Row(
@@ -433,9 +408,7 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                           fontSize: 13,
                         ),
                       ),
-                      SizedBox(
-                        width: context.percentWidth * 20,
-                      ),
+                      SizedBox(width: context.percentWidth * 20),
                       Text(
                         orderProducts.quantity!,
                         style: TextStyle(
@@ -454,9 +427,7 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                           fontSize: 13,
                         ),
                       ),
-                      SizedBox(
-                        width: context.percentWidth * 18,
-                      ),
+                      SizedBox(width: context.percentWidth * 18),
                       Text(
                         deliveryProduct.quantity!,
                         style: TextStyle(
@@ -468,7 +439,7 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                   ),
                 ],
               ),
-            )
+            ),
           ],
         ),
       ),
@@ -495,19 +466,12 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
                     offset: Offset(0, 3),
                   ),
                 ],
-                borderRadius: BorderRadius.all(
-                  Radius.circular(
-                    30,
-                  ),
-                ),
+                borderRadius: BorderRadius.all(Radius.circular(30)),
               ),
               child: Center(
                 child: Text(
                   "Call ${order.rider?.name?.split(" ").first}",
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.white,
-                  ),
+                  style: TextStyle(fontSize: 13, color: Colors.white),
                 ),
               ),
             ),
@@ -515,25 +479,21 @@ class _RecentOrderDetailsState extends State<RecentOrderDetails> {
         ),
         (order.status == "delivered")
             ? Expanded(
-                child: Text('Work')
-                // child: RoundedLoadingButton(
-                //   controller: _downloadController,
-                //   height: 40,
-                //   width: 200,
-                //   onPressed: () async {
-                //     await downloadInvoice();
-                //     // _downloadController.reset();
-                //   },
-                //   valueColor: AppColor.darkText,
-                //   child: Text(
-                //     "Invoice",
-                //     style: TextStyle(
-                //       fontSize: 13,
-                //       color: Colors.black54,
-                //     ),
-                //   ),
-                //   color: Colors.grey.shade200,
-                // ),
+                child: RoundedLoadingButton(
+                  controller: _downloadController,
+                  height: 40,
+                  width: 200,
+                  onPressed: () async {
+                    await downloadInvoice();
+                    _downloadController.reset();
+                  },
+                  valueColor: AppColor.darkText,
+                  child: Text(
+                    "Invoice",
+                    style: TextStyle(fontSize: 13, color: Colors.black54),
+                  ),
+                  color: Colors.grey.shade200,
+                ),
               )
             : Center(),
       ],

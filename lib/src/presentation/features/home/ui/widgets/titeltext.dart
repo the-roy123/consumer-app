@@ -28,9 +28,7 @@ class TitelText extends StatelessWidget {
   Widget build(BuildContext context) {
     final RegionProvider regionProvider = context.read<RegionProvider>();
     return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: 20,
-      ),
+      padding: EdgeInsets.symmetric(vertical: 20),
       child: Row(
         // mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -53,13 +51,12 @@ class TitelText extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),
               GestureDetector(
                 onTap: () {
-                  print("Address: ${regionProvider.currentRegion!.name}");
                   Get.to(() => SelectCityScreen(isQuickLogin: false));
                 },
                 child: Row(
@@ -70,8 +67,10 @@ class TitelText extends StatelessWidget {
                       color: AppColor.primaryColor,
                     ),
                     Text(
-                      !(AppValidator.isNullOrBlank(controller.address))
-                          ? controller.address
+                      !(AppValidator.isNullOrBlank(
+                            regionProvider.currentRegionName,
+                          ))
+                          ? regionProvider.currentRegionName
                           : "Select Location",
                       style: GoogleFonts.poppins(
                         textStyle: AppTextStyle.title.copyWith(
@@ -81,7 +80,7 @@ class TitelText extends StatelessWidget {
                     ),
                   ],
                 ),
-              )
+              ),
             ],
           ),
           Spacer(),
@@ -89,7 +88,8 @@ class TitelText extends StatelessWidget {
             onTap: () {
               if (controller.hasAccessToken) {
                 Get.to(
-                    () => CFWalletScreen(customerProfile: CustomerProfile()));
+                  () => CFWalletScreen(customerProfile: CustomerProfile()),
+                );
               } else {
                 loginModel();
               }
@@ -120,9 +120,7 @@ class TitelText extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(
-            width: 10,
-          ),
+          SizedBox(width: 10),
           GestureDetector(
             onTap: () {
               if (controller.hasAccessToken) {

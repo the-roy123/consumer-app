@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:dailymoo/src/core/models/address.model.dart';
+import 'package:dailymoo/src/core/services/toast_services.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get/utils.dart';
@@ -21,7 +22,8 @@ import 'package:dailymoo/src/core/app_color.dart';
 
 class AddressFormPage extends StatefulWidget {
   final AddressFormAction formAction;
-  const AddressFormPage({super.key, required this.formAction});
+  AddressModel? addressData;
+  AddressFormPage({super.key, required this.formAction, this.addressData});
 
   @override
   State<AddressFormPage> createState() => _AddressFormPageState();
@@ -29,6 +31,8 @@ class AddressFormPage extends StatefulWidget {
 
 class _AddressFormPageState extends State<AddressFormPage> {
   final _formKey = GlobalKey<FormState>();
+
+  final ToastService _toastService = getIt<ToastService>();
 
   final houseCtrl = TextEditingController();
   final postalCodeCtrl = TextEditingController();
@@ -69,6 +73,13 @@ class _AddressFormPageState extends State<AddressFormPage> {
     super.initState();
     _initLocation();
     _setDeliverTo();
+    if (widget.addressData != null) {
+      houseCtrl.text = widget.addressData!.houseNo;
+      landmarkCtrl.text = widget.addressData!.landmark;
+      phoneCtrl.text = widget.addressData!.deliverCno;
+      nameCtrl.text = widget.addressData!.deliverTo;
+      postalCodeCtrl.text = widget.addressData!.pincode;
+    }
   }
 
   @override
@@ -130,10 +141,9 @@ class _AddressFormPageState extends State<AddressFormPage> {
 
   Future<void> addNewAdddress() async {
     if (_currentPos?.latitude == null || _currentPos?.longitude == null) {
-      showError(
-        context,
-        'We are not able to get your location. Please try again with marker.',
-      );
+      String msg =
+          'We are not able to get your location. Please try again with marker.';
+      _toastService.showToast(message: msg, duration: 5);
       return;
     }
     String latitude = _currentPos!.latitude.toString();
@@ -159,7 +169,17 @@ class _AddressFormPageState extends State<AddressFormPage> {
       region: region,
     );
     final http = HttpService();
-    await http.addNewAddress(addr);
+    try {
+      await http.addNewAddress(addr);
+      String msg = 'Address added successfully.';
+      _toastService.showToast(message: msg, duration: 5);
+      Navigator.pop(context, true);
+    } catch (e) {
+      print('%%%%%%%%%%error=${e}');
+
+      String msg = 'Something went wrong.';
+      _toastService.showToast(message: msg, duration: 5);
+    }
   }
 
   Future<void> editAddress() async {}

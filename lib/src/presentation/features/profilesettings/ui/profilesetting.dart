@@ -56,10 +56,7 @@ class _ProfileSettingsState extends State<ProfileSettings>
     var controller = context.read<ProfileSettingController>();
     await controller.getReferrealDetails();
     if (controller.tempAccessToken.isEmpty) {
-      Get.to(() => PhoneAuthScreen(
-            path: "/profile",
-            args: "",
-          ));
+      Get.to(() => PhoneAuthScreen(path: "/profile", args: ""));
     } else if (controller.accessToken.isEmpty &&
         controller.tempAccessToken.isNotEmpty) {
       return Get.to(
@@ -80,11 +77,16 @@ class _ProfileSettingsState extends State<ProfileSettings>
     if (controller.accessToken.isNotEmpty ||
         controller.tempAccessToken.isNotEmpty) {
       var result = await controller.signOut();
+      print('%%%%%%%%%%%%logout result=${result}');
       if (result) {
         AppEventHandler.sendEvent(eventName: AppEvents.LOGOUT);
+        print('%%%%%%%%%%%%logout before branch sdk');
         FlutterBranchSdk.logout();
+        print('%%%%%%%%%%%%logout before razor pay sdk');
         _razorpay.clear();
+        print('%%%%%%%%%%%%logout before reset');
         context.read<AddMoneyController>().reset();
+        print('%%%%%%%%%%%%logout after reset');
         // debugPrint('[Logout] AddMoneyController reset after logout');
         return Get.offAll(() => SelectCityScreen(isQuickLogin: false));
       } else {
@@ -109,18 +111,18 @@ class _ProfileSettingsState extends State<ProfileSettings>
                 return controller.appState == AppState.Busy
                     ? Container()
                     : controller.accessToken.isEmpty
-                        ? NoUserDetails(
-                            controller: controller,
-                            loginNav: () => _loginModal(context),
-                            buttonController: _buttonController,
-                            logout: logout,
-                          )
-                        : ProfileDetails(
-                            controller: controller,
-                            loginNav: () => _loginModal(context),
-                            buttonController: _buttonController,
-                            logout: logout,
-                          );
+                    ? NoUserDetails(
+                        controller: controller,
+                        loginNav: () => _loginModal(context),
+                        buttonController: _buttonController,
+                        logout: logout,
+                      )
+                    : ProfileDetails(
+                        controller: controller,
+                        loginNav: () => _loginModal(context),
+                        buttonController: _buttonController,
+                        logout: logout,
+                      );
               },
             ),
           ),

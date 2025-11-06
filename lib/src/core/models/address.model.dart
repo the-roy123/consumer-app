@@ -19,6 +19,8 @@ class AddressModel {
   String? distanceByRadiousFromHub;
   String? distanceByTravleFromHub;
   final String region;
+  bool? isEditable;
+  bool? isDeletable;
 
   AddressModel({
     this.id,
@@ -37,18 +39,20 @@ class AddressModel {
     this.distanceByRadiousFromHub,
     this.distanceByTravleFromHub,
     required this.region,
+    this.isEditable,
+    this.isDeletable,
   });
 
   factory AddressModel.fromJson(Map<String, dynamic> json) {
     return AddressModel(
       id: json['id'],
-      houseNo: json['house_no'],
-      latitude: json['latitude'].toString(),
-      longitude: json['longitude'].toString(),
-      landmark: json['landmark'],
-      deliverTo: json['deliver_to'].toString(),
-      deliverCno: json['deliver_cno'].toString(),
-      label: json['label'],
+      houseNo: (json['house_no'] ?? '').toString(),
+      latitude: (json['latitude'] ?? '').toString(),
+      longitude: (json['longitude'] ?? '').toString(),
+      landmark: (json['landmark'] ?? ''),
+      deliverTo: (json['deliver_to'] ?? '').toString(),
+      deliverCno: (json['deliver_cno'] ?? '').toString(),
+      label: (json['label'] ?? '').toString(),
       region: json["region"],
       pincode: json['pincode'],
       addr: json['addr'],
@@ -57,6 +61,8 @@ class AddressModel {
       hub: json['hub_code'].toString(),
       distanceByRadiousFromHub: json['radius_distance_from_hub'].toString(),
       distanceByTravleFromHub: json['travel_distance_from_hub'].toString(),
+      isEditable: json['isEditable'],
+      isDeletable: json['isDeletable'],
     );
   }
 

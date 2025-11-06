@@ -3,7 +3,7 @@ import 'package:dailymoo/src/presentation/features/wallet/controller/cashfree_wa
 import 'package:flutter/material.dart';
 
 import 'package:lottie/lottie.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 
 class CouponSheet extends StatefulWidget {
   final String amount;
@@ -18,8 +18,8 @@ class _CouponSheetState extends State<CouponSheet>
   final _formKey = GlobalKey<FormState>();
   TextEditingController couponController = new TextEditingController();
 
-  // RoundedLoadingButtonController _couponButtonController =
-  //     new RoundedLoadingButtonController();
+  RoundedLoadingButtonController _couponButtonController =
+      new RoundedLoadingButtonController();
   late AnimationController _controller;
   String couponMessage = "";
   String validity = "";
@@ -55,10 +55,7 @@ class _CouponSheetState extends State<CouponSheet>
           ),
           child: Column(
             // mainAxisSize: MainAxisSize.min,
-            children: [
-              _titleText(context),
-              _body(context),
-            ],
+            children: [_titleText(context), _body(context)],
           ),
         ),
       ),
@@ -67,10 +64,7 @@ class _CouponSheetState extends State<CouponSheet>
 
   Widget _titleText(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: 20,
-        horizontal: 10,
-      ),
+      padding: EdgeInsets.symmetric(vertical: 20, horizontal: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -79,10 +73,7 @@ class _CouponSheetState extends State<CouponSheet>
             children: [
               Text(
                 "apply",
-                style: TextStyle(
-                  color: AppColor.darkText,
-                  fontSize: 18,
-                ),
+                style: TextStyle(color: AppColor.darkText, fontSize: 18),
               ),
               Text(
                 "Coupon",
@@ -98,10 +89,7 @@ class _CouponSheetState extends State<CouponSheet>
           MaterialButton(
             color: Colors.grey.shade200,
             shape: CircleBorder(),
-            child: Icon(
-              Icons.close,
-              color: Colors.grey.shade600,
-            ),
+            child: Icon(Icons.close, color: Colors.grey.shade600),
             onPressed: () => Navigator.pop(context),
           ),
         ],
@@ -120,10 +108,7 @@ class _CouponSheetState extends State<CouponSheet>
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             gradient: LinearGradient(
-              colors: [
-                Colors.grey.shade100,
-                Colors.grey.shade200,
-              ],
+              colors: [Colors.grey.shade100, Colors.grey.shade200],
             ),
           ),
           child: Row(
@@ -138,13 +123,9 @@ class _CouponSheetState extends State<CouponSheet>
                     decoration: InputDecoration(
                       hintText: 'Enter Coupon Code',
                       border: InputBorder.none,
-                      hintStyle: TextStyle(
-                        color: Colors.black54,
-                      ),
+                      hintStyle: TextStyle(color: Colors.black54),
                       focusedBorder: InputBorder.none,
-                      contentPadding: EdgeInsets.all(
-                        16,
-                      ),
+                      contentPadding: EdgeInsets.all(16),
                       enabledBorder: InputBorder.none,
                       errorBorder: InputBorder.none,
                       focusedErrorBorder: InputBorder.none,
@@ -154,62 +135,56 @@ class _CouponSheetState extends State<CouponSheet>
                 ),
               ),
               Flexible(
-                  flex: 2,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: 8,
-                      horizontal: 8,
+                flex: 2,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  child: RoundedLoadingButton(
+                    controller: _couponButtonController,
+                    height: 40,
+                    color: AppColor.primaryColor,
+                    onPressed: () async {
+                      if (couponController.text.isNotEmpty) {
+                        await CashFreeWalletController()
+                            .getCoupons(
+                              coupon: couponController.text,
+                              amount: widget.amount,
+                            )
+                            .then((c) {
+                              if (c.status == "valid") {
+                                setState(() {
+                                  isInvalid = false;
+                                  validity = c.status ?? "";
+                                  couponMessage = c.msg ?? "";
+                                  _couponButtonController.reset();
+                                });
+                                Navigator.of(context).pop(c);
+                              } else {
+                                setState(() {
+                                  isInvalid = true;
+                                  validity = c.status ?? "";
+                                  couponMessage = c.msg ?? "";
+                                  _couponButtonController.reset();
+                                });
+                              }
+                            });
+                      } else {
+                        setState(() {
+                          couponMessage = "Enter valid coupon";
+                          isInvalid = true;
+                        });
+                        _couponButtonController.reset();
+                      }
+                    },
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20),
+                      child: Text(
+                        "Apply",
+                        style: TextStyle(color: Colors.white, fontSize: 14),
+                      ),
                     ),
-                    // child: RoundedLoadingButton(
-                    //   controller: _couponButtonController,
-                    //   height: 40,
-                    //   color: AppColor.primaryColor,
-                    //   onPressed: () async {
-                    //     if (couponController.text.isNotEmpty) {
-                    //       await CashFreeWalletController()
-                    //           .getCoupons(
-                    //               coupon: couponController.text,
-                    //               amount: widget.amount)
-                    //           .then((c) {
-                    //         if (c.status == "valid") {
-                    //           setState(() {
-                    //             isInvalid = false;
-                    //             validity = c.status ?? "";
-                    //             couponMessage = c.msg ?? "";
-                    //             _couponButtonController.reset();
-                    //           });
-                    //           Navigator.of(context).pop(c);
-                    //         } else {
-                    //           setState(() {
-                    //             isInvalid = true;
-                    //             validity = c.status ?? "";
-                    //             couponMessage = c.msg ?? "";
-                    //             _couponButtonController.reset();
-                    //           });
-                    //         }
-                    //       });
-                    //     } else {
-                    //       setState(() {
-                    //         couponMessage = "Enter valid coupon";
-                    //         isInvalid = true;
-                    //       });
-                    //       _couponButtonController.reset();
-                    //     }
-                    //   },
-                    //   child: Padding(
-                    //     padding: EdgeInsets.symmetric(
-                    //       horizontal: 20,
-                    //     ),
-                    //     child: Text(
-                    //       "Apply",
-                    //       style: TextStyle(
-                    //         color: Colors.white,
-                    //         fontSize: 14,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
-                  ))
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -218,10 +193,7 @@ class _CouponSheetState extends State<CouponSheet>
             ? Text(
                 "$couponMessage",
                 textAlign: TextAlign.left,
-                style: TextStyle(
-                  color: Colors.redAccent,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Colors.redAccent, fontSize: 14),
               )
             : Center(),
         _box(),
@@ -238,8 +210,6 @@ class _CouponSheetState extends State<CouponSheet>
   }
 
   Widget _box() {
-    return SizedBox(
-      height: 20,
-    );
+    return SizedBox(height: 20);
   }
 }

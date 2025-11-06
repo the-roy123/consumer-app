@@ -4,17 +4,17 @@ import 'package:dailymoo/src/presentation/features/vacation/controller/vacation.
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 class Calender extends StatelessWidget {
   final VacationController controller;
-  // final RoundedLoadingButtonController okayController;
-  const Calender(
-      {Key? key, required this.controller,
-      //  required this.okayController
-       })
-      : super(key: key);
+  final RoundedLoadingButtonController okayController;
+  const Calender({
+    Key? key,
+    required this.controller,
+    required this.okayController,
+  }) : super(key: key);
 
   Future<Widget?> confirmDialog(BuildContext context) {
     final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
@@ -25,9 +25,7 @@ class Calender extends StatelessWidget {
       builder: (context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              10,
-            ),
+            borderRadius: BorderRadius.circular(10),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -36,10 +34,7 @@ class Calender extends StatelessWidget {
               Text(
                 "Are you sure you want to delete this vacation?",
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 16,
-                ),
+                style: TextStyle(color: Colors.grey, fontSize: 16),
               ),
               10.heightBox,
               Row(
@@ -62,10 +57,7 @@ class Calender extends StatelessWidget {
                     },
                     child: Text(
                       "Cancel",
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 16,
-                      ),
+                      style: TextStyle(color: Colors.grey, fontSize: 16),
                     ),
                   ),
                   10.widthBox,
@@ -117,8 +109,8 @@ class Calender extends StatelessWidget {
                               : () async {
                                   _isLoading.value = true;
                                   try {
-                                    final value =
-                                        await controller.deleteVacation();
+                                    final value = await controller
+                                        .deleteVacation();
                                     if (value) {
                                       Navigator.pop(context);
                                       Navigator.pop(context, {
@@ -137,7 +129,8 @@ class Calender extends StatelessWidget {
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
                                     valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white),
+                                      Colors.white,
+                                    ),
                                   ),
                                 )
                               : Text(
@@ -150,9 +143,9 @@ class Calender extends StatelessWidget {
                         ),
                       );
                     },
-                  )
+                  ),
                 ],
-              )
+              ),
             ],
           ),
         );
@@ -237,15 +230,8 @@ class Calender extends StatelessWidget {
                     Navigator.of(context).pop();
                   },
                   child: Padding(
-                    padding: EdgeInsets.all(
-                      20,
-                    ),
-                    child: Text(
-                      "Reset",
-                      style: TextStyle(
-                        fontSize: 18,
-                      ),
-                    ),
+                    padding: EdgeInsets.all(20),
+                    child: Text("Reset", style: TextStyle(fontSize: 18)),
                   ),
                 ),
                 Spacer(),
@@ -254,15 +240,8 @@ class Calender extends StatelessWidget {
                     Navigator.of(context).pop();
                   },
                   child: Padding(
-                    padding: EdgeInsets.all(
-                      20,
-                    ),
-                    child: Text(
-                      "Okay",
-                      style: TextStyle(
-                        fontSize: 18,
-                      ),
-                    ),
+                    padding: EdgeInsets.all(20),
+                    child: Text("Okay", style: TextStyle(fontSize: 18)),
                   ),
                 ),
               ],
@@ -283,8 +262,8 @@ class Calender extends StatelessWidget {
                 initialDateTime: isStart ? s : controller.startDate,
                 minimumDate: isStart
                     ? ((controller.startDate.isAfter(s))
-                        ? s
-                        : controller.startDate)
+                          ? s
+                          : controller.startDate)
                     : controller.startDate,
               ),
             ),
@@ -326,7 +305,8 @@ class Calender extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: (controller.vacationto !=
+                                text:
+                                    (controller.vacationto !=
                                         controller.vacationfrom)
                                     ? " till "
                                     : " - ",
@@ -361,12 +341,9 @@ class Calender extends StatelessWidget {
                           },
                           child: Text(
                             "Delete Vacation",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 12),
                           ),
-                        )
+                        ),
                       ],
                     ),
                     20.heightBox,
@@ -386,10 +363,7 @@ class Calender extends StatelessWidget {
                     fit: FlexFit.tight,
                     child: Text(
                       "Start Date ",
-                      style: TextStyle(
-                        color: AppColor.darkText,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: AppColor.darkText, fontSize: 13),
                     ),
                   ),
                   Flexible(
@@ -438,10 +412,7 @@ class Calender extends StatelessWidget {
                     fit: FlexFit.tight,
                     child: Text(
                       "End Date ",
-                      style: TextStyle(
-                        color: AppColor.darkText,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: AppColor.darkText, fontSize: 13),
                     ),
                   ),
                   Flexible(
@@ -466,7 +437,7 @@ class Calender extends StatelessWidget {
                           ),
                           // onPressed: () => _selectDate(context, false),
                           onPressed: controller.vacationfrom.year != 0
-                              ? null 
+                              ? null
                               : () => _selectDate(context, false),
                         ),
                       ],
@@ -480,12 +451,9 @@ class Calender extends StatelessWidget {
           AutoSizeText(
             "Select same date in start and stop if you want vacation for one day.",
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.grey,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: Colors.grey, fontSize: 14),
             maxLines: 2,
-          )
+          ),
         ],
       ),
     );

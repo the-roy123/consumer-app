@@ -12,7 +12,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import 'widgets/header.dart';
@@ -56,8 +56,8 @@ class NewCheckoutScreen extends StatefulWidget {
 class _NewCheckoutScreenState extends State<NewCheckoutScreen>
     with TickerProviderStateMixin {
   late AnimationController _controller;
-  // RoundedLoadingButtonController _buttonController =
-  //     new RoundedLoadingButtonController();
+  RoundedLoadingButtonController _buttonController =
+      new RoundedLoadingButtonController();
 
   modifyDialog() {
     return showDialog(
@@ -66,9 +66,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
       builder: (context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              10,
-            ),
+            borderRadius: BorderRadius.circular(10),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -100,10 +98,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
               Text(
                 "Kindly modify the subscription.",
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Colors.grey, fontSize: 14),
               ),
               20.heightBox,
               ElevatedButton(
@@ -120,13 +115,10 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                 child: Center(
                   child: Text(
                     "Modify",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),
-              )
+              ),
             ],
           ),
         );
@@ -141,9 +133,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
       builder: (context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              10,
-            ),
+            borderRadius: BorderRadius.circular(10),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -173,15 +163,13 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
               Text(
                 "Kindly add a new address in the selected region",
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Colors.grey, fontSize: 14),
               ),
               20.heightBox,
               ElevatedButton(
                 onPressed: () {
-                  Navigator.of(context).pop();
+                  Get.off(() => GlobalNavBar(index: 3));
+                  // Navigator.of(context).popUntil((route) => route.isFirst);
                 },
                 style: ElevatedButton.styleFrom(
                   minimumSize: Size(80, 40),
@@ -193,13 +181,10 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                 child: Center(
                   child: Text(
                     "Okay",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),
-              )
+              ),
             ],
           ),
         );
@@ -213,25 +198,23 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
       context.read<NewCheckoutController>().initValue();
       context.read<NewCheckoutController>().getLocalProducts();
       context.read<NewCheckoutController>().getUserInfo(
-            pid: widget.product.id == null ? "" : widget.product.id!,
-            adid: widget.adid,
-            finalMap: widget.finalMap,
-            isModifying:
-                widget.isModifying == null ? false : widget.isModifying!,
-            subMap: widget.subMap,
-            cutoff: widget.cutoff,
-            notAvailableDialog: notAvailableDialog,
-            modifyDialog: modifyDialog,
-            product: widget.product,
-          );
+        pid: widget.product.id == null ? "" : widget.product.id!,
+        adid: widget.adid,
+        finalMap: widget.finalMap,
+        isModifying: widget.isModifying == null ? false : widget.isModifying!,
+        subMap: widget.subMap,
+        cutoff: widget.cutoff,
+        notAvailableDialog: notAvailableDialog,
+        modifyDialog: modifyDialog,
+        product: widget.product,
+      );
       context.read<NewCheckoutController>().calculateBalance(
-            finalMap: widget.finalMap,
-            isModifying:
-                widget.isModifying == null ? false : widget.isModifying!,
-            subMap: widget.subMap,
-            cutoff: widget.cutoff,
-            product: widget.product,
-          );
+        finalMap: widget.finalMap,
+        isModifying: widget.isModifying == null ? false : widget.isModifying!,
+        subMap: widget.subMap,
+        cutoff: widget.cutoff,
+        product: widget.product,
+      );
     });
     super.initState();
     _controller = AnimationController(vsync: this);
@@ -248,11 +231,14 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
     // if (widget.isModifying == null ? false : widget.isModifying!) {
     //   CleverTapPlugin.recordEvent("Product Modify Checkout", props);
     // } else {
-    AppEventHandler.sendEvent(eventName: AppEvents.CHECKOUT, eventValue: {
-      "pname": widget.product.pname,
-      "frequency": widget.subMap["frequency"],
-      "quantity": widget.subMap["quantity"],
-    });
+    AppEventHandler.sendEvent(
+      eventName: AppEvents.CHECKOUT,
+      eventValue: {
+        "pname": widget.product.pname,
+        "frequency": widget.subMap["frequency"],
+        "quantity": widget.subMap["quantity"],
+      },
+    );
     // }
   }
 
@@ -269,9 +255,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
       builder: (context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              10,
-            ),
+            borderRadius: BorderRadius.circular(10),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -296,8 +280,8 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                 message.contains("modify")
                     ? "Modified!"
                     : message.contains("done")
-                        ? "Done!"
-                        : message,
+                    ? "Done!"
+                    : message,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColor.darkText,
@@ -311,10 +295,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                   : Text(
                       "Your balance is $balance.",
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 18,
-                      ),
+                      style: TextStyle(color: Colors.grey, fontSize: 18),
                     ),
               20.heightBox,
               ElevatedButton(
@@ -335,13 +316,10 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                 child: Center(
                   child: Text(
                     "Okay",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 18),
                   ),
                 ),
-              )
+              ),
             ],
           ),
         );
@@ -359,9 +337,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
       builder: (context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              10,
-            ),
+            borderRadius: BorderRadius.circular(10),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -410,20 +386,14 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                     ),
                   ],
                   style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      color: Colors.black54,
-                      fontSize: 14,
-                    ),
+                    textStyle: TextStyle(color: Colors.black54, fontSize: 14),
                   ),
                 ),
                 textAlign: TextAlign.center,
               ),
               RichText(
                 text: TextSpan(
-                  style: TextStyle(
-                    color: Colors.black54,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: Colors.black54, fontSize: 14),
                   children: [
                     TextSpan(text: "Current Balance is "),
                     WidgetSpan(
@@ -457,25 +427,17 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        side: BorderSide(
-                          width: 1,
-                          color: Colors.grey,
-                        ),
+                        side: BorderSide(width: 1, color: Colors.grey),
                       ),
                       child: Center(
                         child: Text(
                           "Cancel",
-                          style: TextStyle(
-                            color: Colors.black54,
-                            fontSize: 16,
-                          ),
+                          style: TextStyle(color: Colors.black54, fontSize: 16),
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(
-                    width: 16,
-                  ),
+                  SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () async {
@@ -503,10 +465,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                       child: Center(
                         child: Text(
                           "Add",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
+                          style: TextStyle(color: Colors.white, fontSize: 16),
                         ),
                       ),
                     ),
@@ -526,16 +485,14 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
         int.parse(controller.walletBalance.order!) + controller.minBalance;
     int minBal =
         (int.parse(controller.walletBalance.order!) + controller.minBalance) -
-            int.parse(controller.walletBalance.balance!);
+        int.parse(controller.walletBalance.balance!);
     return showDialog(
       barrierDismissible: false,
       context: context,
       builder: (context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              10,
-            ),
+            borderRadius: BorderRadius.circular(10),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -563,9 +520,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                   fontSize: 16,
                 ),
               ),
-              SizedBox(
-                height: 8,
-              ),
+              SizedBox(height: 8),
               Text(
                 "You have existing subscription, kindly recharge!",
                 textAlign: TextAlign.center,
@@ -578,10 +533,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
               RichText(
                 text: TextSpan(
                   style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      color: Colors.black54,
-                      fontSize: 14,
-                    ),
+                    textStyle: TextStyle(color: Colors.black54, fontSize: 14),
                   ),
                   children: [
                     TextSpan(
@@ -609,10 +561,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
               RichText(
                 text: TextSpan(
                   style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      color: Colors.black54,
-                      fontSize: 14,
-                    ),
+                    textStyle: TextStyle(color: Colors.black54, fontSize: 14),
                   ),
                   children: [
                     TextSpan(text: "Current Balance is "),
@@ -626,9 +575,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                     ),
                     TextSpan(
                       text: "${controller.walletBalance.balance}, ",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.w500),
                     ),
                     TextSpan(text: "add "),
                     WidgetSpan(
@@ -641,9 +588,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                     ),
                     TextSpan(
                       text: "$minBal",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.w500),
                     ),
                     TextSpan(text: " more to subscribe this product"),
                   ],
@@ -656,9 +601,8 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                   await Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => AddMoneyScreen(
-                        wallet: controller.walletBalance,
-                      ),
+                      builder: (context) =>
+                          AddMoneyScreen(wallet: controller.walletBalance),
                     ),
                   ).then((v) async {
                     Navigator.of(context).pop();
@@ -675,13 +619,10 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                 child: Center(
                   child: Text(
                     "Okay",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),
-              )
+              ),
             ],
           ),
         );
@@ -720,8 +661,9 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                                     isModifying: widget.isModifying == null
                                         ? false
                                         : widget.isModifying!,
-                                    adid:
-                                        widget.adid == null ? "" : widget.adid!,
+                                    adid: widget.adid == null
+                                        ? ""
+                                        : widget.adid!,
                                     controller: controller,
                                     cutoff: widget.cutoff,
                                     finalMap: widget.finalMap,
@@ -770,7 +712,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                                             : widget.isModifying!,
                                         startFrom: widget.startFrom,
                                         weekQuantity: widget.weekQuantity,
-                                      )
+                                      ),
                                     ],
                                   ),
                                   10.heightBox,
@@ -788,7 +730,7 @@ class _NewCheckoutScreenState extends State<NewCheckoutScreen>
                                   product: widget.product,
                                   warnDialog: warnDialog,
                                   controller: controller,
-                                  // buttonController: _buttonController,
+                                  buttonController: _buttonController,
                                   isModifying: widget.isModifying == null
                                       ? false
                                       : widget.isModifying!,

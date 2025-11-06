@@ -4,6 +4,7 @@ import 'package:dailymoo/src/infrastructure/models/customer_profile.dart';
 import 'package:dailymoo/src/infrastructure/models/faq_model.dart';
 import 'package:dailymoo/src/presentation/features/address/ui/address_screen.dart';
 import 'package:dailymoo/src/presentation/features/help/ui/widegts/help_screen.dart';
+import 'package:dailymoo/src/presentation/features/profile-tab/addresses/views/address_page.dart';
 import 'package:dailymoo/src/presentation/features/profileoffer/ui/offers_screen.dart';
 import 'package:dailymoo/src/presentation/features/profilesettings/controller/profilesetting.dart';
 import 'package:dailymoo/src/presentation/features/recentsubscription/ui/recent_subscription.dart';
@@ -20,7 +21,7 @@ class FaqDetails extends StatelessWidget {
   final List<Content?> content;
 
   const FaqDetails({Key? key, required this.title, required this.content})
-      : super(key: key);
+    : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -34,12 +35,7 @@ class FaqDetails extends StatelessWidget {
           ),
         ),
         child: SafeArea(
-          child: ListView(
-            children: [
-              _titleText(context),
-              _body(),
-            ],
-          ),
+          child: ListView(children: [_titleText(context), _body()]),
         ),
       ),
     );
@@ -47,18 +43,12 @@ class FaqDetails extends StatelessWidget {
 
   Widget _titleText(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        top: 20,
-      ),
+      padding: EdgeInsets.only(left: 20, top: 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios,
-              color: AppColor.darkText,
-            ),
+            icon: Icon(Icons.arrow_back_ios, color: AppColor.darkText),
             onPressed: () => Navigator.pop(context),
           ),
           Text(
@@ -76,10 +66,7 @@ class FaqDetails extends StatelessWidget {
 
   Widget _body() {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 20,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       child: ListView.builder(
         physics: NeverScrollableScrollPhysics(),
         primary: false,
@@ -89,126 +76,123 @@ class FaqDetails extends StatelessWidget {
           String d =
               "\u2022 ${content[index]!.body?.replaceAll("\n", "\n\u2022 ") ?? null}";
           return Consumer<ProfileSettingController>(
-              builder: (context, profileController, child) {
-            CustomerProfile _profile = profileController.profile;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AutoSizeText(
-                  "${content[index]!.header}",
-                  style: TextStyle(
-                    color: Colors.black54,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+            builder: (context, profileController, child) {
+              CustomerProfile _profile = profileController.profile;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AutoSizeText(
+                    "${content[index]!.header}",
+                    style: TextStyle(
+                      color: Colors.black54,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                    textAlign: TextAlign.left,
                   ),
-                  textAlign: TextAlign.left,
-                ),
-                SizedBox(height: 10),
-                AutoSizeText(
-                  "$d",
-                  style: TextStyle(
-                    color: Colors.black54,
-                    fontSize: 14,
+                  SizedBox(height: 10),
+                  AutoSizeText(
+                    "$d",
+                    style: TextStyle(color: Colors.black54, fontSize: 14),
+                    textAlign: TextAlign.left,
                   ),
-                  textAlign: TextAlign.left,
-                ),
-                ("${content[index]!.path}".isEmpty ||
-                        content[index]!.path == null)
-                    ? SizedBox()
-                    : Padding(
-                        padding: EdgeInsets.symmetric(vertical: 10),
-                        child: ElevatedButton(
-                          onPressed: () {
-                            switch (content[index]!.path) {
-                              case '/currentsubscription':
-                                Get.to(() => GlobalNavBar(index: 2));
-                                break;
-                              case '/vacation':
-                                Get.to(
-                                  () => VacationScreen(
-                                    vacationfrom:
-                                        _profile.profile!.vacationfrom!,
-                                    vacationto: _profile.profile!.vacationto!,
-                                  ),
-                                );
-                                break;
-                              case '/recentorders':
-                                Get.to(() => RecentSubscription());
-                                break;
-                              case '/profile':
-                                Get.to(() => GlobalNavBar(index: 3));
-                                break;
-                              case '/offer':
-                                Get.to(() => OffersScreen(doj: ""));
-                                break;
-                              case '/recentorder':
-                                Get.to(() => RecentSubscription());
-                                break;
-                              case '/wallet':
-                                Get.to(
-                                  () => CFWalletScreen(
-                                    customerProfile: CustomerProfile(),
-                                  ),
-                                );
-                                break;
-                              case '/address':
-                                Get.to(() => AddressScreen());
-                                break;
-                              case '/referral':
-                                Get.to(
-                                  () => ReferralScreen(
-                                    referral: "",
-                                    isRegistered: false,
-                                    reftext: "",
-                                    refsend: "",
-                                    refterm: "",
-                                    username: "",
-                                    reflinktitle: "",
-                                    reflinkicon: "",
-                                    reflinkdesc: "",
-                                    redirecturl: "",
-                                    reficon: "",
-                                  ),
-                                );
-                                break;
-                              case '/help':
-                                Get.to(
-                                  () => HelpScreen(
-                                    username: "",
-                                    email: "",
-                                    cno: "",
-                                  ),
-                                );
-                                break;
-                              case '/productlist':
-                                Get.offAll(() => GlobalNavBar(index: 1));
-                                break;
-                              default:
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: Size(80, 40),
-                            backgroundColor: AppColor.primaryColor,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                  ("${content[index]!.path}".isEmpty ||
+                          content[index]!.path == null)
+                      ? SizedBox()
+                      : Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10),
+                          child: ElevatedButton(
+                            onPressed: () {
+                              switch (content[index]!.path) {
+                                case '/currentsubscription':
+                                  Get.to(() => GlobalNavBar(index: 2));
+                                  break;
+                                case '/vacation':
+                                  Get.to(
+                                    () => VacationScreen(
+                                      vacationfrom:
+                                          _profile.profile!.vacationfrom!,
+                                      vacationto: _profile.profile!.vacationto!,
+                                    ),
+                                  );
+                                  break;
+                                case '/recentorders':
+                                  Get.to(() => RecentSubscription());
+                                  break;
+                                case '/profile':
+                                  Get.to(() => GlobalNavBar(index: 3));
+                                  break;
+                                case '/offer':
+                                  Get.to(() => OffersScreen(doj: ""));
+                                  break;
+                                case '/recentorder':
+                                  Get.to(() => RecentSubscription());
+                                  break;
+                                case '/wallet':
+                                  Get.to(
+                                    () => CFWalletScreen(
+                                      customerProfile: CustomerProfile(),
+                                    ),
+                                  );
+                                  break;
+                                case '/address':
+                                  Get.to(() => AddressPage());
+                                  break;
+                                case '/referral':
+                                  Get.to(
+                                    () => ReferralScreen(
+                                      referral: "",
+                                      isRegistered: false,
+                                      reftext: "",
+                                      refsend: "",
+                                      refterm: "",
+                                      username: "",
+                                      reflinktitle: "",
+                                      reflinkicon: "",
+                                      reflinkdesc: "",
+                                      redirecturl: "",
+                                      reficon: "",
+                                    ),
+                                  );
+                                  break;
+                                case '/help':
+                                  Get.to(
+                                    () => HelpScreen(
+                                      username: "",
+                                      email: "",
+                                      cno: "",
+                                    ),
+                                  );
+                                  break;
+                                case '/productlist':
+                                  Get.offAll(() => GlobalNavBar(index: 1));
+                                  break;
+                                default:
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              minimumSize: Size(80, 40),
+                              backgroundColor: AppColor.primaryColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              "${content[index]!.button}",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
+                            child: Center(
+                              child: Text(
+                                "${content[index]!.button}",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
                           ),
-                        )),
-                SizedBox(
-                  width: 20,
-                ),
-              ],
-            );
-          });
+                        ),
+                  SizedBox(width: 20),
+                ],
+              );
+            },
+          );
         },
       ),
     );

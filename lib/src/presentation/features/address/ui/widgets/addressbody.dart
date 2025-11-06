@@ -13,20 +13,14 @@ import 'addaddress.dart';
 
 class AddressBody extends StatelessWidget {
   final AddressController controller;
-  const AddressBody({
-    Key? key,
-    required this.controller,
-  }) : super(key: key);
+  const AddressBody({Key? key, required this.controller}) : super(key: key);
 
   Future<String?> confirmDialog(BuildContext context, String adid) {
     return showDialog(
       barrierDismissible: false,
       context: context,
       builder: (context) {
-        return Confirmdialog(
-          adid: adid,
-          addressController: controller,
-        );
+        return Confirmdialog(adid: adid, addressController: controller);
       },
     );
   }
@@ -38,11 +32,7 @@ class AddressBody extends StatelessWidget {
         ListView(
           shrinkWrap: true,
           children: [
-            PageHeader(
-              shouldPop: true,
-              subHeader: 'my',
-              header: 'Addresses',
-            ),
+            PageHeader(shouldPop: true, subHeader: 'my', header: 'Addresses'),
             VxConditional(
               condition: controller.addressList.isEmpty,
               builder: (context) => Column(
@@ -53,9 +43,7 @@ class AddressBody extends StatelessWidget {
                     // height: double.infinity,
                     width: double.infinity,
                     child: Center(
-                      child: Lottie.asset(
-                        "assets/lottie/empty_bag.json",
-                      ),
+                      child: Lottie.asset("assets/lottie/empty_bag.json"),
                     ),
                   ),
                   Text(
@@ -82,9 +70,7 @@ class AddressBody extends StatelessWidget {
                         child: Card(
                           elevation: 4,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              10,
-                            ),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           shadowColor: Colors.black38,
                           child: ListTile(
@@ -95,16 +81,16 @@ class AddressBody extends StatelessWidget {
                                     size: 36,
                                   )
                                 : (address.label == "Work")
-                                    ? Icon(
-                                        Icons.work_outline,
-                                        color: AppColor.darkText,
-                                        size: 36,
-                                      )
-                                    : Icon(
-                                        Icons.location_on_outlined,
-                                        color: AppColor.darkText,
-                                        size: 36,
-                                      ),
+                                ? Icon(
+                                    Icons.work_outline,
+                                    color: AppColor.darkText,
+                                    size: 36,
+                                  )
+                                : Icon(
+                                    Icons.location_on_outlined,
+                                    color: AppColor.darkText,
+                                    size: 36,
+                                  ),
                             title: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -138,13 +124,16 @@ class AddressBody extends StatelessWidget {
                                       Flexible(
                                         child: DecoratedBox(
                                           decoration: BoxDecoration(
-                                              // color: const Color(0xFFE44D2E),
-                                              color: const Color(0xFFAB6465),
-                                              borderRadius:
-                                                  BorderRadius.circular(4)),
+                                            // color: const Color(0xFFE44D2E),
+                                            color: const Color(0xFFAB6465),
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
+                                          ),
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(
-                                                horizontal: 4.0),
+                                              horizontal: 4.0,
+                                            ),
                                             child: Text(
                                               'Not Serviceable',
                                               style: TextStyle(
@@ -155,7 +144,7 @@ class AddressBody extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                      )
+                                      ),
                                   ],
                                 ),
                               ],
@@ -163,17 +152,13 @@ class AddressBody extends StatelessWidget {
                             subtitle: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                SizedBox(
-                                  height: 5,
-                                ),
+                                SizedBox(height: 5),
                                 AutoSizeText(
                                   address.addr ?? "Not found",
                                   maxLines: 3,
                                   style: TextStyle(fontSize: 14),
                                 ),
-                                SizedBox(
-                                  height: 10,
-                                ),
+                                SizedBox(height: 10),
                                 Row(
                                   children: [
                                     Expanded(
@@ -183,12 +168,8 @@ class AddressBody extends StatelessWidget {
                                             isScrollControlled: true,
                                             shape: RoundedRectangleBorder(
                                               borderRadius: BorderRadius.only(
-                                                topLeft: Radius.circular(
-                                                  10,
-                                                ),
-                                                topRight: Radius.circular(
-                                                  10,
-                                                ),
+                                                topLeft: Radius.circular(10),
+                                                topRight: Radius.circular(10),
                                               ),
                                             ),
                                             context: context,
@@ -205,14 +186,16 @@ class AddressBody extends StatelessWidget {
                                           });
                                         },
                                         child: Container(
-                                          padding:
-                                              EdgeInsets.symmetric(vertical: 8),
+                                          padding: EdgeInsets.symmetric(
+                                            vertical: 8,
+                                          ),
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
                                             border: Border(
                                               right: BorderSide(
-                                                  color: Colors.grey,
-                                                  width: 0.5),
+                                                color: Colors.grey,
+                                                width: 0.5,
+                                              ),
                                             ),
                                           ),
                                           child: Text(
@@ -232,8 +215,9 @@ class AddressBody extends StatelessWidget {
                                           confirmDialog(context, address.id!);
                                         },
                                         child: Container(
-                                          padding:
-                                              EdgeInsets.symmetric(vertical: 8),
+                                          padding: EdgeInsets.symmetric(
+                                            vertical: 8,
+                                          ),
                                           alignment: Alignment.center,
                                           child: Text(
                                             "Delete",

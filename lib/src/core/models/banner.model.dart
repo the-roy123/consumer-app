@@ -26,25 +26,26 @@ class BannerModel {
       "top": null,
       "bottom": -5,
       "right": -9,
-      "left": null
+      "left": null,
     };
     if (!json.containsKey('position')) {
       json['position'] = defaultPosition;
     }
     return BannerModel(
-        id: json["id"],
-        name: json["name"],
-        link: json["link"].toString(),
-        title: json['title'],
-        description: json['description'],
-        target: json['target'],
-        position: {
-          "top": json['position']["top"],
-          "bottom": json['position']["bottom"],
-          "left": json['position']["left"],
-          "right": json['position']["right"]
-        },
-        type: json['type'],
-        icon: json['icon']);
+      id: json["id"],
+      name: json["name"],
+      link: json["link"].toString(),
+      title: json['title'],
+      description: json['description'],
+      target: json['target'],
+      position: {
+        "top": json['position']["top"],
+        "bottom": json['position']["bottom"],
+        "left": json['position']["left"],
+        "right": json['position']["right"],
+      },
+      type: json['type'],
+      icon: json['icon'],
+    );
   }
 }

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:clevertap_plugin/clevertap_plugin.dart';
 import 'package:dailymoo/src/core/app_constants.dart';
+import 'package:dailymoo/src/core/providers/banner.provider.dart';
+import 'package:dailymoo/src/core/providers/region.provider.dart';
 import 'package:dailymoo/src/presentation/features/auth/ui/auth_router.dart';
 import 'package:dailymoo/src/presentation/features/home/controller/home.dart';
 import 'package:dailymoo/src/presentation/features/home/ui/widgets/home_shimmer.dart';
@@ -31,6 +33,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen>
     with RouteAwareAnalytics, WidgetsBindingObserver {
   String _name = "";
+  late RegionProvider regionProvider;
+  late VoidCallback regionListener;
 
   @override
   void initState() {
@@ -41,15 +45,29 @@ class _HomeScreenState extends State<HomeScreen>
 
     CleverTapPlugin.setDebugLevel(3);
     CleverTapPlugin.createNotificationChannel(
-        "dailymoo", "Daily Moo", "Daily Moo", 3, true);
+      "dailymoo",
+      "Daily Moo",
+      "Daily Moo",
+      3,
+      true,
+    );
     CleverTapPlugin.initializeInbox();
     CleverTapPlugin.registerForPush(); //only for iOS
 
     // FirebaseMessaging.onMessageOpenedApp.listen((event) {});
+    regionProvider = context.read<RegionProvider>();
+    regionListener = () {
+      print("Region changed: ${regionProvider.currentRegionName}");
+      if (regionProvider.currentRegionName.isNotBlank) {
+        print('%%%%%%%Region name changed');
+        context.read<HomeController>().callProducts();
+      }
+    };
+    regionProvider.addListener(regionListener);
     Future.delayed(Duration.zero, () {
       context.read<HomeController>().initValue();
       context.read<HomeController>().callProducts();
-      context.read<HomeController>().getOffers();
+      // context.read<HomeController>().getOffers();
       // context.read<HomeController>().checkData();
     });
   }
@@ -57,17 +75,15 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      Future.delayed(
-        const Duration(milliseconds: 1000),
-        () {
-          activateCleverTapFlutterPluginHandlers();
-        },
-      );
+      Future.delayed(const Duration(milliseconds: 1000), () {
+        activateCleverTapFlutterPluginHandlers();
+      });
     }
   }
 
   @override
   void dispose() {
+    regionProvider.removeListener(regionListener);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -79,27 +95,31 @@ class _HomeScreenState extends State<HomeScreen>
 
   Future<void>? activateCleverTapFlutterPluginHandlers() {
     _clevertapPlugin = new CleverTapPlugin();
-    _clevertapPlugin
-        .setCleverTapPushAmpPayloadReceivedHandler(pushAmpPayloadReceived);
+    _clevertapPlugin.setCleverTapPushAmpPayloadReceivedHandler(
+      pushAmpPayloadReceived,
+    );
 
     // ignore: todo
     // TODO not getting called on clickig notification
 
     _clevertapPlugin.setCleverTapPushClickedPayloadReceivedHandler(
-        pushClickedPayloadReceived);
+      pushClickedPayloadReceived,
+    );
     _clevertapPlugin.setCleverTapInAppNotificationDismissedHandler(
-        inAppNotificationDismissed);
-    _clevertapPlugin
-        .setCleverTapProfileDidInitializeHandler(profileDidInitialize);
+      inAppNotificationDismissed,
+    );
+    _clevertapPlugin.setCleverTapProfileDidInitializeHandler(
+      profileDidInitialize,
+    );
     _clevertapPlugin.setCleverTapProfileSyncHandler(profileDidUpdate);
     _clevertapPlugin.setCleverTapInAppNotificationButtonClickedHandler(
-        inAppNotificationButtonClicked);
+      inAppNotificationButtonClicked,
+    );
     return null;
   }
 
   void pushClickedPayloadReceived(Map<String, dynamic> map) {
     try {
-      print("pushClickedPayloadReceived called");
       var route = map["route"] ?? "";
       var category = map["category"] ?? "";
       Get.to(() => AppNavigator(url: route, args: category));
@@ -108,34 +128,22 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  inAppNotificationDismissed(Map<String, dynamic> map) {
-    print("inAppNotificationDismissed called");
-    // AppNavigator(url: map["route"]);
-  }
+  inAppNotificationDismissed(Map<String, dynamic> map) {}
 
   inAppNotificationButtonClicked(Map<String, dynamic>? map) {
-    print("inAppNotificationButtonClicked called = ${map.toString()}");
     var route = map!["route"] == null ? "" : map["route"];
     var category = map["category"] ?? "";
     Get.to(() => AppNavigator(url: route, args: category));
   }
 
-  void inboxNotificationButtonClicked(Map<String, dynamic> map) {
-    print("inboxNotificationButtonClicked called = ${map.toString()}");
-  }
+  void inboxNotificationButtonClicked(Map<String, dynamic> map) {}
 
-  void profileDidInitialize() {
-    print("profileDidInitialize called");
-  }
+  void profileDidInitialize() {}
 
-  void profileDidUpdate(Map<String, dynamic>? map) {
-    print("profileDidUpdate called");
-  }
+  void profileDidUpdate(Map<String, dynamic>? map) {}
 
   void pushAmpPayloadReceived(Map<String, dynamic> map) {
-    print("pushAmpPayloadReceived called");
-    var data = jsonEncode(map);
-    print("Push Amp Payload = " + data.toString());
+    // var data = jsonEncode(map);
     // CleverTapPlugin.createNotification(data);
   }
 
@@ -144,10 +152,7 @@ class _HomeScreenState extends State<HomeScreen>
       context,
       MaterialPageRoute(
         builder: (context) => KeyboardVisibilityProvider(
-          child: AuthRouter(
-            path: '/profile',
-            args: "",
-          ),
+          child: AuthRouter(path: '/profile', args: ""),
         ),
       ),
     ).then((value) {
@@ -159,6 +164,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    BannerProvider bannerProvider = context.read<BannerProvider>();
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
@@ -188,54 +194,53 @@ class _HomeScreenState extends State<HomeScreen>
                           ),
                         ),
                         SliverList(
-                          delegate: SliverChildListDelegate(
-                            [
-                              VxConditional(
-                                condition: controller.offers.offers!.isEmpty,
-                                fallback: (context) {
-                                  return ImageCarousel(controller: controller);
-                                },
-                                builder: (context) {
-                                  return Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                    ),
-                                    child: Shimmer.fromColors(
-                                      direction: ShimmerDirection.ltr,
-                                      baseColor: Colors.grey.shade100,
-                                      highlightColor: Colors.grey.shade200,
-                                      child: AspectRatio(
-                                        aspectRatio: 2060 / 868,
-                                        child: Container(
-                                          height: 300,
-                                          width: 600,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.all(
-                                              Radius.circular(10),
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.grey.shade200,
-                                                //spreadRadius: ScreenUtil().setWidth(2),
-                                                blurRadius: 6,
-                                                offset: Offset(0,
-                                                    6), // changes position of shadow
-                                              ),
-                                            ],
+                          delegate: SliverChildListDelegate([
+                            VxConditional(
+                              condition: bannerProvider.currentBanners.isEmpty,
+                              fallback: (context) {
+                                return ImageCarousel(controller: controller);
+                              },
+                              builder: (context) {
+                                return Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 12),
+                                  child: Shimmer.fromColors(
+                                    direction: ShimmerDirection.ltr,
+                                    baseColor: Colors.grey.shade100,
+                                    highlightColor: Colors.grey.shade200,
+                                    child: AspectRatio(
+                                      aspectRatio: 2060 / 868,
+                                      child: Container(
+                                        height: 300,
+                                        width: 600,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.all(
+                                            Radius.circular(10),
                                           ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.grey.shade200,
+                                              //spreadRadius: ScreenUtil().setWidth(2),
+                                              blurRadius: 6,
+                                              offset: Offset(
+                                                0,
+                                                6,
+                                              ), // changes position of shadow
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ),
-                                  );
-                                },
-                              ),
-                              WeeklySubscriptionButton(
-                                  loginModal: _loginModal,
-                                  controller: controller),
-                              NoSubScription(controller: controller),
-                            ],
-                          ),
+                                  ),
+                                );
+                              },
+                            ),
+                            WeeklySubscriptionButton(
+                              loginModal: _loginModal,
+                              controller: controller,
+                            ),
+                            NoSubScription(controller: controller),
+                          ]),
                         ),
                       ],
                     ),

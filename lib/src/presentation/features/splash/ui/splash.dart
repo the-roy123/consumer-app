@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/core/services/localnotification.dart';
 import 'package:dailymoo/src/core/services/pushnotification.dart';
@@ -21,16 +23,20 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
     Future.delayed(Duration.zero, () async {
-      LocalNotificationService().requestPermission();
-      LocalNotificationService().setNotifications();
-      PushNotificationService().init();
-      // FirebaseMessaging.onMessage.listen((event) {
-      //   PushNotificationService().onForeGroundMessage(event.data);
-      // });
+      if (Platform.isAndroid) {
+        LocalNotificationService().requestPermission();
+        LocalNotificationService().setNotifications();
+        PushNotificationService().init();
+        if (Platform.isAndroid) {
+          FirebaseMessaging.onMessage.listen((event) {
+            PushNotificationService().onForeGroundMessage(event.data);
+          });
+        }
+      }
       context.read<SplashController>().getConfig(
-            optionalDialog: showOptionalUpdateDialog,
-            forceDialog: showCompulsoryUpdateDialog,
-          );
+        optionalDialog: showOptionalUpdateDialog,
+        forceDialog: showCompulsoryUpdateDialog,
+      );
       context.read<SplashController>().initValue();
       context.read<SplashController>().getProductData();
       context.read<SplashController>().setIsNewUser(context);
@@ -48,14 +54,16 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   showOptionalUpdateDialog() async {
-    await Get.dialog(DoNotAskAgainDialog(
-      "Dont Show Update",
-      "App Update Available",
-      "A newer version of the app is available\n",
-      "Update Now",
-      "Later",
-      _onUpdateNowClicked,
-    ));
+    await Get.dialog(
+      DoNotAskAgainDialog(
+        "Dont Show Update",
+        "App Update Available",
+        "A newer version of the app is available\n",
+        "Update Now",
+        "Later",
+        _onUpdateNowClicked,
+      ),
+    );
   }
 
   showCompulsoryUpdateDialog() async {
@@ -65,9 +73,7 @@ class _SplashScreenState extends State<SplashScreen> {
         content: Text("Please update the app to continue"),
         actions: <Widget>[
           CupertinoDialogAction(
-            child: Text(
-              "Update Now",
-            ),
+            child: Text("Update Now"),
             isDefaultAction: true,
             onPressed: _onUpdateNowClicked,
           ),
@@ -83,8 +89,9 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Center(
         child: Consumer<SplashController>(
           builder: (context, controller, child) => CircularProgressIndicator(
-            valueColor:
-                new AlwaysStoppedAnimation<Color>(AppColor.primaryColor),
+            valueColor: new AlwaysStoppedAnimation<Color>(
+              AppColor.primaryColor,
+            ),
           ),
         ),
       ),
