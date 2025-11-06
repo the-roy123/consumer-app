@@ -23,49 +23,57 @@ class AppGoogleMap extends StatefulWidget {
 
 class _AppGoogleMapState extends State<AppGoogleMap>
     with AutomaticKeepAliveClientMixin {
-  
   @override
   bool get wantKeepAlive => true;
-    
 
-    BitmapDescriptor? markerIcon;
+  BitmapDescriptor? markerIcon;
 
-    Future<void> _loadMarkerIcon() async {
-        markerIcon = await BitmapDescriptor.asset(
-        const ImageConfiguration(size: Size(32, 48)), // icon size
-          'assets/gps.png',
-        );
-        setState(() {});
-    }
+  Future<void> _loadMarkerIcon() async {
+    final icon = await BitmapDescriptor.asset(
+      const ImageConfiguration(size: Size(26, 38)), // Adjust marker size
+      'assets/gps.png',
+    );
+    setState(() {
+      markerIcon = icon;
+    });
+  }
 
-    @override
-    void initState() {
-        super.initState();
-        _loadMarkerIcon();
-    }
+  @override
+  void initState() {
+    super.initState();
+    _loadMarkerIcon();
+  }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
 
     return GoogleMap(
+      mapType: MapType.normal,
       initialCameraPosition: CameraPosition(
         target: widget.currentPosition,
         zoom: 16,
       ),
       myLocationEnabled: true,
       myLocationButtonEnabled: false,
+      zoomControlsEnabled: false,
       onMapCreated: widget.onMapCreated,
-      onCameraMove: (pos) { widget!.onMarkerDragEnd(pos.target);},
-      onCameraIdle: () {widget!.onMarkerDragEnd(widget.currentPosition);},
+
+      /// 👇 Correct callbacks
+      onCameraMove: (position) => widget.onCameraMove(position.target),
+      onCameraIdle: () => widget.onCameraIdle(widget.currentPosition),
+
+      /// 👇 Marker correctly tied to currentPosition
       markers: {
         Marker(
-          markerId: const MarkerId("pin"),
+          markerId: const MarkerId("selected_marker"),
           position: widget.currentPosition,
           draggable: true,
-          onDragEnd: widget?.onMarkerDragEnd,
-          icon: markerIcon ?? BitmapDescriptor.defaultMarker
-        )
+          onDragEnd: widget.onMarkerDragEnd,
+          icon:
+              markerIcon ??
+              BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+        ),
       },
     );
   }

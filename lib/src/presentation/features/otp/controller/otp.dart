@@ -1,3 +1,4 @@
+import 'package:dailymoo/src/core/services/Http.service.dart';
 import 'package:dailymoo/src/presentation/features/register/ui/register_screen.dart';
 import 'package:dailymoo/src/presentation/shared/appnavigator.dart';
 import 'package:dailymoo/src/presentation/shared/globalnav/ui/globalnav.dart';
@@ -41,10 +42,12 @@ class OtpController extends BaseController {
   }
 
   Future<void> getReferrealDetails() async {
-    _refcode =
-        await _sharedPreferencesService.getString(SpConstants.REFERAL_CODE);
-    _refname =
-        await _sharedPreferencesService.getString(SpConstants.REFERAL_NAME);
+    _refcode = await _sharedPreferencesService.getString(
+      SpConstants.REFERAL_CODE,
+    );
+    _refname = await _sharedPreferencesService.getString(
+      SpConstants.REFERAL_NAME,
+    );
     notifyListeners();
   }
 
@@ -70,12 +73,9 @@ class OtpController extends BaseController {
         attempt: attempt,
         countryCode: countryCode,
       );
-      _response.fold(
-        (error) => showToast(error.message),
-        (status) {
-          showToast("OTP sent");
-        },
-      );
+      _response.fold((error) => showToast(error.message), (status) {
+        showToast("OTP sent");
+      });
       setAppState(AppState.Idle);
       //closeLoading();
     } catch (e, stacktrace) {
@@ -96,8 +96,10 @@ class OtpController extends BaseController {
       } else {
         number = phone;
       }
-      Either<ApiError, String> _response =
-          await AuthImplementation().verifyOTP(phone: number, code: otp);
+      Either<ApiError, String> _response = await AuthImplementation().verifyOTP(
+        phone: number,
+        code: otp,
+      );
       _response.fold(
         (error) => showToast(error.message),
         (status) => result = status,
@@ -118,6 +120,7 @@ class OtpController extends BaseController {
     required String path,
     required dynamic args,
   }) async {
+    SharedPreferencesService pref = getIt<SharedPreferencesService>();
     try {
       setAppState(AppState.Busy);
       showLoading();
@@ -127,34 +130,44 @@ class OtpController extends BaseController {
       } else {
         number = phone;
       }
-      var response =
-          await AuthImplementation().prefCheck(phone: phone, context: context);
-      response.fold(
-        (error) => debugPrint(error.message),
-        (result) {
-          if (result) {
-            if (path.isEmpty) {
-              return Get.to(() => GlobalNavBar(index: 0));
-            } else {
-              return Get.to(
-                () => AppNavigator(
-                  url: path,
-                  args: args,
-                ),
-              );
-            }
-          } else {
-            return Get.to(
-              () => RegisterScreen(
-                path: path,
-                args: args,
-                refname: refname,
-                refcode: refcode,
-              ),
+
+      var response = await AuthImplementation().prefCheck(
+        phone: phone,
+        context: context,
+      );
+      response.fold((error) => debugPrint(error.message), (result) async {
+        if (result) {
+          Map<String, dynamic> permission = {"action": true};
+          try {
+            final http = HttpService();
+            permission = await http.getPermission();
+          } catch (_) {}
+          if (permission['active_region_id'] != null) {
+            await pref.setString(
+              SpConstants.ADDRESS,
+              permission['active_region_name'],
+            );
+            await pref.setString(
+              SpConstants.ADDRESS_ID,
+              permission['active_region_id'],
             );
           }
-        },
-      );
+          if (path.isEmpty) {
+            return Get.to(() => GlobalNavBar(index: 0));
+          } else {
+            return Get.to(() => AppNavigator(url: path, args: args));
+          }
+        } else {
+          return Get.to(
+            () => RegisterScreen(
+              path: path,
+              args: args,
+              refname: refname,
+              refcode: refcode,
+            ),
+          );
+        }
+      });
       setAppState(AppState.Idle);
       closeLoading();
     } catch (e, stacktrace) {
