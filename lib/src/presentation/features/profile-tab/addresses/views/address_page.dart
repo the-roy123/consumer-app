@@ -2,14 +2,19 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/core/models/address.model.dart';
 import 'package:dailymoo/src/core/services/Http.service.dart';
+import 'package:dailymoo/src/core/services/shared_preferences_service.dart';
 import 'package:dailymoo/src/core/styles.dart';
+import 'package:dailymoo/src/presentation/features/help/ui/widegts/help_screen.dart';
 import 'package:dailymoo/src/presentation/features/profile-tab/addresses/address_controller.dart';
 import 'package:dailymoo/src/presentation/features/profile-tab/addresses/views/address_form_page.dart';
 import 'package:dailymoo/src/presentation/shared/loader.dart';
 import 'package:dailymoo/src/presentation/shared/page_header.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import 'package:velocity_x/velocity_x.dart';
+
+import '../../../../../../core/di/injection.dart';
 
 class AddressPage extends StatefulWidget {
   const AddressPage({super.key});
@@ -23,11 +28,27 @@ class _AddressPageState extends State<AddressPage> {
   List<AddressModel> _addressList = [];
   bool _hasError = false;
   String _errorMsg = "";
+  bool _isAllowedToAdd = false;
 
   @override
   void initState() {
     super.initState();
+    checkPermission();
     getAddresses();
+  }
+
+  Future<void> checkPermission() async {
+    final http = HttpService();
+    try {
+      final permission = await http.getPermission();
+      if (permission['allowed_to_add_address'] != null) {
+        if (permission['allowed_to_add_address']) {
+          setState(() {
+            _isAllowedToAdd = true;
+          });
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> getAddresses() async {
@@ -64,7 +85,6 @@ class _AddressPageState extends State<AddressPage> {
         : label == 'Work'
         ? Icons.work_outline
         : Icons.location_on_outlined;
-    print("%%%%%%%%%%%%%%%%${address.isEditable}");
     return Container(
       margin: EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
@@ -271,32 +291,82 @@ class _AddressPageState extends State<AddressPage> {
         ),
         child: SizedBox(
           height: 52,
-          child: ElevatedButton(
-            onPressed: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      AddressFormPage(formAction: AddressFormAction.add),
+          child: _isAllowedToAdd
+              ? ElevatedButton(
+                  onPressed: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            AddressFormPage(formAction: AddressFormAction.add),
+                      ),
+                    );
+                    getAddresses();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColor.primaryColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: Text(
+                    '+ Add Address',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                )
+              : ElevatedButton(
+                  onPressed: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            AddressFormPage(formAction: AddressFormAction.add),
+                      ),
+                    );
+                    getAddresses();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColor.primaryColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      final SharedPreferencesService pref =
+                          getIt<SharedPreferencesService>();
+                      String cno =
+                          (await pref.getString(SpConstants.CONTACT_NUMBER)) ??
+                          '';
+                      Get.to(
+                        () => HelpScreen(username: "", email: "", cno: cno),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: Size(360, 60),
+                      backgroundColor: AppColor.primaryColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.all(6),
+                      child: Text(
+                        'Contact Customer Care',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
                 ),
-              );
-              getAddresses();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColor.primaryColor,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            child: Text(
-              '+ Add Address',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-          ),
         ),
       ),
     );
