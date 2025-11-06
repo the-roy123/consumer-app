@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:dailymoo/src/core/providers/address.provider.dart';
 import 'package:dailymoo/src/core/providers/banner.provider.dart';
 import 'package:dailymoo/src/core/services/pushnotification.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -12,7 +11,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/material.dart';
 import 'package:catcher_2/catcher_2.dart';
 import 'package:provider/provider.dart';
-import 'package:dailymoo/src/core/providers/app.provider.dart';
 import 'package:dailymoo/src/core/providers/region.provider.dart';
 import 'package:dailymoo/firebase_options.dart';
 import 'package:dailymoo/core/di/injection.dart';
@@ -62,7 +60,6 @@ void main() async {
     Catcher2(
       rootWidget: MultiProvider(
         providers: [
-          // ChangeNotifierProvider(create: (_) => AppProvider()..initApp()),
           ChangeNotifierProvider(create: (_) => RegionProvider()..initApp()),
           ChangeNotifierProxyProvider<RegionProvider, BannerProvider>(
             create: (_) => BannerProvider(),

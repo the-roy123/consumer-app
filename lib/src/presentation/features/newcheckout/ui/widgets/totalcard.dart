@@ -1,6 +1,7 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dough/dough.dart';
 import 'package:flutter/material.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 
 import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/infrastructure/models/product/localproduct.dart';
@@ -8,7 +9,7 @@ import 'package:dailymoo/src/presentation/features/newcheckout/controller/newche
 
 class TotalCard extends StatelessWidget {
   final String startFrom;
-  // final RoundedLoadingButtonController buttonController;
+  final RoundedLoadingButtonController buttonController;
   final NewCheckoutController controller;
   final bool isModifying;
   final Product product;
@@ -19,7 +20,7 @@ class TotalCard extends StatelessWidget {
   const TotalCard({
     Key? key,
     required this.startFrom,
-    // required this.buttonController,
+    required this.buttonController,
     required this.controller,
     required this.isModifying,
     required this.product,
@@ -45,15 +46,12 @@ class TotalCard extends StatelessWidget {
                 offset: Offset(0, -15),
                 blurRadius: 20,
                 color: Colors.grey.withOpacity(0.15),
-              )
+              ),
             ],
           ),
           child: SafeArea(
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 6,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -64,10 +62,7 @@ class TotalCard extends StatelessWidget {
                     children: [
                       Text(
                         'Delivery starts from',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.white,
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.white),
                       ),
                       Text(
                         "$startFrom",
@@ -80,57 +75,55 @@ class TotalCard extends StatelessWidget {
                     ],
                   ),
                   Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: 6,
-                    ),
+                    padding: EdgeInsets.symmetric(vertical: 6),
                     child: PressableDough(
-                      child: Text('Work')
-                      // RoundedLoadingButton(
-                      //   controller: buttonController,
-                      //   valueColor: AppColor.primaryColor,
-                      //   height: 45,
-                      //   onPressed: () async {
-                      //     var result =
-                      //         await controller.onSmallButtonPressed(product);
-                      //     if (result) {
-                      //       isModifying
-                      //           ? controller.modifySub(
-                      //               context: context,
-                      //               product: product,
-                      //               subMap: subMap,
-                      //               buttonController: buttonController,
-                      //               warnDialog: warnDialog,
-                      //               minOrderDialog: minOrderDialog,
-                      //               startFrom: startFrom,
-                      //               subDialog: subDialog,
-                      //             )
-                      //           : controller.placeSub(
-                      //               startFrom: startFrom,
-                      //               subMap: subMap,
-                      //               subDialog: subDialog,
-                      //               buttonController: buttonController,
-                      //               warnDialog: warnDialog,
-                      //               context: context,
-                      //               minOrderDialog: minOrderDialog,
-                      //               product: product,
-                      //             );
-                      //     } else {
-                      //       buttonController.reset();
-                      //     }
-                      //   },
-                      //   width: MediaQuery.of(context).size.width / 4,
-                      //   color: Colors.white,
-                      //   child: AutoSizeText(
-                      //     "CONFIRM",
-                      //     style: TextStyle(
-                      //       color: AppColor.darkText,
-                      //       fontSize: 14,
-                      //     ),
-                      //     maxLines: 1,
-                      //   ),
-                      // ),
+                      child: RoundedLoadingButton(
+                        controller: buttonController,
+                        valueColor: AppColor.primaryColor,
+                        height: 45,
+                        onPressed: () async {
+                          var result = await controller.onSmallButtonPressed(
+                            product,
+                          );
+                          if (result) {
+                            isModifying
+                                ? controller.modifySub(
+                                    context: context,
+                                    product: product,
+                                    subMap: subMap,
+                                    buttonController: buttonController,
+                                    warnDialog: warnDialog,
+                                    minOrderDialog: minOrderDialog,
+                                    startFrom: startFrom,
+                                    subDialog: subDialog,
+                                  )
+                                : controller.placeSub(
+                                    startFrom: startFrom,
+                                    subMap: subMap,
+                                    subDialog: subDialog,
+                                    buttonController: buttonController,
+                                    warnDialog: warnDialog,
+                                    context: context,
+                                    minOrderDialog: minOrderDialog,
+                                    product: product,
+                                  );
+                          } else {
+                            buttonController.reset();
+                          }
+                        },
+                        width: MediaQuery.of(context).size.width / 4,
+                        color: Colors.white,
+                        child: AutoSizeText(
+                          "CONFIRM",
+                          style: TextStyle(
+                            color: AppColor.darkText,
+                            fontSize: 14,
+                          ),
+                          maxLines: 1,
+                        ),
+                      ),
                     ),
-                  )
+                  ),
                 ],
               ),
             ),

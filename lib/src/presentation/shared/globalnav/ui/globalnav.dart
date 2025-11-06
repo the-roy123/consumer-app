@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/core/services/branch_service.dart';
@@ -24,9 +25,13 @@ class GlobalNavBar extends StatefulWidget {
   final int? cIndex;
   final String? catName;
 
-  const GlobalNavBar(
-      {Key? key, this.selectedLocation, this.index, this.cIndex, this.catName})
-      : super(key: key);
+  const GlobalNavBar({
+    Key? key,
+    this.selectedLocation,
+    this.index,
+    this.cIndex,
+    this.catName,
+  }) : super(key: key);
 
   @override
   _GlobalNavBarState createState() => _GlobalNavBarState();
@@ -94,31 +99,27 @@ class _GlobalNavBarState extends State<GlobalNavBar>
     super.initState();
     catName = widget.catName ?? "";
     WidgetsBinding.instance.addObserver(this);
-    FirebaseMessaging.onMessageOpenedApp.listen((event) {
-      print("pushdata ${event.data}");
-    });
+    if (Platform.isAndroid) {
+      FirebaseMessaging.onMessageOpenedApp.listen((event) {
+        print("pushdata ${event.data}");
+      });
+    }
     Future.delayed(Duration.zero, () {
       context.read<GlobalNavController>().updateInd(widget.cIndex ?? 0);
       context.read<GlobalNavController>().onTabSelected(widget.index ?? 0);
     });
-    Future.delayed(
-      const Duration(milliseconds: 200),
-      () {
-        BranchServices().initAppLink();
-      },
-    );
+    Future.delayed(const Duration(milliseconds: 200), () {
+      BranchServices().initAppLink();
+    });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      Future.delayed(
-        const Duration(milliseconds: 200),
-        () {
-          //BranchServices().initAppLink();
-          //activateCleverTapFlutterPluginHandlers();
-        },
-      );
+      Future.delayed(const Duration(milliseconds: 200), () {
+        //BranchServices().initAppLink();
+        //activateCleverTapFlutterPluginHandlers();
+      });
     }
   }
 
@@ -142,7 +143,7 @@ class _GlobalNavBarState extends State<GlobalNavBar>
     );
   }
 
-// ignore: missing_return
+  // ignore: missing_return
   Future<bool> onWillPop() async {
     DateTime now = DateTime.now();
     if (context.read<GlobalNavController>().selectedIndex == 0) {

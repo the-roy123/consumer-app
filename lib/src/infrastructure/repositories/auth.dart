@@ -360,14 +360,21 @@ class AuthImplementation implements AuthRepository {
     required BuildContext context,
   }) async {
     try {
-      FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+      String? fcmToken = 'no-token';
+      if (Platform.isAndroid) {
+        FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+        try {
+          fcmToken = await _firebaseMessaging.getToken();
+        } catch (_) {}
+        ;
+        fcmToken = fcmToken ?? 'no-token';
+      }
       Map _body;
       await _sharedPreferencesService.setBool(SpConstants.OLD_USER, true);
       await _sharedPreferencesService.setString(
         SpConstants.CONTACT_NUMBER,
         phone!,
       );
-      String? fcmToken = await _firebaseMessaging.getToken();
       Map<String, dynamic> device = await _deviceInfo();
       String imei = (Platform.isAndroid)
           ? device['androidId']

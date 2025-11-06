@@ -1,6 +1,6 @@
 import 'package:dailymoo/src/presentation/features/address/controller/address.dart';
 import 'package:flutter/material.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 import 'package:dailymoo/src/core/app_color.dart';
@@ -20,17 +20,13 @@ class Confirmdialog extends StatefulWidget {
 
 class _ConfirmdialogState extends State<Confirmdialog> {
   final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
-  // RoundedLoadingButtonController _okayController =
-  //     new RoundedLoadingButtonController();
+  RoundedLoadingButtonController _okayController =
+      new RoundedLoadingButtonController();
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      // shape: RoundedRectangleBorder(
-      //   borderRadius: BorderRadius.circular(
-      //     15,
-      //   ),
-      // ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -99,13 +95,13 @@ class _ConfirmdialogState extends State<Confirmdialog> {
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         elevation: 0,
-                        backgroundColor: Colors.red,
-                        // _okayController.currentState == ButtonState.error
-                        //     ? Colors.red
-                        //     : Colors.orangeAccent,
-                        // shape: RoundedRectangleBorder(
-                        //   borderRadius: BorderRadius.circular(30),
-                        // ),
+                        backgroundColor:
+                            _okayController.currentState == ButtonState.error
+                            ? Colors.red
+                            : Colors.orangeAccent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
                         disabledBackgroundColor: Colors.orangeAccent,
                         disabledForegroundColor: Colors.white,
                       ),
@@ -116,11 +112,11 @@ class _ConfirmdialogState extends State<Confirmdialog> {
                               var result = await widget.addressController
                                   ?.deleteAddress(adid: widget.adid);
                               if (result == "Deleted") {
-                                // _okayController.reset();
+                                _okayController.reset();
                                 _isLoading.value = false;
                                 Navigator.of(context).pop("Deleted");
                               } else {
-                                // _okayController.error();
+                                _okayController.error();
                                 _isLoading.value = false;
                               }
                             },

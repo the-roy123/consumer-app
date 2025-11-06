@@ -2,21 +2,20 @@ import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/infrastructure/models/customer_profile.dart';
 import 'package:dailymoo/src/presentation/features/profileediting/controller/profileedit.dart';
 import 'package:dailymoo/src/presentation/shared/globalnav/ui/globalnav.dart';
-
 import 'package:dailymoo/src/presentation/shared/page_header.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-// import 'package:rounded_loading_button/rounded_loading_button.dart';
+import 'package:rounded_loading_button/rounded_loading_button.dart';
 import 'package:velocity_x/velocity_x.dart';
 
 class EditingScreen extends StatefulWidget {
   final Profile customerProfile;
 
   const EditingScreen({Key? key, required this.customerProfile})
-      : super(key: key);
+    : super(key: key);
 
   @override
   _EditingScreenState createState() => _EditingScreenState();
@@ -32,8 +31,8 @@ class _EditingScreenState extends State<EditingScreen> {
   bool isImage = false;
   DateFormat dateFormat = new DateFormat('dd MMM yyyy');
   DateFormat sendFormat = new DateFormat('yyyy-MM-dd');
-  // RoundedLoadingButtonController _buttonController =
-  //     new RoundedLoadingButtonController();
+  RoundedLoadingButtonController _buttonController =
+      new RoundedLoadingButtonController();
   TextEditingController nameController = new TextEditingController();
   TextEditingController emailController = new TextEditingController();
   TextEditingController dobController = new TextEditingController();
@@ -45,9 +44,11 @@ class _EditingScreenState extends State<EditingScreen> {
   @override
   void initState() {
     super.initState();
-    selectedDate = DateTime.parse((widget.customerProfile.dob!.length == 10)
-        ? (widget.customerProfile.dob)!
-        : DateTime.now().toString());
+    selectedDate = DateTime.parse(
+      (widget.customerProfile.dob!.length == 10)
+          ? (widget.customerProfile.dob)!
+          : DateTime.now().toString(),
+    );
     dob = selectedDate;
     isImage = false;
     nameController.text = widget.customerProfile.name ?? "";
@@ -96,11 +97,7 @@ class _EditingScreenState extends State<EditingScreen> {
               children: <Widget>[
                 _upperRow(context),
                 ClipRRect(
-                  borderRadius: BorderRadius.all(
-                    Radius.circular(
-                      100,
-                    ),
-                  ),
+                  borderRadius: BorderRadius.all(Radius.circular(100)),
                   child: Container(
                     height: context.screenWidth / 3,
                     width: context.screenWidth / 3,
@@ -109,10 +106,7 @@ class _EditingScreenState extends State<EditingScreen> {
                         end: Alignment.bottomRight,
                         begin: Alignment.topLeft,
                         // stops: [0.1, 0.5, 0.7, 0.9],
-                        colors: [
-                          AppColor.primaryColor,
-                          AppColor.testColor,
-                        ],
+                        colors: [AppColor.primaryColor, AppColor.testColor],
                       ),
                     ),
                     child: SvgPicture.asset(
@@ -143,10 +137,7 @@ class _EditingScreenState extends State<EditingScreen> {
     String? Function(String?)? validator,
   }) {
     return Container(
-      margin: EdgeInsets.symmetric(
-        vertical: 10,
-        horizontal: 30,
-      ),
+      margin: EdgeInsets.symmetric(vertical: 10, horizontal: 30),
       child: TextFormField(
         onTap: () => onTap,
         onChanged: onChanged,
@@ -155,9 +146,7 @@ class _EditingScreenState extends State<EditingScreen> {
         decoration: InputDecoration(
           prefixIcon: Icon(icons),
           labelText: title,
-          labelStyle: TextStyle(
-            fontSize: 15,
-          ),
+          labelStyle: TextStyle(fontSize: 15),
         ),
       ),
     );
@@ -242,8 +231,9 @@ class _EditingScreenState extends State<EditingScreen> {
                         height: 24,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       )
                     : Text(
@@ -298,23 +288,24 @@ class _EditingScreenState extends State<EditingScreen> {
       padding: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
       child: Padding(
         padding: EdgeInsets.only(
-            // right: 15,
-            ),
+          // right: 15,
+        ),
         child: TextField(
           showCursor: false,
           readOnly: true,
           controller: dobController,
           onTap: () => _selectDate(context),
           decoration: InputDecoration(
-              labelText: "Date of birth",
-              // suffixIcon: Icon(
-              //   Icons.calendar_month,
-              //   color: AppColor.primaryColor,
-              // ),
-              prefixIcon: Icon(
-                Icons.calendar_month,
-                // color: AppColor.primaryColor,
-              )),
+            labelText: "Date of birth",
+            // suffixIcon: Icon(
+            //   Icons.calendar_month,
+            //   color: AppColor.primaryColor,
+            // ),
+            prefixIcon: Icon(
+              Icons.calendar_month,
+              // color: AppColor.primaryColor,
+            ),
+          ),
         ),
       ),
     );
@@ -376,15 +367,15 @@ class _EditingScreenState extends State<EditingScreen> {
       dob: sendFormat.format(selectedDate),
     );
     if (result) {
-      // _buttonController.reset();
+      _buttonController.reset();
       Get.offAll(() => GlobalNavBar(index: 3));
     } else {
       setState(() {
-        // _buttonController.error();
+        _buttonController.error();
       });
       Future.delayed(Duration(seconds: 1), () {
         setState(() {
-          // _buttonController.reset();
+          _buttonController.reset();
         });
       });
     }
@@ -450,24 +441,19 @@ class _EditingScreenState extends State<EditingScreen> {
                   InkWell(
                     onTap: () {
                       setState(() {
-                        selectedDate =
-                            DateTime.parse(widget.customerProfile.dob!);
-                        DateTime dateTime =
-                            DateTime.parse(widget.customerProfile.dob!);
+                        selectedDate = DateTime.parse(
+                          widget.customerProfile.dob!,
+                        );
+                        DateTime dateTime = DateTime.parse(
+                          widget.customerProfile.dob!,
+                        );
                         dobController.text = dateFormat.format(dateTime);
                       });
                       Navigator.of(context).pop();
                     },
                     child: Padding(
-                      padding: EdgeInsets.all(
-                        20,
-                      ),
-                      child: Text(
-                        "Reset",
-                        style: TextStyle(
-                          fontSize: 18,
-                        ),
-                      ),
+                      padding: EdgeInsets.all(20),
+                      child: Text("Reset", style: TextStyle(fontSize: 18)),
                     ),
                   ),
                   Spacer(),
@@ -476,15 +462,8 @@ class _EditingScreenState extends State<EditingScreen> {
                       Navigator.of(context).pop();
                     },
                     child: Padding(
-                      padding: EdgeInsets.all(
-                        20,
-                      ),
-                      child: Text(
-                        "Okay",
-                        style: TextStyle(
-                          fontSize: 18,
-                        ),
-                      ),
+                      padding: EdgeInsets.all(20),
+                      child: Text("Okay", style: TextStyle(fontSize: 18)),
                     ),
                   ),
                 ],

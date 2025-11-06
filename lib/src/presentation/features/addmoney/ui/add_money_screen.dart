@@ -10,6 +10,7 @@ import 'package:dailymoo/src/presentation/features/addmoney/controller/addmoney.
 import 'package:dailymoo/src/presentation/features/addmoney/ui/widgets/amount_chips.dart';
 import 'package:dailymoo/src/presentation/features/addmoney/ui/widgets/payment_gateway.dart';
 import 'package:dailymoo/src/presentation/features/address/ui/address_screen.dart';
+import 'package:dailymoo/src/presentation/features/profile-tab/addresses/views/address_page.dart';
 import 'package:dailymoo/src/presentation/features/wallet/ui/coupon_sheet.dart';
 import 'package:dailymoo/src/presentation/shared/dm_scaffold.dart';
 import 'package:dailymoo/src/presentation/shared/offers_carousel.dart';
@@ -409,7 +410,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                         );
                         _isLoading.value = false;
                         Future.delayed(Duration(seconds: 2), () {
-                          Get.to(AddressScreen());
+                          Get.to(AddressPage());
                         });
                       } else if (_serviceResult == 2) {
                         controller.showToast(
@@ -418,7 +419,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                         );
                         _isLoading.value = false;
                         Future.delayed(const Duration(seconds: 2), () {
-                          Get.to(AddressScreen());
+                          Get.to(AddressPage());
                         });
                       } else if (_serviceResult == 0) {
                         controller.showToast(
@@ -427,7 +428,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen>
                         );
                         _isLoading.value = false;
                         Future.delayed(const Duration(seconds: 2), () {
-                          Get.to(AddressScreen());
+                          Get.to(AddressPage());
                         });
                       } else {
                         if (((controller.wallet.activeGateway?.length ?? 0) >

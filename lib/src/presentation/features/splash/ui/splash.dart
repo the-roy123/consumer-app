@@ -27,9 +27,11 @@ class _SplashScreenState extends State<SplashScreen> {
         LocalNotificationService().requestPermission();
         LocalNotificationService().setNotifications();
         PushNotificationService().init();
-        FirebaseMessaging.onMessage.listen((event) {
-          PushNotificationService().onForeGroundMessage(event.data);
-        });
+        if (Platform.isAndroid) {
+          FirebaseMessaging.onMessage.listen((event) {
+            PushNotificationService().onForeGroundMessage(event.data);
+          });
+        }
       }
       context.read<SplashController>().getConfig(
         optionalDialog: showOptionalUpdateDialog,
