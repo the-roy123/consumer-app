@@ -1,24 +1,23 @@
 import 'dart:async';
-import 'package:dailymoo/src/core/models/address.model.dart';
-import 'package:dailymoo/src/core/services/toast_services.dart';
-import 'package:flutter/material.dart';
-import 'package:geocoding/geocoding.dart';
-import 'package:get/utils.dart';
-import 'package:provider/provider.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:location/location.dart' as loc;
-import 'package:shimmer/shimmer.dart';
 
 import 'package:dailymoo/core/di/injection.dart';
+import 'package:dailymoo/src/core/app_color.dart';
+import 'package:dailymoo/src/core/models/address.model.dart';
 import 'package:dailymoo/src/core/models/region_check.model.dart';
 import 'package:dailymoo/src/core/providers/region.provider.dart';
 import 'package:dailymoo/src/core/services/Http.service.dart';
 import 'package:dailymoo/src/core/services/shared_preferences_service.dart';
+import 'package:dailymoo/src/core/services/toast_services.dart';
 import 'package:dailymoo/src/presentation/features/profile-tab/addresses/address_controller.dart';
-import 'package:dailymoo/src/presentation/shared/loader.dart';
 import 'package:dailymoo/src/presentation/features/profile-tab/addresses/widgets/address_app_bar.dart';
 import 'package:dailymoo/src/presentation/features/profile-tab/addresses/widgets/google_map.dart';
-import 'package:dailymoo/src/core/app_color.dart';
+import 'package:dailymoo/src/presentation/shared/loader.dart';
+import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:location/location.dart' as loc;
+import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
 
 class AddressFormPage extends StatefulWidget {
   final AddressFormAction formAction;
@@ -248,18 +247,23 @@ class _AddressFormPageState extends State<AddressFormPage> {
   Future<void> _checkRegion(LatLng pos) async {
     try {
       setState(() => _regionMatched = false);
-      final regionProvider = context.read<RegionProvider>();
+      SharedPreferencesService pref = getIt<SharedPreferencesService>();
+      final region = (await pref.getString(SpConstants.ADDRESS) ?? '');
+      print('#####################lat= ${pos.latitude}');
+      print('#####################lat= ${pos.longitude}');
       final http = HttpService();
       final regionCheck = await http.checkRegionFromLatLng(
         pos.latitude,
         pos.longitude,
-        regionProvider.currentRegionName,
+        region.toString(),
       );
       setState(() {
         _regionCheckData = regionCheck;
         if (regionCheck.status == RegionCheckStatus.ok) _regionMatched = true;
       });
-    } catch (_) {}
+    } catch (e) {
+      print('%%%%%%%%%%%%%%%%%%%Error=${e}');
+    }
   }
 
   Future<void> _switchRegion(String regionName) async {

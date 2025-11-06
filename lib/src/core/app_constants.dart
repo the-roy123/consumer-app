@@ -1,7 +1,7 @@
 import 'dart:io';
 
 class AppConstants {
-  static const ENV = 'DEV';
+  static const ENV = 'PROD';
   static const APP_NAME = 'Daily Moo';
   static const IOS_CURRENT_VERSION = "4.9.8";
   static const IOS_CURRENT_VERSION_NUM = 498;
@@ -38,24 +38,25 @@ class AppConstants {
   static const DEFAULT_IMAGE =
       "https://assets.dailymoo.in/logo/dm-logo-50px.png";
 
-    static String getAppVersion() {
-        if (Platform.isAndroid) {
-            return ANDROID_CURRENT_VERSION;
-        }
-        if (Platform.isIOS) {
-            return IOS_CURRENT_VERSION;
-        }
-        return '';
+  static String getAppVersion() {
+    if (Platform.isAndroid) {
+      return ANDROID_CURRENT_VERSION;
     }
-    static int getAppVersionNum() {
-        if (Platform.isAndroid) {
-            return ANDROID_CURRENT_VERSION_NUM;
-        }
-        if (Platform.isIOS) {
-            return IOS_CURRENT_VERSION_NUM;
-        }
-        return 0;
+    if (Platform.isIOS) {
+      return IOS_CURRENT_VERSION;
     }
+    return '';
+  }
+
+  static int getAppVersionNum() {
+    if (Platform.isAndroid) {
+      return ANDROID_CURRENT_VERSION_NUM;
+    }
+    if (Platform.isIOS) {
+      return IOS_CURRENT_VERSION_NUM;
+    }
+    return 0;
+  }
 }
 
 enum AppState { Idle, Busy }

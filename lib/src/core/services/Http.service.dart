@@ -1,6 +1,6 @@
-import 'dart:convert';
 import 'dart:io';
 
+import 'package:dailymoo/core/di/injection.dart';
 import 'package:dailymoo/src/core/app_constants.dart';
 import 'package:dailymoo/src/core/models/address.model.dart';
 import 'package:dailymoo/src/core/models/address_list.model.dart';
@@ -8,7 +8,6 @@ import 'package:dailymoo/src/core/models/banner.model.dart';
 import 'package:dailymoo/src/core/models/region.model.dart';
 import 'package:dailymoo/src/core/models/region_check.model.dart';
 import 'package:dailymoo/src/core/services/shared_preferences_service.dart';
-import 'package:dailymoo/core/di/injection.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -177,7 +176,7 @@ final class HttpService {
     switch (AppConstants.ENV) {
       case 'PROD':
         return {
-          'apiUrl': 'https://api.dailymoo.in/app',
+          'apiUrl': 'https://api.dailymoo.in/app/v1.1',
           'assetUrl': 'https://asset.dailymoo.in',
         };
       default:
