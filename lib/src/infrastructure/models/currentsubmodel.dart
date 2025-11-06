@@ -7,9 +7,7 @@ String? currentSubscriptionModelToJson(CurrentSubscriptionModel data) =>
     json.encode(data.toJson());
 
 class CurrentSubscriptionModel {
-  CurrentSubscriptionModel({
-    this.subscription,
-  });
+  CurrentSubscriptionModel({this.subscription});
 
   List<Subscription?>? subscription;
 
@@ -18,14 +16,15 @@ class CurrentSubscriptionModel {
         subscription: json["subscription"] == null
             ? null
             : List<Subscription>.from(
-                json["subscription"].map((x) => Subscription.fromJson(x))),
+                json["subscription"].map((x) => Subscription.fromJson(x)),
+              ),
       );
 
   Map<String, dynamic> toJson() => {
-        "subscription": subscription == null
-            ? null
-            : List<dynamic>.from(subscription!.map((x) => x!.toJson())),
-      };
+    "subscription": subscription == null
+        ? null
+        : List<dynamic>.from(subscription!.map((x) => x!.toJson())),
+  };
 }
 
 class Subscription {
@@ -55,67 +54,61 @@ class Subscription {
   String? status;
   Date? date;
   List<SubscriptionProduct>? product;
-  List<Map<String?, String?>?>? address;
+  List<Map<String, dynamic>>? address;
 
   factory Subscription.fromJson(Map<String, dynamic> json) => Subscription(
-        id: json["id"] == null ? null : json["id"],
-        startdate: json["startdate"] == null
-            ? null
-            : DateTime.parse(json["startdate"]),
-        stopdate: json["stopdate"] == null ? null : json["stopdate"],
-        created:
-            json["created"] == null ? null : DateTime.parse(json["created"]),
-        updated: json["updated"] == null ? null : json["updated"],
-        adid: json["adid"] == null ? null : json["adid"],
-        start: json["start"] == null ? null : DateTime.parse(json["start"]),
-        qty: json["qty"] == null ? null : json["qty"],
-        status: json["status"] == null ? null : json["status"],
-        date: json["date"] == null ? null : Date.fromJson(json["date"]),
-        product: json["product"] == null
-            ? null
-            : List<SubscriptionProduct>.from(
-                json["product"].map((x) => SubscriptionProduct.fromJson(x))),
-        address: json["address"] == null
-            ? null
-            : List<Map<String, String>>.from(json["address"].map((x) =>
-                Map.from(x).map((k, v) =>
-                    MapEntry<String, String>(k, v == null ? null : v)))),
-      );
+    id: json["id"] == null ? null : json["id"],
+    startdate: json["startdate"] == null
+        ? null
+        : DateTime.parse(json["startdate"]),
+    stopdate: json["stopdate"] == null ? null : json["stopdate"],
+    created: json["created"] == null ? null : DateTime.parse(json["created"]),
+    updated: json["updated"] == null ? null : json["updated"],
+    adid: json["adid"] == null ? null : json["adid"],
+    start: json["start"] == null ? null : DateTime.parse(json["start"]),
+    qty: json["qty"] == null ? null : json["qty"],
+    status: json["status"] == null ? null : json["status"],
+    date: json["date"] == null ? null : Date.fromJson(json["date"]),
+    product: json["product"] == null
+        ? null
+        : List<SubscriptionProduct>.from(
+            json["product"].map((x) => SubscriptionProduct.fromJson(x)),
+          ),
+    address: json["address"] == null
+        ? null
+        : List<Map<String, dynamic>>.from(
+            json["address"].map((x) => Map<String, dynamic>.from(x)),
+          ),
+  );
 
   Map<String, dynamic> toJson() => {
-        "id": id == null ? null : id,
-        "startdate": startdate == null
-            ? null
-            : "${startdate?.year.toString().padLeft(4, '0')}-${startdate?.month.toString().padLeft(2, '0')}-${startdate?.day.toString().padLeft(2, '0')}",
-        "stopdate": stopdate == null ? null : stopdate,
-        "created": created == null
-            ? null
-            : "${created?.year.toString().padLeft(4, '0')}-${created?.month.toString().padLeft(2, '0')}-${created?.day.toString().padLeft(2, '0')}",
-        "updated": updated == null ? null : updated,
-        "adid": adid == null ? null : adid,
-        "start": start == null
-            ? null
-            : "${start?.year.toString().padLeft(4, '0')}-${start?.month.toString().padLeft(2, '0')}-${start?.day.toString().padLeft(2, '0')}",
-        "qty": qty == null ? null : qty,
-        "status": status == null ? null : status,
-        "date": date == null ? null : date!.toJson(),
-        "product": product == null
-            ? null
-            : List<dynamic>.from(product!.map((x) => x.toJson())),
-        "address": address == null
-            ? null
-            : List<dynamic>.from(address!.map((x) => Map.from(x!).map(
-                (k, v) => MapEntry<String, dynamic>(k, v == null ? null : v)))),
-      };
+    "id": id == null ? null : id,
+    "startdate": startdate == null
+        ? null
+        : "${startdate?.year.toString().padLeft(4, '0')}-${startdate?.month.toString().padLeft(2, '0')}-${startdate?.day.toString().padLeft(2, '0')}",
+    "stopdate": stopdate == null ? null : stopdate,
+    "created": created == null
+        ? null
+        : "${created?.year.toString().padLeft(4, '0')}-${created?.month.toString().padLeft(2, '0')}-${created?.day.toString().padLeft(2, '0')}",
+    "updated": updated == null ? null : updated,
+    "adid": adid == null ? null : adid,
+    "start": start == null
+        ? null
+        : "${start?.year.toString().padLeft(4, '0')}-${start?.month.toString().padLeft(2, '0')}-${start?.day.toString().padLeft(2, '0')}",
+    "qty": qty == null ? null : qty,
+    "status": status == null ? null : status,
+    "date": date == null ? null : date!.toJson(),
+    "product": product == null
+        ? null
+        : List<dynamic>.from(product!.map((x) => x.toJson())),
+    "address": address == null
+        ? null
+        : List<dynamic>.from(address!.map((x) => x)),
+  };
 }
 
 class Date {
-  Date({
-    this.startdate,
-    this.stopdate,
-    this.created,
-    this.updated,
-  });
+  Date({this.startdate, this.stopdate, this.created, this.updated});
 
   DateTime? startdate;
   String? stopdate;
@@ -123,25 +116,24 @@ class Date {
   String? updated;
 
   factory Date.fromJson(Map<String, dynamic> json) => Date(
-        startdate: json["startdate"] == null
-            ? null
-            : DateTime.parse(json["startdate"]),
-        stopdate: json["stopdate"] == null ? null : json["stopdate"],
-        created:
-            json["created"] == null ? null : DateTime.parse(json["created"]),
-        updated: json["updated"] == null ? null : json["updated"],
-      );
+    startdate: json["startdate"] == null
+        ? null
+        : DateTime.parse(json["startdate"]),
+    stopdate: json["stopdate"] == null ? null : json["stopdate"],
+    created: json["created"] == null ? null : DateTime.parse(json["created"]),
+    updated: json["updated"] == null ? null : json["updated"],
+  );
 
   Map<String, dynamic> toJson() => {
-        "startdate": startdate == null
-            ? null
-            : "${startdate?.year.toString().padLeft(4, '0')}-${startdate?.month.toString().padLeft(2, '0')}-${startdate?.day.toString().padLeft(2, '0')}",
-        "stopdate": stopdate == null ? null : stopdate,
-        "created": created == null
-            ? null
-            : "${created?.year.toString().padLeft(4, '0')}-${created?.month.toString().padLeft(2, '0')}-${created?.day.toString().padLeft(2, '0')}",
-        "updated": updated == null ? null : updated,
-      };
+    "startdate": startdate == null
+        ? null
+        : "${startdate?.year.toString().padLeft(4, '0')}-${startdate?.month.toString().padLeft(2, '0')}-${startdate?.day.toString().padLeft(2, '0')}",
+    "stopdate": stopdate == null ? null : stopdate,
+    "created": created == null
+        ? null
+        : "${created?.year.toString().padLeft(4, '0')}-${created?.month.toString().padLeft(2, '0')}-${created?.day.toString().padLeft(2, '0')}",
+    "updated": updated == null ? null : updated,
+  };
 }
 
 class SubscriptionProduct {
@@ -182,14 +174,13 @@ class SubscriptionProduct {
       );
 
   Map<String, dynamic> toJson() => {
-        "id": id == null ? null : id,
-        "sid": sid == null ? null : sid,
-        "pid": pid == null ? null : pid,
-        "quantity": quantity == null ? null : quantity,
-        "frequency": frequency == null ? null : frequency,
-        "product": product == null ? null : product,
-        "days": days == null ? null : List<dynamic>.from(days!.map((x) => x)),
-        "modify":
-            modify == null ? null : List<dynamic>.from(modify!.map((x) => x)),
-      };
+    "id": id == null ? null : id,
+    "sid": sid == null ? null : sid,
+    "pid": pid == null ? null : pid,
+    "quantity": quantity == null ? null : quantity,
+    "frequency": frequency == null ? null : frequency,
+    "product": product == null ? null : product,
+    "days": days == null ? null : List<dynamic>.from(days!.map((x) => x)),
+    "modify": modify == null ? null : List<dynamic>.from(modify!.map((x) => x)),
+  };
 }
