@@ -13,6 +13,7 @@ import 'package:dailymoo/src/presentation/features/profile-tab/addresses/widgets
 import 'package:dailymoo/src/presentation/features/profile-tab/addresses/widgets/google_map.dart';
 import 'package:dailymoo/src/presentation/shared/loader.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:location/location.dart' as loc;
@@ -70,6 +71,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
       houseCtrl.text.isNotEmpty &&
       postalCodeCtrl.text.isNotEmpty &&
       landmarkCtrl.text.isNotEmpty &&
+      RegExp(r'^[6-9]\d{9}$').hasMatch(phoneCtrl.text.trim()) &&
       _regionCheckData?.status == RegionCheckStatus.ok;
 
   @override
@@ -577,6 +579,8 @@ class _AddressFormPageState extends State<AddressFormPage> {
     FocusNode? nextFocus, [
     TextInputType t = TextInputType.text,
     ValueChanged<String>? onChanged,
+    int? maxLength,
+    List<TextInputFormatter>? formatters,
   ]) {
     return TextFormField(
       controller: ctrl,
@@ -585,8 +589,25 @@ class _AddressFormPageState extends State<AddressFormPage> {
       textInputAction: nextFocus == null
           ? TextInputAction.done
           : TextInputAction.next,
+      maxLength: maxLength,
+      buildCounter: maxLength == null
+          ? null
+          : (_, {required currentLength, maxLength, required isFocused}) =>
+                null,
+
+      inputFormatters:
+          formatters ??
+          (maxLength != null
+              ? [LengthLimitingTextInputFormatter(maxLength)]
+              : null),
       validator: (value) {
         if (value == null || value.trim().isEmpty) return "$hint is required";
+
+        if (hint == 'Phone number' &&
+            !RegExp(r'^[6-9]\d{9}$').hasMatch(value.trim())) {
+          return "Enter a valid 10-digit  mobile number";
+        }
+
         return null;
       },
       style: const TextStyle(
@@ -722,6 +743,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
                                     null,
                                     TextInputType.number,
                                     (_) => sheetSetState(() {}),
+                                    10,
                                   ),
                                   const SizedBox(height: 15),
                                   _addressTypeSelector(sheetSetState),
