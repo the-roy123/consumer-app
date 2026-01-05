@@ -1,7 +1,7 @@
 import 'dart:io';
 
 class AppConstants {
-  static const ENV = 'apidev';
+  static const ENV = 'PROD';
   static const APP_NAME = 'Daily Moo';
   static const IOS_CURRENT_VERSION = "5.0.0";
   static const IOS_CURRENT_VERSION_NUM = 500;
