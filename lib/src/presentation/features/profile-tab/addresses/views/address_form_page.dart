@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dailymoo/core/di/injection.dart';
 import 'package:dailymoo/src/core/app_color.dart';
@@ -276,7 +277,41 @@ class _AddressFormPageState extends State<AddressFormPage> {
     );
   }
 
+  Future<bool> _ensureLocationPermission() async {
+    final location = loc.Location();
+
+    bool serviceEnabled = await location.serviceEnabled();
+    if (!serviceEnabled) {
+      serviceEnabled = await location.requestService();
+      if (!serviceEnabled) return false;
+    }
+
+    var permission = await location.hasPermission();
+    if (permission == loc.PermissionStatus.denied) {
+      permission = await location.requestPermission();
+    }
+
+    if (permission == loc.PermissionStatus.denied ||
+        permission == loc.PermissionStatus.deniedForever) {
+      return false;
+    }
+
+    return true;
+  }
+
+  double? initLat;
+  double? initlng;
+
   Future<void> _initLocation({bool moveCamera = false}) async {
+    if (initLat != null && initlng != null && _locationReady) {
+      final pos = LatLng(initLat!, initlng!);
+
+      if (moveCamera) _moveToNewLocation(pos);
+      _onMarkerChange(pos);
+      setState(() => _locationReady = true);
+      return;
+    }
+
     loc.Location location = loc.Location();
     bool serviceEnabled = await location.serviceEnabled();
     if (!serviceEnabled) serviceEnabled = await location.requestService();
@@ -291,10 +326,16 @@ class _AddressFormPageState extends State<AddressFormPage> {
       setState(() => _locationReady = false);
       return;
     }
-
     if (permission == loc.PermissionStatus.granted) {
+      if (Platform.isIOS) {
+        await Future.delayed(const Duration(milliseconds: 300));
+      }
+
       final data = await location.getLocation();
+      initLat = data.latitude!;
+      initlng = data.longitude!;
       final pos = LatLng(data.latitude!, data.longitude!);
+
       if (moveCamera) _moveToNewLocation(pos);
       _onMarkerChange(pos);
       setState(() => _locationReady = true);
@@ -852,7 +893,20 @@ class _AddressFormPageState extends State<AddressFormPage> {
                             right: 0,
                             child: Center(
                               child: GestureDetector(
-                                onTap: () => _initLocation(moveCamera: true),
+                                onTap: () async {
+                                  final allowed =
+                                      await _ensureLocationPermission();
+                                  if (!allowed) return;
+                                  if (allowed) {
+                                    if (Platform.isIOS) {
+                                      await Future.delayed(
+                                        const Duration(milliseconds: 300),
+                                      );
+                                    }
+                                    await _initLocation(moveCamera: true);
+                                  }
+                                },
+                                // _initLocation(moveCamera: true),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,

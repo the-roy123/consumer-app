@@ -33,7 +33,6 @@ class _AddressAppBarState extends State<AddressAppBar> {
   Timer? _debounce;
 
   void _onTextChanged(String query) {
-    print('%%%%query=${query}');
     if (query.isEmpty) {
       _suggestions.clear();
       widget.onSuggestionsChanged(null);
@@ -48,10 +47,8 @@ class _AddressAppBarState extends State<AddressAppBar> {
           countries: ["in"],
         );
         if (!mounted) return;
-        print('%%%%Hiii');
 
         _suggestions = result.predictions;
-        print('%%%%_suggestions=${_suggestions}');
 
         widget.onSuggestionsChanged(_buildSuggestionDropdown());
       } catch (_) {}
@@ -83,7 +80,6 @@ class _AddressAppBarState extends State<AddressAppBar> {
             Divider(height: 1, color: Colors.grey.shade300),
         itemBuilder: (_, i) {
           final p = _suggestions[i];
-          print('%%%%After=${p.fullText}');
           return ListTile(
             leading: const Icon(Icons.location_on, color: Colors.red),
             title: Text(p.fullText),
