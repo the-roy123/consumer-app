@@ -21,8 +21,13 @@ import 'package:shimmer/shimmer.dart';
 
 class AddressFormPage extends StatefulWidget {
   final AddressFormAction formAction;
-  AddressModel? addressData;
-  AddressFormPage({super.key, required this.formAction, this.addressData});
+  final AddressModel? addressData;
+
+  const AddressFormPage({
+    super.key,
+    required this.formAction,
+    this.addressData,
+  });
 
   @override
   State<AddressFormPage> createState() => _AddressFormPageState();
@@ -30,7 +35,6 @@ class AddressFormPage extends StatefulWidget {
 
 class _AddressFormPageState extends State<AddressFormPage> {
   final _formKey = GlobalKey<FormState>();
-
   final ToastService _toastService = getIt<ToastService>();
 
   final houseCtrl = TextEditingController();
@@ -43,22 +47,23 @@ class _AddressFormPageState extends State<AddressFormPage> {
   final FocusNode houseFocus = FocusNode();
   final FocusNode postalFocus = FocusNode();
   final FocusNode landmarkFocus = FocusNode();
+  final FocusNode deliverToFocus = FocusNode();
   final FocusNode phoneFocus = FocusNode();
 
   bool _locationReady = false;
   bool _loadingAddress = false;
+  bool _regionMatched = false;
+  bool _personExpanded = false;
+
   String _formattedAddress = '';
   LatLng? _currentPos;
-  double mapHeightRatio = 0.45;
   Timer? _markerDebounce;
 
-  bool _regionMatched = false;
   RegionCheckModel? _regionCheckData;
   AddressTypes _addressType = AddressTypes.home;
 
   GoogleMapController? mapController;
   Widget? _suggestionsWidget;
-  bool _personExpanded = false;
 
   bool get _canSubmit =>
       _currentPos != null &&
@@ -70,6 +75,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
   @override
   void initState() {
     super.initState();
+
     if (widget.addressData != null) {
       _currentPos = LatLng(
         double.parse(widget.addressData!.latitude),
@@ -80,6 +86,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
       phoneCtrl.text = widget.addressData!.deliverCno;
       nameCtrl.text = widget.addressData!.deliverTo;
       postalCodeCtrl.text = widget.addressData!.pincode;
+
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _onMarkerChange(_currentPos!);
         setState(() => _locationReady = true);
@@ -93,625 +100,29 @@ class _AddressFormPageState extends State<AddressFormPage> {
   @override
   void dispose() {
     _markerDebounce?.cancel();
+
+    houseCtrl.dispose();
+    postalCodeCtrl.dispose();
+    landmarkCtrl.dispose();
+    nameCtrl.dispose();
+    phoneCtrl.dispose();
+    _searchCtrl.dispose();
+
+    _markerDebounce?.cancel();
     houseFocus.dispose();
     postalFocus.dispose();
     landmarkFocus.dispose();
     phoneFocus.dispose();
+    deliverToFocus.dispose();
+    super.dispose();
     super.dispose();
   }
 
   Future<void> _setDeliverTo() async {
-    final SharedPreferencesService sharedPref =
-        getIt<SharedPreferencesService>();
-    nameCtrl.text = (await sharedPref.getString(SpConstants.NAME)) ?? '';
-    phoneCtrl.text =
-        (await sharedPref.getString(SpConstants.CONTACT_NUMBER)) ?? '';
+    final pref = getIt<SharedPreferencesService>();
+    nameCtrl.text = (await pref.getString(SpConstants.NAME)) ?? '';
+    phoneCtrl.text = (await pref.getString(SpConstants.CONTACT_NUMBER)) ?? '';
   }
-
-  void _moveToNewLocation(LatLng pos) {
-    mapController?.animateCamera(CameraUpdate.newLatLngZoom(pos, 18));
-  }
-
-  Future<void> _onMarkerChange(LatLng pos) async {
-    _currentPos = pos;
-    _markerDebounce?.cancel();
-    setState(() {
-      _loadingAddress = true;
-      _regionCheckData = null;
-    });
-    _markerDebounce = Timer(const Duration(milliseconds: 600), () async {
-      List<Placemark> placemarks = await placemarkFromCoordinates(
-        pos.latitude,
-        pos.longitude,
-      );
-      Placemark place = placemarks.first;
-      postalCodeCtrl.text = place.postalCode ?? "";
-      await _checkRegion(pos);
-      setState(() {
-        _loadingAddress = false;
-        _currentPos = LatLng(pos.latitude, pos.longitude);
-        _formattedAddress =
-            "${place.locality}, ${place.administrativeArea}, ${place.postalCode}";
-      });
-    });
-  }
-
-  void showError(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(12),
-      ),
-    );
-  }
-
-  Future<void> addNewAddress() async {
-    if (_currentPos?.latitude == null || _currentPos?.longitude == null) {
-      String msg =
-          'We are not able to get your location. Please try again with marker.';
-      _toastService.showToast(message: msg, duration: 5);
-      return;
-    }
-
-    _toastService.showLoading();
-    String latitude = _currentPos!.latitude.toString();
-    String longitude = _currentPos!.longitude.toString();
-    String pincode = postalCodeCtrl.text;
-    String landmark = landmarkCtrl.text;
-    String houseNo = houseCtrl.text;
-    String deliverTo = nameCtrl.text;
-    String deliverCno = phoneCtrl.text;
-    String label = _addressType.label;
-    final regionProvider = context.read<RegionProvider>();
-    String region = regionProvider.currentRegionName;
-
-    AddressModel addr = AddressModel(
-      houseNo: houseNo,
-      latitude: latitude,
-      longitude: longitude,
-      landmark: landmark,
-      deliverTo: deliverTo,
-      deliverCno: deliverCno,
-      label: label,
-      pincode: pincode,
-      region: region,
-    );
-    final http = HttpService();
-    try {
-      await http.addNewAddress(addr);
-      String msg = 'Address added successfully.';
-      _toastService.showToast(message: msg, duration: 5);
-
-      _toastService.closeAllLoading();
-      Navigator.pop(context, true);
-    } catch (e) {
-      print('%%%%%%%%%%error=${e}');
-
-      String msg = 'Something went wrong.';
-      _toastService.showToast(message: msg, duration: 5);
-
-      _toastService.closeAllLoading();
-    }
-  }
-
-  Future<void> editAddress() async {
-    if (_currentPos?.latitude == null || _currentPos?.longitude == null) {
-      String msg =
-          'We are not able to get your location. Please try again with marker.';
-      _toastService.showToast(message: msg, duration: 5);
-      return;
-    }
-
-    _toastService.showLoading();
-    String latitude = _currentPos!.latitude.toString();
-    String longitude = _currentPos!.longitude.toString();
-    String pincode = postalCodeCtrl.text;
-    String landmark = landmarkCtrl.text;
-    String houseNo = houseCtrl.text;
-    String deliverTo = nameCtrl.text;
-    String deliverCno = phoneCtrl.text;
-    String label = _addressType.label;
-    final regionProvider = context.read<RegionProvider>();
-    String region = regionProvider.currentRegionName;
-
-    AddressModel addr = AddressModel(
-      id: widget!.addressData!.id,
-      houseNo: houseNo,
-      latitude: latitude,
-      longitude: longitude,
-      landmark: landmark,
-      deliverTo: deliverTo,
-      deliverCno: deliverCno,
-      label: label,
-      pincode: pincode,
-      region: region,
-    );
-    final http = HttpService();
-    try {
-      await http.editAddress(addr);
-      String msg = 'Address saved successfully.';
-      _toastService.showToast(message: msg, duration: 5);
-
-      _toastService.closeAllLoading();
-      Navigator.pop(context, true);
-    } catch (e) {
-      String msg = 'Something went wrong.';
-      _toastService.showToast(message: msg, duration: 5);
-
-      _toastService.closeAllLoading();
-    }
-  }
-
-  Future<void> _checkRegion(LatLng pos) async {
-    try {
-      setState(() => _regionMatched = false);
-      SharedPreferencesService pref = getIt<SharedPreferencesService>();
-      final region = (await pref.getString(SpConstants.ADDRESS) ?? '');
-      print('#####################lat= ${pos.latitude}');
-      print('#####################lat= ${pos.longitude}');
-      final http = HttpService();
-      final regionCheck = await http.checkRegionFromLatLng(
-        pos.latitude,
-        pos.longitude,
-        region.toString(),
-      );
-      setState(() {
-        _regionCheckData = regionCheck;
-        if (regionCheck.status == RegionCheckStatus.ok) _regionMatched = true;
-      });
-    } catch (e) {
-      print('%%%%%%%%%%%%%%%%%%%Error=${e}');
-    }
-  }
-
-  Future<void> _switchRegion(String regionName) async {
-    final regionProvider = context.read<RegionProvider>();
-    regionProvider.setRegionName(regionName);
-    await _onMarkerChange(_currentPos!);
-    setState(() => _regionMatched = true);
-  }
-
-  Future<void> _initLocation({bool moveCamera = false}) async {
-    loc.Location location = loc.Location();
-    bool serviceEnabled = await location.serviceEnabled();
-    if (!serviceEnabled) serviceEnabled = await location.requestService();
-    if (!serviceEnabled) return;
-
-    loc.PermissionStatus permission = await location.hasPermission();
-
-    if (permission == loc.PermissionStatus.denied) {
-      permission = await location.requestPermission();
-    }
-    if (permission == loc.PermissionStatus.deniedForever) {
-      setState(() => _locationReady = false);
-      return;
-    }
-
-    if (permission == loc.PermissionStatus.granted) {
-      final data = await location.getLocation();
-      final pos = LatLng(data.latitude!, data.longitude!);
-      if (moveCamera) _moveToNewLocation(pos);
-      _onMarkerChange(pos);
-      setState(() => _locationReady = true);
-    }
-  }
-
-  Widget _input(
-    String hint,
-    TextEditingController ctrl,
-    FocusNode focusNode,
-    FocusNode? nextFocus, [
-    TextInputType t = TextInputType.text,
-  ]) {
-    return TextFormField(
-      controller: ctrl,
-      focusNode: focusNode,
-      keyboardType: t,
-      textInputAction: nextFocus == null
-          ? TextInputAction.done
-          : TextInputAction.next,
-      validator: (value) {
-        if (value == null || value.trim().isEmpty) return "$hint is required";
-        return null;
-      },
-      style: const TextStyle(
-        fontSize: 14, // 👈 reduce input text size
-      ),
-      decoration: InputDecoration(
-        labelText: hint,
-        labelStyle: const TextStyle(
-          fontSize: 13, // 👈 reduce label size
-        ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 10, // 👈 reduce height
-          horizontal: 12,
-        ),
-      ),
-      onFieldSubmitted: (_) {
-        if (nextFocus != null) {
-          FocusScope.of(context).requestFocus(nextFocus);
-        } else {
-          FocusScope.of(context).unfocus();
-        }
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    return Scaffold(
-      backgroundColor: Colors.white,
-      resizeToAvoidBottomInset: true,
-      appBar: AddressAppBar(
-        searchController: _searchCtrl,
-        onPlaceSelected: (lat, lng, desc) async {
-          final newPos = LatLng(lat, lng);
-          await _onMarkerChange(
-            newPos,
-          ); // wait till _currentPos & address update
-          await mapController?.animateCamera(
-            CameraUpdate.newLatLngZoom(newPos, 18),
-          );
-          _suggestionsWidget = null;
-          setState(() {
-            _currentPos = newPos; // ensure map + marker rebuild
-          });
-        },
-        onBack: () => Navigator.pop(context),
-        onSuggestionsChanged: (w) => setState(() => _suggestionsWidget = w),
-      ),
-
-      body: !_locationReady
-          ? Loader()
-          : Stack(
-              children: [
-                Column(
-                  children: [
-                    SizedBox(
-                      height: screenHeight * mapHeightRatio,
-                      child: Stack(
-                        children: [
-                          AppGoogleMap(
-                            currentPosition: _currentPos!,
-                            onMapCreated: (c) => mapController = c,
-                            onMarkerDragEnd: _onMarkerChange,
-                            onCameraMove: (pos) {
-                              _currentPos = pos;
-                              // _searchCtrl.clear();
-                              setState(() {});
-                            },
-                            onCameraIdle: (pos) {
-                              // _searchCtrl.clear();
-                              _onMarkerChange(_currentPos!);
-                            },
-                          ),
-
-                          Positioned(
-                            bottom: 16,
-                            left: 0,
-                            right: 0,
-                            child: Center(
-                              child: GestureDetector(
-                                onTap: () => _initLocation(moveCamera: true),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.green.withValues(alpha: 0.85),
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.12,
-                                        ),
-                                        blurRadius: 6,
-                                        offset: Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  child: const Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.my_location,
-                                        size: 18,
-                                        color: Colors.white,
-                                      ),
-                                      SizedBox(width: 6),
-                                      Text(
-                                        "Current Location",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onPanUpdate: (d) {
-                        setState(() {
-                          mapHeightRatio += d.delta.dy / screenHeight;
-                          mapHeightRatio = mapHeightRatio.clamp(0.25, 0.70);
-                        });
-                      },
-                      child: Container(
-                        height: 24,
-                        alignment: Alignment.center,
-                        child: Container(
-                          width: 45,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade400,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    Expanded(
-                      child: Form(
-                        key: _formKey,
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            children: [
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  "Your delivery location",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: AppColor.darkText,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 15),
-                              _locationInfoBox(),
-
-                              if (_regionMatched) ...[
-                                const SizedBox(height: 15),
-                                _loadingAddress
-                                    ? _shimmerField()
-                                    : _input(
-                                        "House/Flat/Block No.",
-                                        houseCtrl,
-                                        houseFocus,
-                                        postalFocus,
-                                      ),
-                                const SizedBox(height: 15),
-                                _loadingAddress
-                                    ? _shimmerField()
-                                    : _input(
-                                        "Postal code.",
-                                        postalCodeCtrl,
-                                        postalFocus,
-                                        landmarkFocus,
-                                        TextInputType.number,
-                                      ),
-                                const SizedBox(height: 15),
-                                _loadingAddress
-                                    ? _shimmerField()
-                                    : _input(
-                                        "Landmark.",
-                                        landmarkCtrl,
-                                        landmarkFocus,
-                                        phoneFocus,
-                                      ),
-                                const SizedBox(height: 15),
-                                _deliverToPersonBox(),
-                                const SizedBox(height: 15),
-                                _addressTypeSelector(),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                if (_suggestionsWidget != null)
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: _suggestionsWidget!,
-                  ),
-              ],
-            ),
-
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 25),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 8,
-              offset: Offset(0, -2),
-            ),
-          ],
-          border: Border(
-            top: BorderSide(color: Colors.grey.shade300, width: 1),
-          ),
-        ),
-        child: SizedBox(
-          height: 52,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _canSubmit
-                  ? AppColor.primaryColor
-                  : Colors.grey.shade300,
-              elevation: _canSubmit ? 2 : 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            onPressed: () async {
-              FocusScope.of(context).unfocus();
-              if (!_formKey.currentState!.validate()) {
-                await Future.delayed(const Duration(milliseconds: 100));
-                Scrollable.ensureVisible(
-                  _formKey.currentContext!,
-                  duration: Duration(milliseconds: 300),
-                );
-                return;
-              }
-              (widget.formAction == AddressFormAction.add)
-                  ? addNewAddress()
-                  : editAddress();
-            },
-            child: Text(
-              (widget.formAction == AddressFormAction.add) ? "Save" : "Save",
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: _canSubmit ? Colors.white : Colors.grey.shade600,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _locationInfoBox() {
-    final regionProvider = context.read<RegionProvider>();
-    Color? getStatusColor() {
-      if (_regionCheckData?.status == RegionCheckStatus.mismatch)
-        return Colors.orange;
-      if (_regionCheckData?.status == RegionCheckStatus.notFound)
-        return Colors.red;
-      return null;
-    }
-
-    return Container(
-      padding: EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Image.asset("assets/gps.png", width: 20, height: 28),
-              SizedBox(width: 10),
-              Expanded(
-                child: _loadingAddress
-                    ? Shimmer.fromColors(
-                        baseColor: Colors.grey.shade300,
-                        highlightColor: Colors.grey.shade100,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              height: 14,
-                              width: double.infinity,
-                              color: Colors.white,
-                            ),
-                            SizedBox(height: 6),
-                            Container(
-                              height: 14,
-                              width: 180,
-                              color: Colors.white,
-                            ),
-                          ],
-                        ),
-                      )
-                    : Text(
-                        _formattedAddress,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black87,
-                          height: 1.3,
-                        ),
-                      ),
-              ),
-            ],
-          ),
-          if (_regionCheckData != null &&
-              _regionCheckData?.status != RegionCheckStatus.ok) ...[
-            SizedBox(height: 10),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              decoration: BoxDecoration(
-                color: getStatusColor()?.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: getStatusColor()!, width: 1.2),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _regionCheckData?.status == RegionCheckStatus.mismatch
-                        ? 'Your home region is ${regionProvider.currentRegionName}, but your nearest delivery region is ${_regionCheckData?.region}.'
-                        : _regionCheckData?.message ??
-                              'Your location is not serviceable.',
-                    style: TextStyle(
-                      height: 1.35,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  if (_regionCheckData?.status ==
-                      RegionCheckStatus.mismatch) ...[
-                    const SizedBox(height: 6),
-                    GestureDetector(
-                      onTap: () => _switchRegion(_regionCheckData!.region!),
-                      child: Text(
-                        'Switch home region to ${_regionCheckData!.region}',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.orange,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _shimmerField() => Shimmer.fromColors(
-    baseColor: Colors.grey.shade300,
-    highlightColor: Colors.grey.shade100,
-    child: Container(
-      height: 48,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-      ),
-    ),
-  );
 
   Widget _deliverToPersonBox() {
     return GestureDetector(
@@ -804,22 +215,30 @@ class _AddressFormPageState extends State<AddressFormPage> {
     );
   }
 
-  Widget _addressTypeSelector() {
+  Widget _addressTypeSelector(void Function(void Function()) sheetSetState) {
     return Row(
       children: [
-        _typeChip(AddressTypes.home, Icons.home_filled),
+        _typeChip(AddressTypes.home, Icons.home_filled, sheetSetState),
         SizedBox(width: 8),
-        _typeChip(AddressTypes.work, Icons.work),
+        _typeChip(AddressTypes.work, Icons.work, sheetSetState),
         SizedBox(width: 8),
-        _typeChip(AddressTypes.other, Icons.location_city),
+        _typeChip(AddressTypes.other, Icons.location_city, sheetSetState),
       ],
     );
   }
 
-  Widget _typeChip(AddressTypes type, IconData icon) {
+  Widget _typeChip(
+    AddressTypes type,
+    IconData icon,
+    void Function(void Function()) sheetSetState,
+  ) {
     final bool isSelected = _addressType == type;
     return GestureDetector(
-      onTap: () => setState(() => _addressType = type),
+      onTap: () {
+        sheetSetState(() {
+          _addressType = type;
+        });
+      },
       child: AnimatedContainer(
         duration: Duration(milliseconds: 200),
         padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -854,4 +273,678 @@ class _AddressFormPageState extends State<AddressFormPage> {
       ),
     );
   }
+
+  Future<void> _initLocation({bool moveCamera = false}) async {
+    loc.Location location = loc.Location();
+    bool serviceEnabled = await location.serviceEnabled();
+    if (!serviceEnabled) serviceEnabled = await location.requestService();
+    if (!serviceEnabled) return;
+
+    loc.PermissionStatus permission = await location.hasPermission();
+
+    if (permission == loc.PermissionStatus.denied) {
+      permission = await location.requestPermission();
+    }
+    if (permission == loc.PermissionStatus.deniedForever) {
+      setState(() => _locationReady = false);
+      return;
+    }
+
+    if (permission == loc.PermissionStatus.granted) {
+      final data = await location.getLocation();
+      final pos = LatLng(data.latitude!, data.longitude!);
+      if (moveCamera) _moveToNewLocation(pos);
+      _onMarkerChange(pos);
+      setState(() => _locationReady = true);
+    }
+  }
+
+  void _moveToNewLocation(LatLng pos) {
+    mapController?.animateCamera(CameraUpdate.newLatLngZoom(pos, 18));
+  }
+
+  Future<void> _onMarkerChange(LatLng pos) async {
+    _currentPos = pos;
+    _markerDebounce?.cancel();
+
+    setState(() {
+      _loadingAddress = true;
+      _regionCheckData = null;
+    });
+
+    _markerDebounce = Timer(const Duration(milliseconds: 500), () async {
+      final placemarks = await placemarkFromCoordinates(
+        pos.latitude,
+        pos.longitude,
+      );
+      final place = placemarks.first;
+
+      postalCodeCtrl.text = place.postalCode ?? "";
+      await _checkRegion(pos);
+
+      setState(() {
+        _formattedAddress =
+            "${place.locality}, ${place.administrativeArea}, ${place.postalCode}";
+        _loadingAddress = false;
+      });
+    });
+  }
+
+  Widget _locationInfoBox() {
+    final regionProvider = context.read<RegionProvider>();
+    Color? getStatusColor() {
+      if (_regionCheckData?.status == RegionCheckStatus.mismatch)
+        return Colors.orange;
+      if (_regionCheckData?.status == RegionCheckStatus.notFound)
+        return Colors.red;
+      return null;
+    }
+
+    return Container(
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Image.asset("assets/gps.png", width: 20, height: 28),
+              SizedBox(width: 10),
+              Expanded(
+                child: _loadingAddress
+                    ? Shimmer.fromColors(
+                        baseColor: Colors.grey.shade300,
+                        highlightColor: Colors.grey.shade100,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              height: 14,
+                              width: double.infinity,
+                              color: Colors.white,
+                            ),
+                            SizedBox(height: 6),
+                            Container(
+                              height: 14,
+                              width: 180,
+                              color: Colors.white,
+                            ),
+                          ],
+                        ),
+                      )
+                    : Text(
+                        _formattedAddress,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                          height: 1.3,
+                        ),
+                      ),
+              ),
+            ],
+          ),
+          if (_regionCheckData != null &&
+              _regionCheckData?.status != RegionCheckStatus.ok) ...[
+            SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                decoration: BoxDecoration(
+                  color: getStatusColor()?.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: getStatusColor()!, width: 1.2),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _regionCheckData?.status == RegionCheckStatus.mismatch
+                          ? 'Your home region is ${regionProvider.currentRegionName}, but your nearest delivery region is ${_regionCheckData?.region}.'
+                          : _regionCheckData?.message ??
+                                'Your location is not serviceable.',
+                      style: TextStyle(
+                        height: 1.35,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    if (_regionCheckData?.status ==
+                        RegionCheckStatus.mismatch) ...[
+                      const SizedBox(height: 6),
+                      GestureDetector(
+                        onTap: () => _switchRegion(_regionCheckData!.region!),
+                        child: Text(
+                          'Switch home region to ${_regionCheckData!.region}',
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColor.primaryColor,
+                            decoration: TextDecoration.underline,
+                            decorationStyle: TextDecorationStyle.dotted,
+                            decorationColor: AppColor.primaryColor,
+                            decorationThickness: 2, // optional, looks nicer
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _switchRegion(String regionName) async {
+    final regionProvider = context.read<RegionProvider>();
+    regionProvider.setRegionName(regionName);
+    await _onMarkerChange(_currentPos!);
+    setState(() => _regionMatched = true);
+  }
+
+  Future<void> _checkRegion(LatLng pos) async {
+    final pref = getIt<SharedPreferencesService>();
+    final region = await pref.getString(SpConstants.ADDRESS);
+    final http = HttpService();
+
+    final result = await http.checkRegionFromLatLng(
+      pos.latitude,
+      pos.longitude,
+      region ?? '',
+    );
+
+    setState(() {
+      _regionCheckData = result;
+      _regionMatched = result.status == RegionCheckStatus.ok;
+    });
+  }
+
+  Future<void> addNewAddress() async {
+    if (_currentPos?.latitude == null || _currentPos?.longitude == null) {
+      String msg =
+          'We are not able to get your location. Please try again with marker.';
+      _toastService.showToast(message: msg, duration: 5);
+      return;
+    }
+
+    _toastService.showLoading();
+    String latitude = _currentPos!.latitude.toString();
+    String longitude = _currentPos!.longitude.toString();
+    String pincode = postalCodeCtrl.text;
+    String landmark = landmarkCtrl.text;
+    String houseNo = houseCtrl.text;
+    String deliverTo = nameCtrl.text;
+    String deliverCno = phoneCtrl.text;
+    String label = _addressType.label;
+    final regionProvider = context.read<RegionProvider>();
+    String region = regionProvider.currentRegionName;
+
+    AddressModel addr = AddressModel(
+      houseNo: houseNo,
+      latitude: latitude,
+      longitude: longitude,
+      landmark: landmark,
+      deliverTo: deliverTo,
+      deliverCno: deliverCno,
+      label: label,
+      pincode: pincode,
+      region: region,
+    );
+    final http = HttpService();
+    try {
+      await http.addNewAddress(addr);
+      String msg = 'Address added successfully.';
+      _toastService.showToast(message: msg, duration: 5);
+
+      _toastService.closeAllLoading();
+      Navigator.of(context).pop();
+
+      // 2️⃣ Close AddressFormPage and notify previous screen
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      print('%%%%%%%%%%error=${e}');
+
+      String msg = 'Something went wrong.';
+      _toastService.showToast(message: msg, duration: 5);
+
+      _toastService.closeAllLoading();
+    }
+  }
+
+  Future<void> editAddress() async {
+    if (_currentPos?.latitude == null || _currentPos?.longitude == null) {
+      String msg =
+          'We are not able to get your location. Please try again with marker.';
+      _toastService.showToast(message: msg, duration: 5);
+      return;
+    }
+
+    _toastService.showLoading();
+    String latitude = _currentPos!.latitude.toString();
+    String longitude = _currentPos!.longitude.toString();
+    String pincode = postalCodeCtrl.text;
+    String landmark = landmarkCtrl.text;
+    String houseNo = houseCtrl.text;
+    String deliverTo = nameCtrl.text;
+    String deliverCno = phoneCtrl.text;
+    String label = _addressType.label;
+    final regionProvider = context.read<RegionProvider>();
+    String region = regionProvider.currentRegionName;
+
+    AddressModel addr = AddressModel(
+      id: widget!.addressData!.id,
+      houseNo: houseNo,
+      latitude: latitude,
+      longitude: longitude,
+      landmark: landmark,
+      deliverTo: deliverTo,
+      deliverCno: deliverCno,
+      label: label,
+      pincode: pincode,
+      region: region,
+    );
+    final http = HttpService();
+    try {
+      await http.editAddress(addr);
+      String msg = 'Address saved successfully.';
+      _toastService.showToast(message: msg, duration: 5);
+
+      _toastService.closeAllLoading();
+      Navigator.of(context).pop();
+
+      // 2️⃣ Close AddressFormPage and notify previous screen
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      String msg = 'Something went wrong.';
+      _toastService.showToast(message: msg, duration: 5);
+
+      _toastService.closeAllLoading();
+    }
+  }
+
+  Widget _input(
+    String hint,
+    TextEditingController ctrl,
+    FocusNode focusNode,
+    FocusNode? nextFocus, [
+    TextInputType t = TextInputType.text,
+    ValueChanged<String>? onChanged,
+  ]) {
+    return TextFormField(
+      controller: ctrl,
+      focusNode: focusNode,
+      keyboardType: t,
+      textInputAction: nextFocus == null
+          ? TextInputAction.done
+          : TextInputAction.next,
+      validator: (value) {
+        if (value == null || value.trim().isEmpty) return "$hint is required";
+        return null;
+      },
+      style: const TextStyle(
+        fontSize: 14, // 👈 reduce input text size
+      ),
+      decoration: InputDecoration(
+        labelText: hint,
+        labelStyle: const TextStyle(
+          fontSize: 13, // 👈 reduce label size
+        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 10, // 👈 reduce height
+          horizontal: 12,
+        ),
+      ),
+      onChanged: onChanged,
+      onFieldSubmitted: (_) {
+        if (nextFocus != null) {
+          FocusScope.of(context).requestFocus(nextFocus);
+        } else {
+          FocusScope.of(context).unfocus();
+        }
+      },
+    );
+  }
+
+  /// 🔥 ACTION SHEET
+  void _openAddressActionSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, sheetSetState) {
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.65,
+                  child: Column(
+                    children: [
+                      // 🔹 Drag Handle
+                      Container(
+                        margin: const EdgeInsets.symmetric(vertical: 10),
+                        width: 40,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade400,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+
+                      // 🔹 Heading Row
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                "Delivery address details",
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // 🔹 Form Content
+                      Expanded(
+                        child: Form(
+                          key: _formKey,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              children: [
+                                if (_regionMatched) ...[
+                                  const SizedBox(height: 10),
+                                  _input(
+                                    "House / Flat No",
+                                    houseCtrl,
+                                    houseFocus,
+                                    postalFocus,
+                                    TextInputType.text,
+                                    (_) => sheetSetState(() {}),
+                                  ),
+                                  const SizedBox(height: 15),
+                                  _input(
+                                    "Postal Code",
+                                    postalCodeCtrl,
+                                    postalFocus,
+                                    landmarkFocus,
+                                    TextInputType.number,
+                                    (_) => sheetSetState(() {}),
+                                  ),
+                                  const SizedBox(height: 15),
+                                  _input(
+                                    "Landmark",
+                                    landmarkCtrl,
+                                    landmarkFocus,
+                                    deliverToFocus,
+                                    TextInputType.text,
+                                    (_) => sheetSetState(() {}),
+                                  ),
+                                  const SizedBox(height: 15),
+                                  _input(
+                                    "Deliver To",
+                                    nameCtrl,
+                                    deliverToFocus,
+                                    phoneFocus,
+                                    TextInputType.text,
+                                    (_) => sheetSetState(() {}),
+                                  ),
+                                  const SizedBox(height: 15),
+                                  _input(
+                                    "Phone number",
+                                    phoneCtrl,
+                                    phoneFocus,
+                                    null,
+                                    TextInputType.number,
+                                    (_) => sheetSetState(() {}),
+                                  ),
+                                  const SizedBox(height: 15),
+                                  _addressTypeSelector(sheetSetState),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // 🔹 Save Button
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: 48,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _canSubmit
+                                  ? AppColor.primaryColor
+                                  : Colors.grey.shade300,
+                            ),
+                            onPressed: _canSubmit
+                                ? () {
+                                    FocusScope.of(context).unfocus();
+                                    if (!_formKey.currentState!.validate())
+                                      return;
+
+                                    widget.formAction == AddressFormAction.add
+                                        ? addNewAddress()
+                                        : editAddress();
+                                  }
+                                : null,
+                            child: Text(
+                              "Save Address",
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: _canSubmit
+                                    ? Colors.white
+                                    : Colors.black54,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AddressAppBar(
+        searchController: _searchCtrl,
+        onPlaceSelected: (lat, lng, desc) async {
+          final newPos = LatLng(lat, lng);
+          await _onMarkerChange(newPos);
+          await mapController?.animateCamera(
+            CameraUpdate.newLatLngZoom(newPos, 18),
+          );
+          _suggestionsWidget = null;
+          setState(() {
+            _currentPos = newPos;
+          });
+        },
+        onBack: () => Navigator.pop(context),
+        onSuggestionsChanged: (w) => setState(() => _suggestionsWidget = w),
+      ),
+      body: !_locationReady
+          ? Loader()
+          : Stack(
+              children: [
+                Column(
+                  children: [
+                    Expanded(
+                      // height: MediaQuery.of(context).size.height * 0.7,
+                      child: Stack(
+                        children: [
+                          AppGoogleMap(
+                            currentPosition: _currentPos!,
+                            onMapCreated: (c) => mapController = c,
+                            onMarkerDragEnd: _onMarkerChange,
+                            onCameraMove: (pos) {
+                              _currentPos = pos;
+                              // _searchCtrl.clear();
+                              setState(() {});
+                            },
+                            onCameraIdle: (pos) {
+                              // _searchCtrl.clear();
+                              _onMarkerChange(_currentPos!);
+                            },
+                          ),
+
+                          Positioned(
+                            bottom: 16,
+                            left: 0,
+                            right: 0,
+                            child: Center(
+                              child: GestureDetector(
+                                onTap: () => _initLocation(moveCamera: true),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.green.withValues(alpha: 0.85),
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.12,
+                                        ),
+                                        blurRadius: 6,
+                                        offset: Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.my_location,
+                                        size: 18,
+                                        color: Colors.white,
+                                      ),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        "Current Location",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Divider(height: 1, color: Colors.black12),
+
+                    SizedBox(height: 20),
+
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Your location",
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.black87,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
+                      child: _locationInfoBox(),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: SizedBox(
+                        width: double.infinity,
+
+                        height: 48,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _regionMatched
+                                ? AppColor.primaryColor
+                                : Colors.grey.shade300,
+                          ),
+                          onPressed: _regionMatched
+                              ? _openAddressActionSheet
+                              : null,
+                          child: const Text(
+                            "Add more details",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                if (_suggestionsWidget != null)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: _suggestionsWidget!,
+                  ),
+              ],
+            ),
+    );
+  }
+
+  // ---- Your existing helpers (_input, _locationInfoBox, etc.) remain SAME ----
 }

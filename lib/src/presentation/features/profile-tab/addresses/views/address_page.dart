@@ -1,4 +1,3 @@
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dailymoo/src/core/app_color.dart';
 import 'package:dailymoo/src/core/models/address.model.dart';
 import 'package:dailymoo/src/core/services/Http.service.dart';
@@ -295,24 +294,118 @@ class _AddressPageState extends State<AddressPage> {
       ),
 
       /// ✅ Add Address Button
+      // bottomNavigationBar: Container(
+      //   padding: EdgeInsets.fromLTRB(12, 8, 12, 25),
+      //   decoration: BoxDecoration(
+      //     color: Colors.white,
+      //     boxShadow: [
+      //       BoxShadow(
+      //         color: Colors.black12,
+      //         blurRadius: 8,
+      //         offset: Offset(0, -2),
+      //       ),
+      //     ],
+      //     border: Border(
+      //       top: BorderSide(color: Colors.grey.shade300, width: 1),
+      //     ),
+      //   ),
+      //   child: SizedBox(
+      //     height: 52,
+      //     child: _addressList.length == 0
+      //         ? ElevatedButton(
+      //             onPressed: () async {
+      //               await Navigator.push(
+      //                 context,
+      //                 MaterialPageRoute(
+      //                   builder: (_) =>
+      //                       AddressFormPage(formAction: AddressFormAction.add),
+      //                 ),
+      //               );
+      //               getAddresses();
+      //             },
+      //             style: ElevatedButton.styleFrom(
+      //               backgroundColor: AppColor.primaryColor,
+      //               shape: RoundedRectangleBorder(
+      //                 borderRadius: BorderRadius.circular(10),
+      //               ),
+      //             ),
+      //             child: Text(
+      //               '+ Add Address',
+      //               style: TextStyle(
+      //                 fontSize: 16,
+      //                 fontWeight: FontWeight.w600,
+      //                 color: Colors.white,
+      //               ),
+      //             ),
+      //           )
+      //         : ElevatedButton(
+      //             onPressed: () async {
+      //               await Navigator.push(
+      //                 context,
+      //                 MaterialPageRoute(
+      //                   builder: (_) =>
+      //                       AddressFormPage(formAction: AddressFormAction.add),
+      //                 ),
+      //               );
+      //               getAddresses();
+      //             },
+      //             style: ElevatedButton.styleFrom(
+      //               backgroundColor: AppColor.primaryColor,
+      //               shape: RoundedRectangleBorder(
+      //                 borderRadius: BorderRadius.circular(10),
+      //               ),
+      //             ),
+      //             child: ElevatedButton(
+      //               onPressed: () async {
+      //                 final SharedPreferencesService pref =
+      //                     getIt<SharedPreferencesService>();
+      //                 String cno =
+      //                     (await pref.getString(SpConstants.CONTACT_NUMBER)) ??
+      //                     '';
+      //                 Get.to(
+      //                   () => HelpScreen(username: "", email: "", cno: cno),
+      //                 );
+      //               },
+      //               style: ElevatedButton.styleFrom(
+      //                 minimumSize: Size(360, 60),
+      //                 backgroundColor: AppColor.primaryColor,
+      //                 shape: RoundedRectangleBorder(
+      //                   borderRadius: BorderRadius.circular(30),
+      //                 ),
+      //               ),
+      //               child: Padding(
+      //                 padding: EdgeInsets.all(6),
+      //                 child: Text(
+      //                   'Contact Customer Care',
+      //                   style: TextStyle(
+      //                     color: Colors.white,
+      //                     fontWeight: FontWeight.bold,
+      //                     fontSize: 14,
+      //                   ),
+      //                   textAlign: TextAlign.center,
+      //                 ),
+      //               ),
+      //             ),
+      //           ),
+      //   ),
+      // ),
       bottomNavigationBar: Container(
-        padding: EdgeInsets.fromLTRB(12, 8, 12, 25),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 25),
         decoration: BoxDecoration(
           color: Colors.white,
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
               color: Colors.black12,
               blurRadius: 8,
               offset: Offset(0, -2),
             ),
           ],
-          border: Border(
-            top: BorderSide(color: Colors.grey.shade300, width: 1),
-          ),
+          border: Border(top: BorderSide(color: Colors.grey, width: 0.5)),
         ),
         child: SizedBox(
           height: 52,
-          child: _addressList.length == 0
+          child: _addressList.isEmpty
+              // ------------------ NO ADDRESS ------------------
               ? ElevatedButton(
                   onPressed: () async {
                     await Navigator.push(
@@ -330,7 +423,7 @@ class _AddressPageState extends State<AddressPage> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: Text(
+                  child: const Text(
                     '+ Add Address',
                     style: TextStyle(
                       fontSize: 16,
@@ -339,16 +432,15 @@ class _AddressPageState extends State<AddressPage> {
                     ),
                   ),
                 )
+              // ------------------ ADDRESS EXISTS ------------------
               : ElevatedButton(
                   onPressed: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            AddressFormPage(formAction: AddressFormAction.add),
-                      ),
-                    );
-                    getAddresses();
+                    final SharedPreferencesService pref =
+                        getIt<SharedPreferencesService>();
+                    String cno =
+                        (await pref.getString(SpConstants.CONTACT_NUMBER)) ??
+                        '';
+                    Get.to(() => HelpScreen(username: "", email: "", cno: cno));
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColor.primaryColor,
@@ -356,36 +448,14 @@ class _AddressPageState extends State<AddressPage> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      final SharedPreferencesService pref =
-                          getIt<SharedPreferencesService>();
-                      String cno =
-                          (await pref.getString(SpConstants.CONTACT_NUMBER)) ??
-                          '';
-                      Get.to(
-                        () => HelpScreen(username: "", email: "", cno: cno),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: Size(360, 60),
-                      backgroundColor: AppColor.primaryColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
+                  child: const Text(
+                    'Contact Customer Care',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
                     ),
-                    child: Padding(
-                      padding: EdgeInsets.all(6),
-                      child: Text(
-                        'Contact Customer Care',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
         ),
